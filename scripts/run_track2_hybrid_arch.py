@@ -232,6 +232,7 @@ def main():
     p.add_argument("--npz-path", default="/content/halali-ai/data/gen2_selfplay_200k.npz")
     p.add_argument("--distill-epochs", type=int, default=16)
     p.add_argument("--skip-distill", action="store_true")
+    p.add_argument("--init-ckpt", default=None)
     p.add_argument("--iters", type=int, default=40)
     p.add_argument("--games-per-iter", type=int, default=128)
     p.add_argument("--parallel-games", type=int, default=128)
@@ -245,7 +246,7 @@ def main():
     args = p.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    distill_ckpt = f"/content/halali-ai/checkpoints/{args.run_name}_distilled.pt"
+    distill_ckpt = args.init_ckpt or f"/content/halali-ai/checkpoints/{args.run_name}_distilled.pt"
 
     distill_hist = []
     if not args.skip_distill:
@@ -270,28 +271,30 @@ def main():
     eab3_v2 = ExpectiAlphaBetaAgent(depth=3, eval_mode=1)
     eab4 = ExpectiAlphaBetaAgent(depth=4)
 
-    # Evaluate distilled checkpoint before Stage 2B RL
-    dist_model = load_frozen(distill_ckpt, device)
-    d_pol = NeuralMCTSAgent("Hybrid-Dist-Pol", dist_model, device, mode="policy")
-    d_p64 = NeuralMCTSAgent("Hybrid-Dist-P64", dist_model, device, mode="puct", num_sims=64)
-    sd_pol, _ = play_batched_duplicate_match(d_pol, eab2, paired_boards=20, seed_offset=81001)
-    sd_d3, _ = play_batched_duplicate_match(d_p64, eab3, paired_boards=15, seed_offset=81101)
-    sd_g2, _ = play_batched_duplicate_match(d_p64, gen2_p64, paired_boards=15, seed_offset=81201)
-    distill_eval = {
-        "pol_vs_eab2_wr": round(sd_pol.a_win_rate, 4),
-        "p64_vs_eab3_wr": round(sd_d3.a_win_rate, 4),
-        "p64_vs_gen2_wr": round(sd_g2.a_win_rate, 4),
-    }
-    print(f"[Stage 2A Distilled Eval] {distill_eval}", flush=True)
-    send_ntfy(
-        f"Track 2 Stage 2A Distilled Hybrid-Attn-SE ({args.arch}):\n"
-        f"- Raw Policy vs EAB-d2: {sd_pol.a_win_rate*100:.1f}%\n"
-        f"- PUCT-64 vs EAB-d3: {sd_d3.a_win_rate*100:.1f}%\n"
-        f"- PUCT-64 vs Gen-2 Champ: {sd_g2.a_win_rate*100:.1f}%\n"
-        f"Starting Stage 2B self-play ({args.iters}x{args.games_per_iter} games)!",
-        title="Halali Track 2 Stage 2A Done",
-        tags="brain",
-    )
+    # Evaluate distilled checkpoint before Stage 2B RL (skip if resuming from RL checkpoint)
+    distill_eval = {}
+    if not args.skip_distill:
+        dist_model = load_frozen(distill_ckpt, device)
+        d_pol = NeuralMCTSAgent("Hybrid-Dist-Pol", dist_model, device, mode="policy")
+        d_p64 = NeuralMCTSAgent("Hybrid-Dist-P64", dist_model, device, mode="puct", num_sims=64)
+        sd_pol, _ = play_batched_duplicate_match(d_pol, eab2, paired_boards=20, seed_offset=81001)
+        sd_d3, _ = play_batched_duplicate_match(d_p64, eab3, paired_boards=15, seed_offset=81101)
+        sd_g2, _ = play_batched_duplicate_match(d_p64, gen2_p64, paired_boards=15, seed_offset=81201)
+        distill_eval = {
+            "pol_vs_eab2_wr": round(sd_pol.a_win_rate, 4),
+            "p64_vs_eab3_wr": round(sd_d3.a_win_rate, 4),
+            "p64_vs_gen2_wr": round(sd_g2.a_win_rate, 4),
+        }
+        print(f"[Stage 2A Distilled Eval] {distill_eval}", flush=True)
+        send_ntfy(
+            f"Track 2 Stage 2A Distilled Hybrid-Attn-SE ({args.arch}):\n"
+            f"- Raw Policy vs EAB-d2: {sd_pol.a_win_rate*100:.1f}%\n"
+            f"- PUCT-64 vs EAB-d3: {sd_d3.a_win_rate*100:.1f}%\n"
+            f"- PUCT-64 vs Gen-2 Champ: {sd_g2.a_win_rate*100:.1f}%\n"
+            f"Starting Stage 2B self-play ({args.iters}x{args.games_per_iter} games)!",
+            title="Halali Track 2 Stage 2A Done",
+            tags="brain",
+        )
 
     trainer = AlphaZeroTrainer(
         arch=args.arch,
