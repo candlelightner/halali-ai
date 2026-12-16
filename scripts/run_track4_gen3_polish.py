@@ -47,8 +47,10 @@ def main():
     p.add_argument("--batch-size", type=int, default=256)
     p.add_argument("--full-sims", type=int, default=160)
     p.add_argument("--fast-sims", type=int, default=40)
-    p.add_argument("--steps-per-iter", type=int, default=140)
+    p.add_argument("--steps-per-iter", type=int, default=180)
     p.add_argument("--lr", type=float, default=8.0e-5)
+    p.add_argument("--draw-contempt", type=float, default=0.35)
+    p.add_argument("--temp-late", type=float, default=0.12)
     p.add_argument("--eval-every", type=int, default=6)
     p.add_argument("--run-name", default="champion_gen3")
     args = p.parse_args()
@@ -81,11 +83,12 @@ def main():
         init_checkpoint=args.init_ckpt,
         temp_drop_ply=10,
         temp_early=0.55,
-        temp_late=0.10,
-        dirichlet_eps=0.10,
+        temp_late=args.temp_late,
+        dirichlet_eps=0.12,
         value_blend=0.30,
         fate_loss_weight=0.25 if has_fate else 0.0,
         policy_prune_eps=0.015,
+        draw_contempt=args.draw_contempt,
     )
 
     best_score = -1.0

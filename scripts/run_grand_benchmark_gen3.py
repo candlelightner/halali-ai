@@ -34,7 +34,7 @@ from agents.neural_mcts import NeuralMCTSAgent
 from agents.search_agents import ExpectiAlphaBetaAgent
 from eval.arena import fit_bradley_terry_elo
 from eval.batched_arena import play_batched_duplicate_match
-from models.networks import build_model
+from models.networks import EnsembleModel, build_model
 from scripts.notify import send_ntfy
 from scripts.run_phase6_grand_eval import _analyze_detailed_selfplay
 
@@ -201,6 +201,35 @@ def main():
                 f"diff={s.a_mean_score_diff:+6.2f} ({time.time()-t0:.1f}s)",
                 flush=True,
             )
+
+        # Architectural Ensemble Test: combine best SE-ResNet + best Hybrid-Attn-SE inside Chance-Node MCTS!
+        if "Gen2-Champ" in loaded_models and "Hybrid-AttnSE" in loaded_models:
+            se_m, _, _ = loaded_models["Gen2-Champ"]
+            hy_m, _, _ = loaded_models["Hybrid-AttnSE"]
+            if "Gen3-Champ" in loaded_models:
+                g3_m, g3_meta, _ = loaded_models["Gen3-Champ"]
+                if "hybrid" in g3_meta.get("arch", ""):
+                    hy_m = g3_m
+                else:
+                    se_m = g3_m
+            ens_m = EnsembleModel([se_m, hy_m]).to(device).eval()
+            ens_p128 = NeuralMCTSAgent("Ensemble-P128", ens_m, device, mode="puct", num_sims=128)
+            ens_p256 = NeuralMCTSAgent("Ensemble-P256", ens_m, device, mode="puct", num_sims=256)
+            for k, a, b, pairs, seed in [
+                ("ensemble_p128_vs_eab3", ens_p128, eab3, 20, 98601),
+                ("ensemble_p128_vs_eab3_v2", ens_p128, eab3_v2, 20, 98651),
+                ("ensemble_p256_vs_eab4", ens_p256, eab4, 20, 98701),
+            ]:
+                t0 = time.time()
+                s, _ = play_batched_duplicate_match(a, b, paired_boards=pairs, seed_offset=seed)
+                headline[k] = asdict(s)
+                print(
+                    f"[{k:24s}] {s.a_wins:2d}W-{s.a_draws:2d}D-{s.a_losses:2d}L "
+                    f"WR={s.a_win_rate:.3f} (B={s.a_blue_wins}/{s.a_blue_draws}/{s.a_blue_losses} "
+                    f"Br={s.a_brown_wins}/{s.a_brown_draws}/{s.a_brown_losses}) "
+                    f"diff={s.a_mean_score_diff:+6.2f} ({time.time()-t0:.1f}s)",
+                    flush=True,
+                )
 
     # =========================================================================
     # Part C: Cross-Paradigm Emergent Behavior Study (incl. Pure Tabula-Rasa!)

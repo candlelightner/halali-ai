@@ -176,6 +176,7 @@ class AlphaZeroTrainer:
         value_blend: float = 0.25,
         fate_loss_weight: float = 0.25,
         policy_prune_eps: float = 0.015,
+        draw_contempt: float = 0.0,
     ):
         self.arch = arch
         self.algorithm = algorithm
@@ -197,6 +198,7 @@ class AlphaZeroTrainer:
         self.value_blend = value_blend
         self.fate_loss_weight = fate_loss_weight
         self.policy_prune_eps = policy_prune_eps
+        self.draw_contempt = float(draw_contempt)
         self.rng = np.random.default_rng(seed)
         torch.manual_seed(seed)
 
@@ -443,11 +445,23 @@ class AlphaZeroTrainer:
                     pi_loss = per_sample_pi.mean() * 0.0
 
                 wdl_logits = out["wdl_logits"].float()
-                wdl_loss = F.cross_entropy(wdl_logits, wdl_tgt)
+                if self.draw_contempt > 0.0:
+                    # Anti-draw contempt: map Draw (cls=1) to soft [contempt, 1-contempt, 0]
+                    # so both sides learn to avoid passive 100-ply bird-shuffling draws.
+                    wdl_soft = F.one_hot(wdl_tgt, num_classes=3).float()
+                    is_draw = (wdl_tgt == 1)
+                    if is_draw.any():
+                        wdl_soft[is_draw, 0] = self.draw_contempt
+                        wdl_soft[is_draw, 1] = 1.0 - self.draw_contempt
+                        wdl_soft[is_draw, 2] = 0.0
+                    wdl_loss = -(wdl_soft * F.log_softmax(wdl_logits, dim=-1)).sum(dim=-1).mean()
+                    term_v = torch.where(is_draw, torch.full_like(rval_tgt, -self.draw_contempt), wdl_tgt.float() - 1.0)
+                else:
+                    wdl_loss = F.cross_entropy(wdl_logits, wdl_tgt)
+                    term_v = (wdl_tgt.float() - 1.0)  # 0->-1, 1->0, 2->+1
                 score_loss = F.smooth_l1_loss(out["score_diff"].float(), score_tgt)
 
                 # KataGo-style blended terminal + MCTS root value loss
-                term_v = (wdl_tgt.float() - 1.0)  # 0->-1, 1->0, 2->+1
                 blended_v = (1.0 - self.value_blend) * term_v + self.value_blend * rval_tgt
                 pred_v = value_from_wdl(wdl_logits)
                 val_blend_loss = F.smooth_l1_loss(pred_v, blended_v)

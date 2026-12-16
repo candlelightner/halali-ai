@@ -395,3 +395,35 @@ def build_model(arch: str = "se_resnet_small", **kwargs) -> nn.Module:
 
 def count_parameters(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
+
+
+class EnsembleModel(nn.Module):
+    """Search-time architectural ensemble averaging policy log-probs, WDL probs, and score diff."""
+
+    def __init__(self, models: list[nn.Module], weights: Optional[list[float]] = None):
+        super().__init__()
+        self.models = nn.ModuleList(models)
+        if weights is None:
+            w = [1.0 / len(models)] * len(models)
+        else:
+            s = sum(weights)
+            w = [float(x) / s for x in weights]
+        self.weights = w
+
+    def forward(self, obs: torch.Tensor) -> Dict[str, torch.Tensor]:
+        pol_logp = None
+        wdl_prob = None
+        score_acc = None
+        for m, w in zip(self.models, self.weights):
+            out = m(obs)
+            lp = F.log_softmax(out["policy_logits"].float(), dim=-1)
+            wp = F.softmax(out["wdl_logits"].float(), dim=-1)
+            sc = out["score_diff"].float()
+            pol_logp = lp * w if pol_logp is None else pol_logp + lp * w
+            wdl_prob = wp * w if wdl_prob is None else wdl_prob + wp * w
+            score_acc = sc * w if score_acc is None else score_acc + sc * w
+        return {
+            "policy_logits": pol_logp,
+            "wdl_logits": torch.log(wdl_prob.clamp_min(1e-7)),
+            "score_diff": score_acc,
+        }
