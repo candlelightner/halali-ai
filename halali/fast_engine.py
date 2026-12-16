@@ -278,6 +278,14 @@ class FastHalaliEngine:
         )
         return buf[:n].tolist()
 
+    def get_legal_actions(self) -> np.ndarray:
+        """Return sorted int32 numpy array of legal action IDs."""
+        buf = np.empty(ACTION_SPACE_SIZE, dtype=np.int32)
+        n = self._lib.halali_get_legal_actions(
+            self._ptr, buf.ctypes.data_as(ctypes.POINTER(ctypes.c_int32))
+        )
+        return buf[:n].copy()
+
     def step(self, action_id: int) -> bool:
         """Execute `action_id` in 0..1420 and return whether the game is done."""
         rc = self._lib.halali_step(self._ptr, ctypes.c_int32(action_id))

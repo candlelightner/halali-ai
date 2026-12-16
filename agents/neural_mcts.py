@@ -19,6 +19,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from agents.base import Agent
 from halali.constants import (
     ACTION_SPACE_SIZE,
     NUM_SQUARES,
@@ -98,7 +99,7 @@ class DecisionNode:
         self.children: Dict[int, object] = {}
 
     def expand(self, policy_logits: np.ndarray, value: float):
-        legal = self.state.get_legal_actions()
+        legal = np.asarray(self.state.legal_actions(), dtype=np.int32)
         self.legal_actions = legal
         if len(legal) == 0:
             self.priors = np.empty(0, dtype=np.float32)
@@ -574,7 +575,7 @@ class BatchedChanceMCTS:
         return selected_actions, improved_policies, root_vals
 
 
-class NeuralMCTSAgent:
+class NeuralMCTSAgent(Agent):
     """Eval-ready Halali agent wrapping a neural network with PUCT, Gumbel, Raw Policy, or 1-ply Expectimax."""
 
     def __init__(
@@ -599,6 +600,7 @@ class NeuralMCTSAgent:
         self.use_tta = use_tta
         self.det_k = det_k
         self.score_weight = score_weight
+        self.model.eval()
         self.searcher = BatchedChanceMCTS(
             model=model,
             device=device,
@@ -643,7 +645,7 @@ class NeuralMCTSAgent:
     @torch.no_grad()
     def _select_expectimax1(self, state: FastHalaliEngine) -> int:
         """1-ply exact neural Expectimax: evaluates every legal move and every flip chance outcome."""
-        legal = state.get_legal_actions()
+        legal = np.asarray(state.legal_actions(), dtype=np.int32)
         if len(legal) == 1:
             return int(legal[0])
         me = state.current_player
@@ -786,7 +788,7 @@ class NeuralMCTSAgent:
         return int(np.argmax(total_visits))
 
     def select_action(self, state: FastHalaliEngine, rng: np.random.Generator) -> int:
-        legal = state.get_legal_actions()
+        legal = np.asarray(state.legal_actions(), dtype=np.int32)
         if len(legal) == 1:
             return int(legal[0])
 

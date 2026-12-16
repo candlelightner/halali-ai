@@ -76,6 +76,7 @@ class PPOTrainer:
         ppo_epochs: int = 4,
         minibatch_size: int = 512,
         score_shaping_scale: float = 0.025,
+        target_kl: Optional[float] = None,
         seed: int = 42,
         init_checkpoint: Optional[str] = None,
     ):
@@ -93,6 +94,7 @@ class PPOTrainer:
         self.ppo_epochs = ppo_epochs
         self.minibatch_size = minibatch_size
         self.score_shaping_scale = score_shaping_scale
+        self.target_kl = target_kl
         self.rng = np.random.default_rng(seed)
         torch.manual_seed(seed)
 
@@ -107,7 +109,8 @@ class PPOTrainer:
 
         # Historical snapshot pool for PFSP diversity
         self.snapshot_pool: List[nn.Module] = []
-        self.max_snapshots = 8
+        self.snapshot_stats: List[List[float]] = []  # [learner_pts, games]
+        self.max_snapshots = 10
 
         # Parallel game environments
         self.envs: List[FastHalaliEngine] = [
@@ -131,15 +134,25 @@ class PPOTrainer:
         for p in snap.parameters():
             p.requires_grad_(False)
         self.snapshot_pool.append(snap)
+        self.snapshot_stats.append([0.5, 1.0])
         if len(self.snapshot_pool) > self.max_snapshots:
             # Keep earliest + evenly spread recent snapshots
             self.snapshot_pool.pop(1)
+            self.snapshot_stats.pop(1)
+            for j in range(self.num_envs):
+                if self.env_opp_snap[j] == 1:
+                    self.env_opp_snap[j] = 0
+                elif self.env_opp_snap[j] > 1:
+                    self.env_opp_snap[j] -= 1
 
     def _reset_env(self, i: int):
         self.envs[i].reset(seed=int(self.rng.integers(0, 2**62)))
-        # 65% pure self-play, 35% vs historical snapshot (once pool exists)
+        # 65% pure self-play, 35% vs PFSP-weighted historical snapshot (once pool exists)
         if len(self.snapshot_pool) > 0 and self.rng.random() < 0.35:
-            self.env_opp_snap[i] = int(self.rng.integers(0, len(self.snapshot_pool)))
+            wrs = np.array([w / g for w, g in self.snapshot_stats], dtype=np.float64)
+            weights = (1.0 - wrs + 0.05) ** 2
+            probs = weights / weights.sum()
+            self.env_opp_snap[i] = int(self.rng.choice(len(self.snapshot_pool), p=probs))
             self.env_train_color[i] = int(self.rng.integers(0, 2))
         else:
             self.env_opp_snap[i] = -1
@@ -181,13 +194,13 @@ class PPOTrainer:
             any_done = False
             for i, env in enumerate(self.envs):
                 if env.done:
-                    self._record_finished(env)
+                    self._record_finished(env, i)
                     self._reset_env(i)
                     any_done = True
             if not any_done:
                 break
 
-    def _record_finished(self, env: FastHalaliEngine):
+    def _record_finished(self, env: FastHalaliEngine, env_idx: int = -1):
         self.total_games += 1
         if env.winner == 1:
             self.recent_blue_wins += 1
@@ -195,6 +208,19 @@ class PPOTrainer:
             self.recent_brown_wins += 1
         else:
             self.recent_draws += 1
+        if env_idx >= 0:
+            sid = int(self.env_opp_snap[env_idx])
+            if 0 <= sid < len(self.snapshot_stats):
+                col = int(self.env_train_color[env_idx])
+                w = env.winner
+                if (w == 1 and col == PLAYER_BLUE) or (w == -1 and col == PLAYER_BROWN):
+                    pts = 1.0
+                elif w == 0:
+                    pts = 0.5
+                else:
+                    pts = 0.0
+                self.snapshot_stats[sid][0] += pts
+                self.snapshot_stats[sid][1] += 1.0
 
     @torch.no_grad()
     def collect_rollout(self) -> Dict[str, np.ndarray]:
@@ -262,7 +288,7 @@ class PPOTrainer:
                     v_win = float(w) if p == PLAYER_BLUE else float(-w)
                     r += v_win
                     done_buf[t, i] = True
-                    self._record_finished(env)
+                    self._record_finished(env, i)
 
                     final_blue = env.scores[PLAYER_BLUE]
                     final_brown = env.scores[PLAYER_BROWN]
@@ -348,6 +374,8 @@ class PPOTrainer:
 
         for _ in range(self.ppo_epochs):
             perm = torch.randperm(n)
+            epoch_kl = 0.0
+            epoch_mb = 0
             for start in range(0, n, self.minibatch_size):
                 idx = perm[start : start + self.minibatch_size]
                 b_obs = obs_t[idx].to(self.device, non_blocking=True)
@@ -402,6 +430,10 @@ class PPOTrainer:
                 stats["kl"] += approx_kl
                 stats["clipfrac"] += clipfrac
                 updates += 1
+                epoch_kl += approx_kl
+                epoch_mb += 1
+            if self.target_kl is not None and epoch_mb > 0 and (epoch_kl / epoch_mb) > self.target_kl:
+                break
 
         for k in stats:
             stats[k] /= max(1, updates)

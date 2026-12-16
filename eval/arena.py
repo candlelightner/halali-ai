@@ -109,7 +109,7 @@ def play_game(
     hidden_board: Sequence[int],
     board_seed: int,
     rng_seed: int = 0,
-    max_plies_safety: int = 1000,
+    max_plies_safety: int = 2500,
 ) -> GameTelemetry:
     """Play a single game on `hidden_board` enforcing zero-cheating belief states."""
     env = FastHalaliEngine(hidden_board=hidden_board)
