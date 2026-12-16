@@ -234,9 +234,11 @@ def main():
     p.add_argument("--skip-distill", action="store_true")
     p.add_argument("--iters", type=int, default=40)
     p.add_argument("--games-per-iter", type=int, default=128)
+    p.add_argument("--parallel-games", type=int, default=128)
+    p.add_argument("--batch-size", type=int, default=256)
     p.add_argument("--full-sims", type=int, default=128)
     p.add_argument("--fast-sims", type=int, default=32)
-    p.add_argument("--steps-per-iter", type=int, default=140)
+    p.add_argument("--steps-per-iter", type=int, default=220)
     p.add_argument("--lr", type=float, default=1.8e-4)
     p.add_argument("--eval-every", type=int, default=8)
     p.add_argument("--run-name", default="hybrid_attn_se")
@@ -295,7 +297,7 @@ def main():
         arch=args.arch,
         algorithm="puct",
         device=str(device),
-        num_parallel_games=128,
+        num_parallel_games=args.parallel_games,
         full_sims=args.full_sims,
         fast_sims=args.fast_sims,
         full_search_prob=0.40,
@@ -303,13 +305,13 @@ def main():
         lr=args.lr,
         eta_min=2.5e-5,
         weight_decay=1e-4,
-        batch_size=256,
+        batch_size=args.batch_size,
         replay_size=400_000,
         seed=20263,
         init_checkpoint=distill_ckpt,
         temp_drop_ply=12,
-        temp_early=0.65,
-        temp_late=0.15,
+        temp_early=0.60,
+        temp_late=0.05,
         dirichlet_eps=0.15,
         value_blend=0.25,
         fate_loss_weight=0.25,

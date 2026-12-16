@@ -43,6 +43,8 @@ def main():
     p.add_argument("--init-ckpt", required=True)
     p.add_argument("--iters", type=int, default=30)
     p.add_argument("--games-per-iter", type=int, default=128)
+    p.add_argument("--parallel-games", type=int, default=128)
+    p.add_argument("--batch-size", type=int, default=256)
     p.add_argument("--full-sims", type=int, default=160)
     p.add_argument("--fast-sims", type=int, default=40)
     p.add_argument("--steps-per-iter", type=int, default=140)
@@ -65,7 +67,7 @@ def main():
         arch=arch,
         algorithm="puct",
         device=str(device),
-        num_parallel_games=128,
+        num_parallel_games=args.parallel_games,
         full_sims=args.full_sims,
         fast_sims=args.fast_sims,
         full_search_prob=0.45,
@@ -73,7 +75,7 @@ def main():
         lr=args.lr,
         eta_min=1.0e-5,
         weight_decay=1e-4,
-        batch_size=256,
+        batch_size=args.batch_size,
         replay_size=450_000,
         seed=40401,
         init_checkpoint=args.init_ckpt,

@@ -8,3 +8,4 @@ __pycache__/
 logs/*.tmp
 *.ipynb_checkpoints/
 checkpoints/*.pt.tmp
+data/*.npz

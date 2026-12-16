@@ -54,6 +54,8 @@ def main():
     p.add_argument("--stage3a-iters", type=int, default=30)
     p.add_argument("--stage3b-iters", type=int, default=50)
     p.add_argument("--games-per-iter", type=int, default=128)
+    p.add_argument("--parallel-games", type=int, default=128)
+    p.add_argument("--batch-size", type=int, default=256)
     p.add_argument("--run-name", default="tabula_rasa")
     args = p.parse_args()
 
@@ -76,14 +78,14 @@ def main():
         arch=args.arch,
         algorithm="gumbel",
         device=str(device),
-        num_parallel_games=128,
+        num_parallel_games=args.parallel_games,
         gumbel_sims=24,
         gumbel_m=8,
         c_puct=1.5,
         lr=1.5e-3,
         eta_min=3.0e-4,
         weight_decay=1e-4,
-        batch_size=256,
+        batch_size=args.batch_size,
         replay_size=300_000,
         seed=30301,
         init_checkpoint=None,
@@ -138,7 +140,7 @@ def main():
         arch=args.arch,
         algorithm="puct",
         device=str(device),
-        num_parallel_games=128,
+        num_parallel_games=args.parallel_games,
         full_sims=80,
         fast_sims=24,
         full_search_prob=0.40,
@@ -146,7 +148,7 @@ def main():
         lr=5.0e-4,
         eta_min=4.0e-5,
         weight_decay=1e-4,
-        batch_size=256,
+        batch_size=args.batch_size,
         replay_size=400_000,
         seed=30302,
         init_checkpoint=res_a["checkpoint"],
