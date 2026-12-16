@@ -57,3 +57,6 @@ g++ -O3 -std=c++17 -shared -fPIC halali/fast_mcts.cpp   -o halali/libfast_mcts.s
 ```bash
 pytest -v tests/
 ```
+
+## License
+MIT — see [`LICENSE`](LICENSE).
