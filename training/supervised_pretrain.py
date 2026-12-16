@@ -16,7 +16,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from halali.constants import ACTION_SPACE_SIZE, OBS_SHAPE, PLAYER_BLUE, PLAYER_BROWN
-from halali.engine import transform_obs_policy
+from halali.engine import transform_action_batch, transform_obs_batch, transform_policy_batch
 from halali.fast_engine import FastHalaliEngine
 from models.networks import build_model, count_parameters
 
@@ -148,27 +148,10 @@ def train_supervised(
         for start in range(0, len(tr_idx), batch_size):
             b_idx = tr_idx[start : start + batch_size]
             bs = len(b_idx)
-            obs_b = np.empty((bs, *OBS_SHAPE), dtype=np.float32)
-            mask_b = np.empty((bs, ACTION_SPACE_SIZE), dtype=np.bool_)
-            act_b = np.empty(bs, dtype=np.int64)
-
-            for i, gi in enumerate(b_idx):
-                sym = int(rng.integers(0, 8))
-                o = dataset["obs"][gi]
-                m = dataset["mask"][gi]
-                a = int(dataset["actions"][gi])
-                if sym == 0:
-                    obs_b[i] = o
-                    mask_b[i] = m
-                    act_b[i] = a
-                else:
-                    one_hot = np.zeros(ACTION_SPACE_SIZE, dtype=np.float32)
-                    one_hot[a] = 1.0
-                    t_o, t_p = transform_obs_policy(o, one_hot, sym)
-                    _, t_m = transform_obs_policy(o, m.astype(np.float32), sym)
-                    obs_b[i] = t_o
-                    mask_b[i] = t_m > 0.5
-                    act_b[i] = int(np.argmax(t_p))
+            syms = rng.integers(0, 8, size=bs)
+            obs_b = transform_obs_batch(dataset["obs"][b_idx], syms)
+            mask_b = transform_policy_batch(dataset["mask"][b_idx], syms)
+            act_b = transform_action_batch(dataset["actions"][b_idx], syms)
 
             x = torch.from_numpy(obs_b).to(dev, non_blocking=True)
             mk = torch.from_numpy(mask_b).to(dev, non_blocking=True)

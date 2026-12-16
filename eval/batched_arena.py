@@ -96,7 +96,7 @@ def play_batched_duplicate_match(
     agent_b,
     paired_boards: int = 30,
     seed_offset: int = 10_000,
-    max_plies_safety: int = 2500,
+    max_plies_safety: int = 350,
 ) -> Tuple[MatchupSummary, List[GameTelemetry]]:
     """Play `paired_boards` duplicate board pairs (2 * paired_boards games) in parallel."""
     num_games = 2 * paired_boards
@@ -146,7 +146,7 @@ def play_batched_duplicate_match(
         for g in active:
             env = envs[g]
             if env.ply_count >= max_plies_safety:
-                raise RuntimeError(f"Game {g} exceeded safety limit {max_plies_safety} plies")
+                continue
             p = env.current_player
             is_a_turn = (p == PLAYER_BLUE and blue_is_a[g]) or (p == PLAYER_BROWN and not blue_is_a[g])
             if is_a_turn:
@@ -175,6 +175,9 @@ def play_batched_duplicate_match(
         next_active = []
         for g in active:
             env = envs[g]
+            if g not in actions_map:
+                # Straggler hit max_plies_safety; terminate cleanly by score adjudication
+                continue
             action, dt = actions_map[g]
             p = env.current_player
             ply_idx = env.ply_count
@@ -247,7 +250,12 @@ def play_batched_duplicate_match(
             end_reason = "no_moves"
 
         scores = env.scores
-        winner = int(env.winner if env.winner is not None else 0)
+        if env.done:
+            winner = int(env.winner if env.winner is not None else 0)
+        else:
+            end_reason = "ply_cap"
+            bs, brs = int(scores[PLAYER_BLUE]), int(scores[PLAYER_BROWN])
+            winner = 1 if bs > brs else (-1 if brs > bs else 0)
         b_name = agent_a.name if blue_is_a[g] else agent_b.name
         br_name = agent_b.name if blue_is_a[g] else agent_a.name
         records.append(

@@ -601,13 +601,25 @@ class NeuralMCTSAgent(Agent):
         self.det_k = det_k
         self.score_weight = score_weight
         self.model.eval()
-        self.searcher = BatchedChanceMCTS(
-            model=model,
-            device=device,
-            c_puct=c_puct,
-            score_weight=score_weight,
-            dirichlet_eps=0.0,
-        )
+        try:
+            from agents.fast_neural_mcts import FastBatchedChanceMCTS
+            self.searcher = FastBatchedChanceMCTS(
+                model=model,
+                device=device,
+                c_puct=c_puct,
+                score_weight=score_weight,
+                dirichlet_eps=0.0,
+                gumbel_m=8,
+            )
+        except Exception:
+            self.searcher = BatchedChanceMCTS(
+                model=model,
+                device=device,
+                c_puct=c_puct,
+                score_weight=score_weight,
+                dirichlet_eps=0.0,
+                gumbel_m=8,
+            )
 
     def reset(self):
         pass

@@ -695,3 +695,41 @@ def transform_action(action_id: int, sym_id: int) -> int:
 def untransform_policy(policy: np.ndarray, sym_id: int) -> np.ndarray:
     """Invert symmetry transform `sym_id` on a policy vector/tensor."""
     return transform_policy(policy, SYM_INV[sym_id])
+
+
+def _build_symmetry_tables() -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Precompute flat gather/forward index tables for vectorized 8x D4 symmetry."""
+    obs_idx = np.arange(OBS_CHANNELS * NUM_SQUARES, dtype=np.int64).reshape(OBS_SHAPE)
+    act_idx = np.arange(ACTION_SPACE_SIZE, dtype=np.int64)
+    obs_map = np.empty((8, OBS_CHANNELS * NUM_SQUARES), dtype=np.int64)
+    act_map = np.empty((8, ACTION_SPACE_SIZE), dtype=np.int64)
+    act_fwd = np.empty((8, ACTION_SPACE_SIZE), dtype=np.int64)
+    for sym_id in range(8):
+        t_obs, t_act = transform_obs_policy(obs_idx, act_idx, sym_id)
+        obs_map[sym_id] = t_obs.reshape(-1)
+        act_map[sym_id] = t_act.reshape(-1)
+        act_fwd[sym_id] = np.array(
+            [transform_action(a, sym_id) for a in range(ACTION_SPACE_SIZE)],
+            dtype=np.int64,
+        )
+    return obs_map, act_map, act_fwd
+
+
+SYM_OBS_MAP, SYM_ACT_MAP, SYM_ACT_FWD = _build_symmetry_tables()
+
+
+def transform_obs_batch(obs_batch: np.ndarray, syms: np.ndarray) -> np.ndarray:
+    """Vectorized D4 symmetry transform on a batch of observations (B, 36, 7, 7)."""
+    bs = obs_batch.shape[0]
+    flat = obs_batch.reshape(bs, -1)
+    return np.take_along_axis(flat, SYM_OBS_MAP[syms], axis=1).reshape(bs, *OBS_SHAPE)
+
+
+def transform_policy_batch(pol_batch: np.ndarray, syms: np.ndarray) -> np.ndarray:
+    """Vectorized D4 symmetry transform on a batch of policy/mask vectors (B, 1421)."""
+    return np.take_along_axis(pol_batch, SYM_ACT_MAP[syms], axis=1)
+
+
+def transform_action_batch(act_batch: np.ndarray, syms: np.ndarray) -> np.ndarray:
+    """Vectorized D4 symmetry transform on a batch of scalar action IDs (B,)."""
+    return SYM_ACT_FWD[syms, act_batch]
