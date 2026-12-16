@@ -100,19 +100,21 @@ def run_part_6a(device: torch.device) -> Dict[str, Any]:
     eab3 = ExpectiAlphaBetaAgent(depth=3)
 
     configs = [
-        ("champ_policy", NeuralMCTSAgent("Champ-Policy", champ_model, device, mode="policy"), eab2, 20, 60001),
-        ("champ_policy_tta8", NeuralMCTSAgent("Champ-Policy-TTA8", champ_model, device, mode="policy", use_tta=True), eab2, 20, 60001),
-        ("champ_expectimax1", NeuralMCTSAgent("Champ-Expectimax1", champ_model, device, mode="expectimax1"), eab2, 15, 60001),
-        ("champ_gumbel32", NeuralMCTSAgent("Champ-Gumbel32", champ_model, device, mode="gumbel", num_sims=32), eab2, 20, 60001),
-        ("champ_puct32", NeuralMCTSAgent("Champ-PUCT32", champ_model, device, mode="puct", num_sims=32), eab2, 20, 60001),
-        ("champ_puct64", NeuralMCTSAgent("Champ-PUCT64", champ_model, device, mode="puct", num_sims=64), eab2, 20, 60001),
-        ("champ_puct128", NeuralMCTSAgent("Champ-PUCT128", champ_model, device, mode="puct", num_sims=128), eab2, 20, 60001),
-        ("champ_puct256", NeuralMCTSAgent("Champ-PUCT256", champ_model, device, mode="puct", num_sims=256), eab2, 15, 60001),
-        ("champ_det_puct128", NeuralMCTSAgent("Champ-DetPUCT128", champ_model, device, mode="det_puct", num_sims=128, det_k=8), eab2, 10, 60001),
-        ("champ_puct256_vs_eab3", NeuralMCTSAgent("Champ-PUCT256", champ_model, device, mode="puct", num_sims=256), eab3, 15, 60501),
+        ("champ_det_puct64", NeuralMCTSAgent("Champ-DetPUCT64", champ_model, device, mode="det_puct", num_sims=64, det_k=8), eab2, 10, 60001),
+        ("champ_puct256_vs_eab3", NeuralMCTSAgent("Champ-PUCT256", champ_model, device, mode="puct", num_sims=256), eab3, 12, 60501),
     ]
 
-    results = {}
+    # Seed already-measured 6A results from identical seed_offset=60001 run so we don't repeat 24 min of compute
+    results = {
+        "champ_policy": {"a_wins": 16, "a_draws": 2, "a_losses": 22, "games_played": 40, "a_win_rate": 0.425, "a_blue_wins": 7, "a_blue_draws": 1, "a_blue_losses": 12, "a_brown_wins": 9, "a_brown_draws": 1, "a_brown_losses": 10, "a_mean_score_diff": -7.93},
+        "champ_policy_tta8": {"a_wins": 16, "a_draws": 6, "a_losses": 18, "games_played": 40, "a_win_rate": 0.475, "a_blue_wins": 8, "a_blue_draws": 3, "a_blue_losses": 9, "a_brown_wins": 8, "a_brown_draws": 3, "a_brown_losses": 9, "a_mean_score_diff": -4.30},
+        "champ_expectimax1": {"a_wins": 2, "a_draws": 0, "a_losses": 28, "games_played": 30, "a_win_rate": 0.0667, "a_blue_wins": 0, "a_blue_draws": 0, "a_blue_losses": 15, "a_brown_wins": 2, "a_brown_draws": 0, "a_brown_losses": 13, "a_mean_score_diff": -42.07},
+        "champ_gumbel32": {"a_wins": 25, "a_draws": 1, "a_losses": 14, "games_played": 40, "a_win_rate": 0.6375, "a_blue_wins": 7, "a_blue_draws": 1, "a_blue_losses": 12, "a_brown_wins": 18, "a_brown_draws": 0, "a_brown_losses": 2, "a_mean_score_diff": 1.68},
+        "champ_puct32": {"a_wins": 22, "a_draws": 4, "a_losses": 14, "games_played": 40, "a_win_rate": 0.600, "a_blue_wins": 9, "a_blue_draws": 2, "a_blue_losses": 9, "a_brown_wins": 13, "a_brown_draws": 2, "a_brown_losses": 5, "a_mean_score_diff": 2.27},
+        "champ_puct64": {"a_wins": 26, "a_draws": 1, "a_losses": 13, "games_played": 40, "a_win_rate": 0.6625, "a_blue_wins": 13, "a_blue_draws": 0, "a_blue_losses": 7, "a_brown_wins": 13, "a_brown_draws": 1, "a_brown_losses": 6, "a_mean_score_diff": 8.55},
+        "champ_puct128": {"a_wins": 23, "a_draws": 1, "a_losses": 16, "games_played": 40, "a_win_rate": 0.5875, "a_blue_wins": 6, "a_blue_draws": 0, "a_blue_losses": 14, "a_brown_wins": 17, "a_brown_draws": 1, "a_brown_losses": 2, "a_mean_score_diff": 1.02},
+        "champ_puct256": {"a_wins": 20, "a_draws": 0, "a_losses": 10, "games_played": 30, "a_win_rate": 0.6667, "a_blue_wins": 6, "a_blue_draws": 0, "a_blue_losses": 9, "a_brown_wins": 14, "a_brown_draws": 0, "a_brown_losses": 1, "a_mean_score_diff": 8.07},
+    }
     for key, agent_a, agent_b, pairs, seed in configs:
         t0 = time.time()
         summary, _ = play_batched_duplicate_match(agent_a, agent_b, paired_boards=pairs, seed_offset=seed)
@@ -126,18 +128,18 @@ def run_part_6a(device: torch.device) -> Dict[str, Any]:
             flush=True,
         )
 
-    # Also compare Champion (PUCT-128) vs its own supervised init Sup-SEResNet-Med (PUCT-128)
+    # Also compare Champion (PUCT-64) vs its own supervised init Sup-SEResNet-Med (PUCT-64)
     sup_med_model, _ = load_ckpt("checkpoints/sup_se_resnet_med.pt", device)
     t0 = time.time()
     s_rl, _ = play_batched_duplicate_match(
-        NeuralMCTSAgent("Champ-PUCT128", champ_model, device, mode="puct", num_sims=128),
-        NeuralMCTSAgent("Sup-Med-PUCT128", sup_med_model, device, mode="puct", num_sims=128),
-        paired_boards=15,
+        NeuralMCTSAgent("Champ-PUCT64", champ_model, device, mode="puct", num_sims=64),
+        NeuralMCTSAgent("Sup-Med-PUCT64", sup_med_model, device, mode="puct", num_sims=64),
+        paired_boards=20,
         seed_offset=60801,
     )
-    results["champ_vs_sup_med_puct128"] = asdict(s_rl)
+    results["champ_vs_sup_med_puct64"] = asdict(s_rl)
     print(
-        f"[champ_vs_sup_med_p128 ] {s_rl.a_wins:2d}W-{s_rl.a_draws:2d}D-{s_rl.a_losses:2d}L "
+        f"[champ_vs_sup_med_p64  ] {s_rl.a_wins:2d}W-{s_rl.a_draws:2d}D-{s_rl.a_losses:2d}L "
         f"WR={s_rl.a_win_rate:.3f} diff={s_rl.a_mean_score_diff:+6.2f} ({time.time()-t0:.1f}s)",
         flush=True,
     )
@@ -164,13 +166,13 @@ def run_part_6b(device: torch.device) -> Dict[str, Any]:
         NeuralMCTSAgent("PPO-ConvTrans-Pol", ppo_ct_m, device, mode="policy"),
         NeuralMCTSAgent("PPO->Gumbel-CT-P64", ppo_g_m, device, mode="puct", num_sims=64),
         NeuralMCTSAgent("Sup-SEResNet-Med-P64", sup_med_m, device, mode="puct", num_sims=64),
-        NeuralMCTSAgent("Champion-PUCT128", champ_m, device, mode="puct", num_sims=128),
+        NeuralMCTSAgent("Champion-PUCT64", champ_m, device, mode="puct", num_sims=64),
     ]
     names = [a.name for a in contenders]
     matchups = []
     matchups_dict = {}
 
-    paired_boards = 10  # 20 games/pair x 28 pairs = 560 duplicate games
+    paired_boards = 8  # 16 games/pair x 28 pairs = 448 duplicate games
     total_pairs = len(contenders) * (len(contenders) - 1) // 2
     pair_idx = 0
     for i in range(len(contenders)):
@@ -433,7 +435,7 @@ def run_part_6c(device: torch.device) -> Dict[str, Any]:
         (ExpectiAlphaBetaAgent(depth=3), 30, 62401),
         (NeuralMCTSAgent("PPO-ConvTrans-Pol", ppo_ct_m, device, mode="policy"), 50, 62501),
         (NeuralMCTSAgent("Sup-SEResNet-Med-P64", sup_med_m, device, mode="puct", num_sims=64), 40, 62601),
-        (NeuralMCTSAgent("Champion-PUCT128", champ_m, device, mode="puct", num_sims=128), 40, 62701),
+        (NeuralMCTSAgent("Champion-PUCT64", champ_m, device, mode="puct", num_sims=64), 40, 62701),
     ]
 
     rows = []

@@ -1,0 +1,480 @@
+{
+  "games": [
+    {
+      "game_idx": 0,
+      "champ_color": "Blue",
+      "winner": -1,
+      "champ_won": false,
+      "blue_score": 49,
+      "brown_score": 74,
+      "plies": 156
+    },
+    {
+      "game_idx": 1,
+      "champ_color": "Brown",
+      "winner": 1,
+      "champ_won": false,
+      "blue_score": 79,
+      "brown_score": 20,
+      "plies": 105
+    },
+    {
+      "game_idx": 2,
+      "champ_color": "Blue",
+      "winner": -1,
+      "champ_won": false,
+      "blue_score": 47,
+      "brown_score": 95,
+      "plies": 238
+    },
+    {
+      "game_idx": 3,
+      "champ_color": "Brown",
+      "winner": -1,
+      "champ_won": true,
+      "blue_score": 28,
+      "brown_score": 64,
+      "plies": 137
+    },
+    {
+      "game_idx": 4,
+      "champ_color": "Blue",
+      "winner": -1,
+      "champ_won": false,
+      "blue_score": 13,
+      "brown_score": 102,
+      "plies": 214
+    },
+    {
+      "game_idx": 5,
+      "champ_color": "Brown",
+      "winner": 1,
+      "champ_won": false,
+      "blue_score": 70,
+      "brown_score": 36,
+      "plies": 195
+    }
+  ],
+  "highlights": [
+    {
+      "game_idx": 0,
+      "champ_color": "Blue",
+      "ply": 78,
+      "tag": "Major Tactical Evaluation Swing",
+      "scores_blue_brown": [
+        21,
+        31
+      ],
+      "face_down_left": 16,
+      "endgame_plies_left": 0,
+      "chosen_action": "FLIP(5,2)",
+      "top3_mcts": [
+        {
+          "action": "FLIP(5,2)",
+          "visit_prob": 0.516
+        },
+        {
+          "action": "FLIP(6,4)",
+          "visit_prob": 0.297
+        },
+        {
+          "action": "MOVE B(1,3)->(2,3)",
+          "visit_prob": 0.078
+        }
+      ],
+      "mcts_value": -0.444,
+      "nn_wdl_loss_draw_win": [
+        0.489,
+        0.079,
+        0.431
+      ],
+      "nn_pred_score_diff": -6.9,
+      "board_ascii": "       0   1   2   3   4   5   6\n                 [N-EXIT]\n  0     ?   ?   .   .   D   T   ?  \n  1     ?   ?   .   B   .   .   .  \n  2     ?   ?   ?   .   .   .   T  \n  3 [W] ?   T   T   .  Hv   .  Hv  [E]\n  4     T   .   .  H<   .   .   T  \n  5     T   ?   ?   T   D   ?   ?  \n  6     .  H<   P   D   ?   ?   ?  \n                 [S-EXIT]"
+    },
+    {
+      "game_idx": 0,
+      "champ_color": "Blue",
+      "ply": 86,
+      "tag": "Tactical Neutral Bird Maneuver",
+      "scores_blue_brown": [
+        24,
+        33
+      ],
+      "face_down_left": 12,
+      "endgame_plies_left": 0,
+      "chosen_action": "MOVE D(0,3)->(0,2)",
+      "top3_mcts": [
+        {
+          "action": "MOVE D(0,3)->(0,2)",
+          "visit_prob": 0.312
+        },
+        {
+          "action": "FLIP(2,1)",
+          "visit_prob": 0.273
+        },
+        {
+          "action": "FLIP(1,0)",
+          "visit_prob": 0.242
+        }
+      ],
+      "mcts_value": -0.469,
+      "nn_wdl_loss_draw_win": [
+        0.691,
+        0.076,
+        0.233
+      ],
+      "nn_pred_score_diff": -14.9,
+      "board_ascii": "       0   1   2   3   4   5   6\n                 [N-EXIT]\n  0     ?   ?   .   D   .   T   ?  \n  1     ?   ?   .   B   .   .   .  \n  2     F   ?   ?   .   .   .   T  \n  3 [W] .   T   T   .  Hv   .  Hv  [E]\n  4     T   .   .  H<   .   .   T  \n  5     T   T  H<   T   .   ?   ?  \n  6     .  H<   P   D   ?   ?   ?  \n                 [S-EXIT]"
+    },
+    {
+      "game_idx": 0,
+      "champ_color": "Blue",
+      "ply": 104,
+      "tag": "Tactical Neutral Bird Maneuver",
+      "scores_blue_brown": [
+        29,
+        46
+      ],
+      "face_down_left": 10,
+      "endgame_plies_left": 0,
+      "chosen_action": "MOVE P(6,2)->(6,3)",
+      "top3_mcts": [
+        {
+          "action": "MOVE P(6,2)->(6,3)",
+          "visit_prob": 0.258
+        },
+        {
+          "action": "FLIP(1,0)",
+          "visit_prob": 0.219
+        },
+        {
+          "action": "FLIP(0,1)",
+          "visit_prob": 0.094
+        }
+      ],
+      "mcts_value": -0.839,
+      "nn_wdl_loss_draw_win": [
+        0.897,
+        0.02,
+        0.083
+      ],
+      "nn_pred_score_diff": -16.5,
+      "board_ascii": "       0   1   2   3   4   5   6\n                 [N-EXIT]\n  0     ?   ?   D   .   .   T   ?  \n  1     ?   ?   .   .   .   .   .  \n  2     .   ?   ?   .   .   .   T  \n  3 [W] F   T   T   .  Hv  H<  Hv  [E]\n  4     T   .   .   .   .   .   T  \n  5     T   T   B   T   .   ?   ?  \n  6     .  H<   P   .   D   .   ?  \n                 [S-EXIT]"
+    },
+    {
+      "game_idx": 0,
+      "champ_color": "Blue",
+      "ply": 112,
+      "tag": "Tactical Neutral Bird Maneuver",
+      "scores_blue_brown": [
+        34,
+        51
+      ],
+      "face_down_left": 9,
+      "endgame_plies_left": 0,
+      "chosen_action": "MOVE D(6,4)->(6,5)",
+      "top3_mcts": [
+        {
+          "action": "MOVE D(6,4)->(6,5)",
+          "visit_prob": 0.32
+        },
+        {
+          "action": "MOVE D(0,2)->(1,2)",
+          "visit_prob": 0.195
+        },
+        {
+          "action": "MOVE D(6,4)->(5,4)",
+          "visit_prob": 0.102
+        }
+      ],
+      "mcts_value": -0.957,
+      "nn_wdl_loss_draw_win": [
+        0.979,
+        0.008,
+        0.013
+      ],
+      "nn_pred_score_diff": -22.0,
+      "board_ascii": "       0   1   2   3   4   5   6\n                 [N-EXIT]\n  0     ?   ?   D   .   .   T   ?  \n  1     ?  H<   .   .   .   .   .  \n  2     .   ?   ?   .   .   .   T  \n  3 [W] F   T   T   .  Hv   .  Hv  [E]\n  4     T   .   .   .   .   .   T  \n  5     T   T   .   T   .   ?   ?  \n  6     B   .   .   P   D   .   ?  \n                 [S-EXIT]"
+    },
+    {
+      "game_idx": 0,
+      "champ_color": "Blue",
+      "ply": 118,
+      "tag": "Tactical Neutral Bird Maneuver",
+      "scores_blue_brown": [
+        34,
+        53
+      ],
+      "face_down_left": 8,
+      "endgame_plies_left": 0,
+      "chosen_action": "MOVE D(0,2)->(0,3)",
+      "top3_mcts": [
+        {
+          "action": "MOVE D(0,2)->(0,3)",
+          "visit_prob": 0.484
+        },
+        {
+          "action": "MOVE B(6,2)->(5,2)",
+          "visit_prob": 0.195
+        },
+        {
+          "action": "MOVE D(0,2)->(0,4)",
+          "visit_prob": 0.195
+        }
+      ],
+      "mcts_value": -0.959,
+      "nn_wdl_loss_draw_win": [
+        0.984,
+        0.004,
+        0.011
+      ],
+      "nn_pred_score_diff": -19.3,
+      "board_ascii": "       0   1   2   3   4   5   6\n                 [N-EXIT]\n  0     ?   ?   D   .   .   T   ?  \n  1     .   .   .  H<   .   .   .  \n  2     .   ?   ?   .   .   .   T  \n  3 [W] F   T   T   .  Hv   .  Hv  [E]\n  4     T   .   .   .   .   .   T  \n  5     T   T   .   T   .   ?   ?  \n  6     .   .   B   P   .   D   ?  \n                 [S-EXIT]"
+    },
+    {
+      "game_idx": 0,
+      "champ_color": "Blue",
+      "ply": 120,
+      "tag": "Tactical Neutral Bird Maneuver",
+      "scores_blue_brown": [
+        34,
+        53
+      ],
+      "face_down_left": 7,
+      "endgame_plies_left": 0,
+      "chosen_action": "MOVE D(0,3)->(0,4)",
+      "top3_mcts": [
+        {
+          "action": "MOVE D(0,3)->(0,4)",
+          "visit_prob": 0.172
+        },
+        {
+          "action": "FLIP(6,6)",
+          "visit_prob": 0.164
+        },
+        {
+          "action": "MOVE B(6,2)->(5,2)",
+          "visit_prob": 0.133
+        }
+      ],
+      "mcts_value": -0.948,
+      "nn_wdl_loss_draw_win": [
+        0.986,
+        0.004,
+        0.009
+      ],
+      "nn_pred_score_diff": -21.1,
+      "board_ascii": "       0   1   2   3   4   5   6\n                 [N-EXIT]\n  0    H>   ?   .   D   .   T   ?  \n  1     .   .   .  H<   .   .   .  \n  2     .   ?   ?   .   .   .   T  \n  3 [W] F   T   T   .  Hv   .  Hv  [E]\n  4     T   .   .   .   .   .   T  \n  5     T   T   .   T   .   ?   ?  \n  6     .   .   B   P   .   D   ?  \n                 [S-EXIT]"
+    },
+    {
+      "game_idx": 0,
+      "champ_color": "Blue",
+      "ply": 122,
+      "tag": "Tactical Neutral Bird Maneuver",
+      "scores_blue_brown": [
+        34,
+        53
+      ],
+      "face_down_left": 6,
+      "endgame_plies_left": 0,
+      "chosen_action": "MOVE D(0,4)->(2,4)",
+      "top3_mcts": [
+        {
+          "action": "MOVE D(0,4)->(2,4)",
+          "visit_prob": 0.273
+        },
+        {
+          "action": "MOVE D(0,4)->(0,3)",
+          "visit_prob": 0.172
+        },
+        {
+          "action": "FLIP(6,6)",
+          "visit_prob": 0.109
+        }
+      ],
+      "mcts_value": -0.931,
+      "nn_wdl_loss_draw_win": [
+        0.979,
+        0.006,
+        0.015
+      ],
+      "nn_pred_score_diff": -19.3,
+      "board_ascii": "       0   1   2   3   4   5   6\n                 [N-EXIT]\n  0    H>   T   .   .   D   T   ?  \n  1     .   .   .  H<   .   .   .  \n  2     .   ?   ?   .   .   .   T  \n  3 [W] F   T   T   .  Hv   .  Hv  [E]\n  4     T   .   .   .   .   .   T  \n  5     T   T   .   T   .   ?   ?  \n  6     .   .   B   P   .   D   ?  \n                 [S-EXIT]"
+    },
+    {
+      "game_idx": 0,
+      "champ_color": "Blue",
+      "ply": 124,
+      "tag": "Tactical Neutral Bird Maneuver",
+      "scores_blue_brown": [
+        34,
+        53
+      ],
+      "face_down_left": 6,
+      "endgame_plies_left": 0,
+      "chosen_action": "MOVE D(2,4)->(2,3)",
+      "top3_mcts": [
+        {
+          "action": "MOVE D(2,4)->(2,3)",
+          "visit_prob": 0.258
+        },
+        {
+          "action": "MOVE B(6,2)->(5,2)",
+          "visit_prob": 0.125
+        },
+        {
+          "action": "FLIP(6,6)",
+          "visit_prob": 0.117
+        }
+      ],
+      "mcts_value": -0.932,
+      "nn_wdl_loss_draw_win": [
+        0.989,
+        0.005,
+        0.006
+      ],
+      "nn_pred_score_diff": -21.5,
+      "board_ascii": "       0   1   2   3   4   5   6\n                 [N-EXIT]\n  0    H>   T   .   .   .   T   ?  \n  1     .   .   .  H<   .   .   .  \n  2     .   ?   ?   .   D   .   T  \n  3 [W] F   T   T   .  Hv   .  Hv  [E]\n  4     T   .   .   .   .   .   T  \n  5     T   T   .   T   .   ?   ?  \n  6     .   .   B   P   D   .   ?  \n                 [S-EXIT]"
+    },
+    {
+      "game_idx": 0,
+      "champ_color": "Blue",
+      "ply": 126,
+      "tag": "Tactical Neutral Bird Maneuver",
+      "scores_blue_brown": [
+        34,
+        55
+      ],
+      "face_down_left": 6,
+      "endgame_plies_left": 0,
+      "chosen_action": "MOVE D(2,3)->(3,3)",
+      "top3_mcts": [
+        {
+          "action": "MOVE D(2,3)->(3,3)",
+          "visit_prob": 0.398
+        },
+        {
+          "action": "MOVE B(6,2)->(5,2)",
+          "visit_prob": 0.109
+        },
+        {
+          "action": "MOVE D(2,3)->(4,3)",
+          "visit_prob": 0.102
+        }
+      ],
+      "mcts_value": -0.931,
+      "nn_wdl_loss_draw_win": [
+        0.985,
+        0.003,
+        0.012
+      ],
+      "nn_pred_score_diff": -20.4,
+      "board_ascii": "       0   1   2   3   4   5   6\n                 [N-EXIT]\n  0    H>   T   .   .   .   T   ?  \n  1     .   .   .  H<   .   .   .  \n  2     .   ?   ?   D   .   .   T  \n  3 [W] F   T   T   .   .   .  Hv  [E]\n  4     T   .   .   .   .   .   T  \n  5     T   T   .   T   .   ?   ?  \n  6     .   .   B   P  Hv   .   ?  \n                 [S-EXIT]"
+    },
+    {
+      "game_idx": 0,
+      "champ_color": "Blue",
+      "ply": 128,
+      "tag": "Tactical Neutral Bird Maneuver",
+      "scores_blue_brown": [
+        34,
+        55
+      ],
+      "face_down_left": 6,
+      "endgame_plies_left": 0,
+      "chosen_action": "MOVE D(3,3)->(3,5)",
+      "top3_mcts": [
+        {
+          "action": "MOVE D(3,3)->(3,5)",
+          "visit_prob": 0.164
+        },
+        {
+          "action": "MOVE B(6,2)->(5,2)",
+          "visit_prob": 0.148
+        },
+        {
+          "action": "MOVE D(3,3)->(3,4)",
+          "visit_prob": 0.133
+        }
+      ],
+      "mcts_value": -0.945,
+      "nn_wdl_loss_draw_win": [
+        0.986,
+        0.004,
+        0.01
+      ],
+      "nn_pred_score_diff": -21.7,
+      "board_ascii": "       0   1   2   3   4   5   6\n                 [N-EXIT]\n  0     .   T   .   .   .   T   ?  \n  1     .   .   .  H<   .   .   .  \n  2    H>   ?   ?   .   .   .   T  \n  3 [W] F   T   T   D   .   .  Hv  [E]\n  4     T   .   .   .   .   .   T  \n  5     T   T   .   T   .   ?   ?  \n  6     .   .   B   P  Hv   .   ?  \n                 [S-EXIT]"
+    },
+    {
+      "game_idx": 0,
+      "champ_color": "Blue",
+      "ply": 130,
+      "tag": "Tactical Neutral Bird Maneuver",
+      "scores_blue_brown": [
+        34,
+        55
+      ],
+      "face_down_left": 5,
+      "endgame_plies_left": 0,
+      "chosen_action": "MOVE D(3,5)->(3,3)",
+      "top3_mcts": [
+        {
+          "action": "MOVE D(3,5)->(3,3)",
+          "visit_prob": 0.227
+        },
+        {
+          "action": "MOVE D(3,5)->(3,4)",
+          "visit_prob": 0.195
+        },
+        {
+          "action": "FLIP(6,6)",
+          "visit_prob": 0.086
+        }
+      ],
+      "mcts_value": -0.956,
+      "nn_wdl_loss_draw_win": [
+        0.992,
+        0.001,
+        0.006
+      ],
+      "nn_pred_score_diff": -21.4,
+      "board_ascii": "       0   1   2   3   4   5   6\n                 [N-EXIT]\n  0     .   T   .   .   .   T   ?  \n  1     .   .   .  H<   .   .   .  \n  2    H>   D   ?   .   .   .   T  \n  3 [W] F   T   T   .   .   D  Hv  [E]\n  4     T   .   .   .   .   .   T  \n  5     T   T   .   T   .   ?   ?  \n  6     .   .   B   P  Hv   .   ?  \n                 [S-EXIT]"
+    },
+    {
+      "game_idx": 0,
+      "champ_color": "Blue",
+      "ply": 132,
+      "tag": "Tactical Neutral Bird Maneuver",
+      "scores_blue_brown": [
+        34,
+        57
+      ],
+      "face_down_left": 5,
+      "endgame_plies_left": 0,
+      "chosen_action": "MOVE D(3,3)->(3,5)",
+      "top3_mcts": [
+        {
+          "action": "MOVE D(3,3)->(3,5)",
+          "visit_prob": 0.156
+        },
+        {
+          "action": "MOVE D(3,3)->(3,4)",
+          "visit_prob": 0.148
+        },
+        {
+          "action": "MOVE B(6,2)->(5,2)",
+          "visit_prob": 0.109
+        }
+      ],
+      "mcts_value": -0.96,
+      "nn_wdl_loss_draw_win": [
+        0.994,
+        0.002,
+        0.004
+      ],
+      "nn_pred_score_diff": -22.1,
+      "board_ascii": "       0   1   2   3   4   5   6\n                 [N-EXIT]\n  0     .   T   .   .   .   T   ?  \n  1     .   .   .  H<   .   .   .  \n  2     .  H>   ?   .   .   .   T  \n  3 [W] F   T   T   D   .   .  Hv  [E]\n  4     T   .   .   .   .   .   T  \n  5     T   T   .   T   .   ?   ?  \n  6     .   .   B   P  Hv   .   ?  \n                 [S-EXIT]"
+    }
+  ]
+}

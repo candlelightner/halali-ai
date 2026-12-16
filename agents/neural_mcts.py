@@ -754,10 +754,18 @@ class NeuralMCTSAgent(Agent):
             ds.hidden_board[:] = hb
             det_states.append(ds)
 
+        py_helper = BatchedChanceMCTS(
+            model=self.model,
+            device=self.device,
+            c_puct=self.searcher.c_puct,
+            fpu_reduction=self.searcher.fpu_reduction,
+            score_weight=self.score_weight,
+            dirichlet_eps=0.0,
+        )
         # Run PUCT in parallel across all K determinizations!
         roots = [DecisionNode(ds) for ds in det_states]
         root_obs = [r.state.encode_obs() for r in roots]
-        p_logits, vals = self.searcher._eval_batch(root_obs)
+        p_logits, vals = py_helper._eval_batch(root_obs)
         for i, r in enumerate(roots):
             r.expand(p_logits[i], float(vals[i]))
 
@@ -771,7 +779,7 @@ class NeuralMCTSAgent(Agent):
                 path = []
                 node = r
                 while node.is_expanded and not node.state.done and len(node.legal_actions) > 0:
-                    a_idx = node.select_action_idx_puct(self.searcher.c_puct, self.searcher.fpu_reduction)
+                    a_idx = node.select_action_idx_puct(py_helper.c_puct, py_helper.fpu_reduction)
                     child = node.children.get(a_idx)
                     if child is None:
                         nxt = node.state.clone()
@@ -782,16 +790,16 @@ class NeuralMCTSAgent(Agent):
                     node = child
                 if node.state.done or node.is_expanded:
                     v = _terminal_value_for_player(node.state, node.player, self.score_weight)
-                    self.searcher._backprop(path, node, v)
+                    py_helper._backprop(path, node, v)
                 else:
                     pending_paths.append(path)
                     pending_leaves.append(node)
                     pending_obs.append(node.state.encode_obs())
             if pending_obs:
-                lp, lv = self.searcher._eval_batch(pending_obs)
+                lp, lv = py_helper._eval_batch(pending_obs)
                 for j, leaf in enumerate(pending_leaves):
                     leaf.expand(lp[j], float(lv[j]))
-                    self.searcher._backprop(pending_paths[j], leaf, float(lv[j]))
+                    py_helper._backprop(pending_paths[j], leaf, float(lv[j]))
 
         total_visits = np.zeros(ACTION_SPACE_SIZE, dtype=np.float64)
         for r in roots:

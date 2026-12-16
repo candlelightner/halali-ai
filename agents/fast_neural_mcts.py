@@ -105,6 +105,12 @@ class FastBatchedChanceMCTS:
         self.gumbel_c_scale = float(gumbel_c_scale)
 
     @torch.no_grad()
+    def _eval_batch(self, obs_list: List[np.ndarray]) -> Tuple[np.ndarray, np.ndarray]:
+        if not obs_list:
+            return np.empty((0, ACTION_SPACE_SIZE), dtype=np.float32), np.empty(0, dtype=np.float32)
+        return self._eval_array(np.stack(obs_list, axis=0))
+
+    @torch.no_grad()
     def _eval_array(self, obs_arr: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         """Evaluate (M, 36, 7, 7) contiguous float32 array on GPU."""
         x = torch.from_numpy(obs_arr).to(self.device, non_blocking=True)
