@@ -56,6 +56,7 @@ def main():
     p.add_argument("--env", action="append", default=[])
     p.add_argument("--backup", action="append", default=[], help="Relative paths to auto-download every cycle")
     p.add_argument("--segment-sec", type=int, default=1200, help="Heartbeat segment seconds (default 20 min)")
+    p.add_argument("--attach", action="store_true", help="Attach to already-running detached job without relaunching")
     args = p.parse_args()
 
     log_path = f"{REMOTE_ROOT}/logs/{args.job}.log"
@@ -96,11 +97,14 @@ with open("{pid_path}", "w") as f:
     f.write(str(proc.pid))
 print(f"[Resilient] Launched {args.job} detached (pid={{proc.pid}}) -> {log_path}", flush=True)
 """
-    print(f"[Resilient] Starting detached job '{args.job}' on {args.session}...", flush=True)
-    r = colab_exec(args.session, launch_py, timeout=90, check=False)
-    if r.returncode != 0:
-        print(f"[Resilient] ERROR: failed to launch {args.job} (rc={r.returncode})", flush=True)
-        sys.exit(1)
+    if not args.attach:
+        print(f"[Resilient] Starting detached job '{args.job}' on {args.session}...", flush=True)
+        r = colab_exec(args.session, launch_py, timeout=90, check=False)
+        if r.returncode != 0:
+            print(f"[Resilient] ERROR: failed to launch {args.job} (rc={r.returncode})", flush=True)
+            sys.exit(1)
+    else:
+        print(f"[Resilient] Attaching to running job '{args.job}' on {args.session}...", flush=True)
 
     offset_file = f"/tmp/{args.job}.offset"
     consecutive_errors = 0
@@ -127,8 +131,8 @@ while True:
             chunk = f.read()
             if chunk:
                 pos += len(chunk)
-                sys.stdout.buffer.write(chunk)
-                sys.stdout.buffer.flush()
+                sys.stdout.write(chunk.decode("utf-8", errors="replace"))
+                sys.stdout.flush()
                 with open(off_p, "w") as of:
                     of.write(str(pos))
     if os.path.exists(rc_p):
