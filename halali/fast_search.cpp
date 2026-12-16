@@ -1,10 +1,14 @@
 // Fast C++17 search algorithms for Brettspielnetz Halali:
-//   1. Expecti-AlphaBeta (with exact Chance Nodes & tactical flip pruning)
+//   1. Expecti-AlphaBeta (with exact Chance Nodes, Zobrist TT, Killer Heuristic & V1/V2 Evals)
 //   2. Pure Chance-Node MCTS (exact posterior probability Chance Nodes)
 //   3. Root-Determinized ISMCTS (K determinizations, visit-count aggregation)
 //
 // Compile on Linux:
-//   g++ -O3 -std=c++17 -shared -fPIC halali/fast_search.cpp -o halali/libfast_search.so
+//   g++ -O3 -std=c++17 -fopenmp -Wall -Wextra -shared -fPIC halali/fast_search.cpp -o halali/libfast_search.so
+
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -709,14 +713,442 @@ float evaluate_state(const HalaliState& s, int perspective) {
     return (perspective == PLAYER_BLUE) ? val_blue : -val_blue;
 }
 
+// Independent Strategy-Tuned Evaluator V2 (100% belief-only, zero-cheating):
+// Stronger Bear exit-staging bonus, Hunter crossfire/line-of-fire coverage,
+// early tree-shielding bonus for Brown, and neutral-bird denial bonus.
+float evaluate_state_v2(const HalaliState& s, int perspective) {
+    if (s.done) {
+        if (s.winner == 0) return 0.0f;
+        const float win_sign = ((s.winner == 1 && perspective == PLAYER_BLUE) ||
+                                (s.winner == -1 && perspective == PLAYER_BROWN))
+                                   ? 1.0f
+                                   : -1.0f;
+        const float margin = static_cast<float>(s.scores[perspective] - s.scores[1 - perspective]);
+        return win_sign * 10000.0f + margin * 0.5f;
+    }
+
+    const int next_p = s.current_player;
+    const int fd = s.face_down_count;
+    const bool in_endphase = (fd == 0 && s.endgame_plies_left > 0);
+    const float reveal_progress = 1.0f - (fd / 48.0f);
+
+    float val_blue = static_cast<float>(s.scores[PLAYER_BLUE] - s.scores[PLAYER_BROWN]) * 1.25f;
+
+    int blue_moves_left = 99;
+    int brown_moves_left = 99;
+    if (in_endphase) {
+        blue_moves_left = (s.endgame_plies_left + (next_p == PLAYER_BLUE ? 1 : 0)) / 2;
+        brown_moves_left = (s.endgame_plies_left + (next_p == PLAYER_BROWN ? 1 : 0)) / 2;
+    }
+
+    // Precompute Hunter aimed lines-of-fire and Fox capture rays for crossfire & bird denial
+    uint8_t hunter_lof[NUM_SQUARES];
+    uint8_t fox_lof[NUM_SQUARES];
+    std::memset(hunter_lof, 0, sizeof(hunter_lof));
+    std::memset(fox_lof, 0, sizeof(fox_lof));
+
+    int blue_mobility = 0;
+    int brown_mobility = 0;
+    int blue_foxes = 0;
+    int brown_ljs = 0;
+    int brown_hunters = 0;
+
+    for (int sq = 0; sq < NUM_SQUARES; ++sq) {
+        const uint8_t t = s.board[sq];
+        if (t == FOX) {
+            const int r = sq / BOARD_SIZE;
+            const int c = sq % BOARD_SIZE;
+            for (int d = 0; d < 4; ++d) {
+                const int dr = DR[d], dc = DC[d];
+                for (int dist = 1; dist < BOARD_SIZE; ++dist) {
+                    const int nr = r + dr * dist;
+                    const int nc = c + dc * dist;
+                    if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
+                    const int nsq = nr * BOARD_SIZE + nc;
+                    fox_lof[nsq] = 1;
+                    if (s.board[nsq] != EMPTY) break;
+                }
+            }
+        } else if (is_hunter(t)) {
+            const int r = sq / BOARD_SIZE;
+            const int c = sq % BOARD_SIZE;
+            const int hd = hunter_dir(t);
+            const int dr = DR[hd], dc = DC[hd];
+            int lof_len = 0;
+            bool watches_gate = false;
+            for (int dist = 1; dist < BOARD_SIZE; ++dist) {
+                const int nr = r + dr * dist;
+                const int nc = c + dc * dist;
+                if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
+                const int nsq = nr * BOARD_SIZE + nc;
+                if (hunter_lof[nsq] < 255) hunter_lof[nsq] += 1;
+                if (nsq == 3 || nsq == 27 || nsq == 45 || nsq == 21) watches_gate = true;
+                if (s.board[nsq] != EMPTY) break;
+                ++lof_len;
+            }
+            val_blue -= 0.14f * static_cast<float>(lof_len);
+            if (watches_gate) val_blue -= 0.55f;
+        }
+    }
+
+    int crossfire_squares = 0;
+    for (int sq = 0; sq < NUM_SQUARES; ++sq) {
+        if (hunter_lof[sq] >= 2) ++crossfire_squares;
+    }
+    val_blue -= 0.25f * static_cast<float>(crossfire_squares);
+
+    for (int sq = 0; sq < NUM_SQUARES; ++sq) {
+        const uint8_t t = s.board[sq];
+        if (t == EMPTY || t == FACE_DOWN || t == TREE) continue;
+
+        const int r = sq / BOARD_SIZE;
+        const int c = sq % BOARD_SIZE;
+
+        if (t == BEAR) {
+            val_blue += 6.8f;
+            const int d_gate = manhattan_nearest_gate(r, c);
+            if (in_endphase) {
+                if (d_gate + 1 <= blue_moves_left) {
+                    val_blue += 6.8f - 1.05f * static_cast<float>(d_gate);
+                } else {
+                    val_blue -= 2.4f;
+                }
+            } else {
+                const float bear_stage = (fd <= 24)
+                                             ? (0.45f + 0.55f * (1.0f - static_cast<float>(fd) / 24.0f))
+                                             : (0.35f * reveal_progress);
+                val_blue += bear_stage * (4.6f - 0.80f * static_cast<float>(d_gate));
+                if (d_gate == 0 && fd <= 20) {
+                    val_blue += 1.2f;
+                } else if (d_gate == 1 && fd <= 16) {
+                    val_blue += 0.60f;
+                }
+                // Encourage Bear to pressure nearby Hunters/Lumberjacks when not under fire
+                if (hunter_lof[sq] == 0) {
+                    for (int dr2 = -2; dr2 <= 2; ++dr2) {
+                        for (int dc2 = -2; dc2 <= 2; ++dc2) {
+                            const int md = std::abs(dr2) + std::abs(dc2);
+                            if (md == 0 || md > 2) continue;
+                            const int nr = r + dr2, nc = c + dc2;
+                            if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+                                const uint8_t nt = s.board[nr * BOARD_SIZE + nc];
+                                if (nt == LUMBERJACK || is_hunter(nt)) {
+                                    val_blue += (md == 1) ? 0.5f : 0.35f;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (hunter_lof[sq] > 0) {
+                val_blue -= (next_p == PLAYER_BROWN) ? 8.5f : 2.9f;
+                if (hunter_lof[sq] >= 2) val_blue -= 2.2f;
+            }
+
+            int safe_adj = 0;
+            for (int d = 0; d < 4; ++d) {
+                const int nr = r + DR[d];
+                const int nc = c + DC[d];
+                if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+                    const int nsq = nr * BOARD_SIZE + nc;
+                    const uint8_t nt = s.board[nsq];
+                    if (nt == EMPTY) {
+                        ++blue_mobility;
+                        if (hunter_lof[nsq] == 0) ++safe_adj;
+                    } else if (nt == LUMBERJACK || is_hunter(nt)) {
+                        val_blue += (next_p == PLAYER_BLUE) ? 4.0f : 1.5f;
+                        if (hunter_lof[nsq] == 0) ++safe_adj;
+                    }
+                }
+            }
+            if (hunter_lof[sq] > 0 && safe_adj == 0) {
+                val_blue -= 2.5f;
+            }
+        } else if (t == FOX) {
+            ++blue_foxes;
+            val_blue += 3.4f;
+            if (r == 3 || c == 3) {
+                val_blue += 0.7f + 0.85f * reveal_progress;
+            }
+            if (hunter_lof[sq] > 0) {
+                val_blue -= (next_p == PLAYER_BROWN) ? 4.3f : 1.4f;
+                if (hunter_lof[sq] >= 2) val_blue -= 0.9f;
+            }
+            for (int d = 0; d < 4; ++d) {
+                const int dr = DR[d], dc = DC[d];
+                for (int dist = 1; dist < BOARD_SIZE; ++dist) {
+                    const int nr = r + dr * dist;
+                    const int nc = c + dc * dist;
+                    if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
+                    const uint8_t nt = s.board[nr * BOARD_SIZE + nc];
+                    if (nt == EMPTY) {
+                        ++blue_mobility;
+                    } else {
+                        if (nt == PHEASANT) {
+                            val_blue += (next_p == PLAYER_BLUE) ? 2.3f : 0.8f;
+                        } else if (nt == DUCK) {
+                            val_blue += (next_p == PLAYER_BLUE) ? 1.5f : 0.55f;
+                        }
+                        break;
+                    }
+                }
+            }
+        } else if (t == LUMBERJACK) {
+            ++brown_ljs;
+            val_blue -= 3.0f;
+            const int d_gate = manhattan_nearest_gate(r, c);
+            if (in_endphase) {
+                if (d_gate + 1 <= brown_moves_left) {
+                    val_blue -= (3.1f - 0.50f * static_cast<float>(d_gate));
+                } else {
+                    val_blue += 0.9f;
+                }
+            } else {
+                val_blue -= reveal_progress * (1.5f - 0.25f * static_cast<float>(d_gate));
+            }
+
+            if (is_threatened_by(s, sq, PLAYER_BLUE)) {
+                val_blue += (next_p == PLAYER_BLUE) ? 4.2f : 1.5f;
+            }
+            bool adj_tree = false;
+            for (int d = 0; d < 4; ++d) {
+                const int nr = r + DR[d];
+                const int nc = c + DC[d];
+                if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+                    const uint8_t nt = s.board[nr * BOARD_SIZE + nc];
+                    if (nt == EMPTY) {
+                        ++brown_mobility;
+                    } else if (nt == TREE) {
+                        adj_tree = true;
+                        val_blue -= (next_p == PLAYER_BROWN) ? 2.0f : 0.75f;
+                    }
+                }
+            }
+            if (!adj_tree && fd > 8) {
+                // Early tree-staging bonus if a Tree is within 2 steps
+                for (int dr2 = -2; dr2 <= 2; ++dr2) {
+                    for (int dc2 = -2; dc2 <= 2; ++dc2) {
+                        if (std::abs(dr2) + std::abs(dc2) != 2) continue;
+                        const int nr = r + dr2, nc = c + dc2;
+                        if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+                            if (s.board[nr * BOARD_SIZE + nc] == TREE) {
+                                val_blue -= 0.30f;
+                                dr2 = 3;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (is_hunter(t)) {
+            ++brown_hunters;
+            val_blue -= 3.9f;
+            const int hd = hunter_dir(t);
+            if (r == 3 || c == 3) {
+                val_blue -= (0.7f + 0.85f * reveal_progress);
+            }
+            if (is_threatened_by(s, sq, PLAYER_BLUE)) {
+                val_blue += (next_p == PLAYER_BLUE) ? 4.5f : 1.5f;
+            }
+            // Early tree-shielding bonus on Hunter's non-aimed flanks
+            if (fd > 12) {
+                for (int d = 0; d < 4; ++d) {
+                    if (d == hd) continue;
+                    const int nr = r + DR[d], nc = c + DC[d];
+                    if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+                        const uint8_t nt = s.board[nr * BOARD_SIZE + nc];
+                        if (nt == TREE) val_blue -= 0.50f;
+                        else if (nt == FACE_DOWN) val_blue -= 0.16f;
+                    }
+                }
+            }
+            for (int d = 0; d < 4; ++d) {
+                const int dr = DR[d], dc = DC[d];
+                for (int dist = 1; dist < BOARD_SIZE; ++dist) {
+                    const int nr = r + dr * dist;
+                    const int nc = c + dc * dist;
+                    if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
+                    const uint8_t nt = s.board[nr * BOARD_SIZE + nc];
+                    if (nt == EMPTY) {
+                        ++brown_mobility;
+                    } else {
+                        if (d == hd) {
+                            if (nt == BEAR) {
+                                val_blue -= (next_p == PLAYER_BROWN) ? 7.2f : 2.5f;
+                            } else if (nt == FOX) {
+                                val_blue -= (next_p == PLAYER_BROWN) ? 3.7f : 1.3f;
+                            } else if (nt == PHEASANT) {
+                                val_blue -= (next_p == PLAYER_BROWN) ? 2.2f : 0.75f;
+                            } else if (nt == DUCK) {
+                                val_blue -= (next_p == PLAYER_BROWN) ? 1.5f : 0.55f;
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+        } else if (t == PHEASANT || t == DUCK) {
+            const float bird_w = (t == PHEASANT) ? 0.65f : 0.45f;
+            const bool in_fox = (fox_lof[sq] != 0);
+            const bool in_hun = (hunter_lof[sq] != 0);
+            if (in_fox && !in_hun) {
+                // Frozen bird on Blue's turn means Brown can deny it on the next reply
+                val_blue += (sq == s.frozen_bird_sq && next_p == PLAYER_BLUE) ? (bird_w * 0.45f) : bird_w;
+            } else if (in_hun && !in_fox) {
+                val_blue -= (sq == s.frozen_bird_sq && next_p == PLAYER_BROWN) ? (bird_w * 0.45f) : bird_w;
+            }
+        }
+    }
+
+    // Neutral-bird denial bonus when one side lacks capturers
+    if (fd <= 24) {
+        if (blue_foxes == 0 && brown_hunters > 0) {
+            for (int sq = 0; sq < NUM_SQUARES; ++sq) {
+                const uint8_t t = s.board[sq];
+                if ((t == PHEASANT || t == DUCK) && hunter_lof[sq] == 0) {
+                    val_blue += (t == PHEASANT) ? 0.40f : 0.25f;
+                }
+            }
+        } else if (brown_hunters == 0 && blue_foxes > 0) {
+            for (int sq = 0; sq < NUM_SQUARES; ++sq) {
+                const uint8_t t = s.board[sq];
+                if ((t == PHEASANT || t == DUCK) && fox_lof[sq] == 0) {
+                    val_blue -= (t == PHEASANT) ? 0.40f : 0.25f;
+                }
+            }
+        }
+    }
+
+    val_blue += 0.07f * static_cast<float>(blue_mobility - brown_mobility);
+    if (fd > 0) {
+        const int trees = s.unrevealed_counts[BASE_TREE];
+        const int birds = s.unrevealed_counts[BASE_PHEASANT] + s.unrevealed_counts[BASE_DUCK];
+        val_blue -= 0.14f * static_cast<float>(std::min(brown_ljs, trees));
+        val_blue += 0.09f * static_cast<float>(std::min(blue_foxes, birds));
+        val_blue -= 0.09f * static_cast<float>(std::min(brown_hunters, birds));
+    }
+
+    return (perspective == PLAYER_BLUE) ? val_blue : -val_blue;
+}
+
+inline float evaluate_state_with_mode(const HalaliState& s, int perspective, int32_t eval_mode) {
+    return (eval_mode == 1) ? evaluate_state_v2(s, perspective) : evaluate_state(s, perspective);
+}
+
 // ============================================================================
-// 1. Expecti-AlphaBeta with Tactical Flip Pruning & Move Ordering
+// 1. Expecti-AlphaBeta with Zobrist TT, Killer Heuristic & Tactical Flip Pruning
 // ============================================================================
 
 struct ScoredAction {
     int32_t action;
     int32_t order_score;
 };
+
+constexpr size_t TT_SIZE = 1u << 15;
+constexpr size_t TT_MASK = TT_SIZE - 1;
+constexpr int MAX_SEARCH_PLY = 16;
+
+constexpr uint8_t TT_EMPTY = 0;
+constexpr uint8_t TT_EXACT = 1;
+constexpr uint8_t TT_LOWER = 2;
+constexpr uint8_t TT_UPPER = 3;
+
+struct TTEntry {
+    uint64_t key;
+    float value;
+    int16_t best_action;
+    int8_t depth;
+    uint8_t flag;
+    uint16_t gen;
+    uint16_t pad;
+};
+
+struct ZobristTables {
+    uint64_t board[NUM_SQUARES][12];
+    uint64_t player;
+    ZobristTables() {
+        uint64_t seed = 0x517cc1b727220a95ULL;
+        for (int sq = 0; sq < NUM_SQUARES; ++sq) {
+            for (int t = 0; t < 12; ++t) {
+                board[sq][t] = next_u64(seed);
+            }
+        }
+        player = next_u64(seed);
+    }
+};
+
+inline uint64_t mix64(uint64_t z) {
+    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
+    return z ^ (z >> 31);
+}
+
+uint64_t compute_zobrist(const HalaliState& s) {
+    static const ZobristTables Z;
+    uint64_t h = 0x9e3779b97f4a7c15ULL;
+    for (int sq = 0; sq < NUM_SQUARES; ++sq) {
+        h ^= Z.board[sq][s.board[sq]];
+    }
+    if (s.current_player) h ^= Z.player;
+    const uint64_t score_pack =
+        static_cast<uint64_t>(static_cast<uint16_t>(s.scores[0])) |
+        (static_cast<uint64_t>(static_cast<uint16_t>(s.scores[1])) << 16) |
+        (static_cast<uint64_t>(static_cast<uint8_t>(s.face_down_count)) << 32) |
+        (static_cast<uint64_t>(static_cast<uint8_t>(s.endgame_plies_left)) << 40) |
+        (static_cast<uint64_t>(static_cast<uint8_t>(s.frozen_bird_sq)) << 48) |
+        (static_cast<uint64_t>(static_cast<uint8_t>(s.no_progress_plies)) << 56);
+    h ^= mix64(score_pack);
+
+    uint64_t unrev_pack = 0;
+    for (int i = 0; i < NUM_BASE_TILES; ++i) {
+        unrev_pack |= static_cast<uint64_t>(static_cast<uint8_t>(s.unrevealed_counts[i])) << (i * 8);
+    }
+    unrev_pack |= static_cast<uint64_t>(static_cast<uint8_t>(s.done)) << 56;
+    h ^= mix64(unrev_pack);
+
+    const uint64_t pp_pack =
+        static_cast<uint64_t>(static_cast<uint8_t>(s.pingpong_src[0])) |
+        (static_cast<uint64_t>(static_cast<uint8_t>(s.pingpong_dst[0])) << 8) |
+        (static_cast<uint64_t>(static_cast<uint8_t>(s.pingpong_src[1])) << 16) |
+        (static_cast<uint64_t>(static_cast<uint8_t>(s.pingpong_dst[1])) << 24) |
+        (static_cast<uint64_t>(static_cast<uint8_t>(s.winner)) << 32);
+    h ^= mix64(pp_pack);
+    return h;
+}
+
+struct SearchCtx {
+    std::vector<TTEntry> tt;
+    int32_t killers[MAX_SEARCH_PLY][2];
+    uint16_t gen = 0;
+    int32_t eval_mode = 0;
+
+    SearchCtx() : tt(TT_SIZE) {
+        std::memset(tt.data(), 0, TT_SIZE * sizeof(TTEntry));
+        std::memset(killers, -1, sizeof(killers));
+    }
+
+    void begin_search(int32_t mode) {
+        eval_mode = mode;
+        ++gen;
+        if (gen == 0) {
+            std::memset(tt.data(), 0, TT_SIZE * sizeof(TTEntry));
+            gen = 1;
+        }
+        std::memset(killers, -1, sizeof(killers));
+    }
+
+    inline void add_killer(int ply, int32_t act) {
+        if (ply >= 0 && ply < MAX_SEARCH_PLY && act >= NUM_SQUARES) {
+            if (killers[ply][0] != act) {
+                killers[ply][1] = killers[ply][0];
+                killers[ply][0] = act;
+            }
+        }
+    }
+};
+
+thread_local SearchCtx t_ab_ctx;
 
 int flip_relevance_score(const HalaliState& s, int sq, int& zone_out) {
     const int r = sq / BOARD_SIZE;
@@ -760,14 +1192,20 @@ int flip_relevance_score(const HalaliState& s, int sq, int& zone_out) {
     return rel;
 }
 
-void build_ordered_actions(
+void build_ordered_actions_fast(
     const HalaliState& s,
     int max_flips,
-    std::vector<ScoredAction>& moves_out,
-    std::vector<ScoredAction>& flips_out
+    int32_t eval_mode,
+    int32_t tt_move,
+    int32_t killer0,
+    int32_t killer1,
+    ScoredAction* moves_out,
+    int& n_moves_out,
+    ScoredAction* flips_out,
+    int& n_flips_out
 ) {
-    moves_out.clear();
-    flips_out.clear();
+    n_moves_out = 0;
+    n_flips_out = 0;
     int32_t raw[ACTION_SPACE_SIZE];
     const int n = get_legal_actions(s, raw);
 
@@ -776,8 +1214,8 @@ void build_ordered_actions(
         int rel;
         int zone;
     };
-    std::vector<FlipCand> all_flips;
-    all_flips.reserve(48);
+    FlipCand all_flips[NUM_SQUARES];
+    int n_all_flips = 0;
 
     const int p = s.current_player;
     const int opp = 1 - p;
@@ -787,7 +1225,7 @@ void build_ordered_actions(
         if (act < NUM_SQUARES) {
             int zone = 0;
             const int rel = flip_relevance_score(s, act, zone);
-            all_flips.push_back({act, rel, zone});
+            all_flips[n_all_flips++] = {act, rel, zone};
         } else {
             const int plane = act / NUM_SQUARES;
             const int sq = act % NUM_SQUARES;
@@ -801,115 +1239,203 @@ void build_ordered_actions(
             const uint8_t tile = s.board[sq];
 
             int oscore = 0;
+            if (act == tt_move) oscore += 50000;
             if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) {
-                oscore = 2000 + TILE_POINTS[tile] * 20;
+                oscore += 2000 + TILE_POINTS[tile] * 20;
             } else {
                 const int nsq = nr * BOARD_SIZE + nc;
                 const uint8_t target = s.board[nsq];
                 if (target != EMPTY) {
-                    oscore = 1000 + TILE_POINTS[target] * 20 - TILE_POINTS[tile];
+                    oscore += 1000 + TILE_POINTS[target] * 20 - TILE_POINTS[tile];
                 } else {
+                    if (act == killer0) oscore += 500;
+                    else if (act == killer1) oscore += 400;
                     if (TILE_OWNER[tile] == p && is_threatened_by(s, sq, opp)) {
                         oscore += 200;
                     }
                     if (tile == BEAR || tile == LUMBERJACK) {
                         const int d_before = manhattan_nearest_gate(r, c);
                         const int d_after = manhattan_nearest_gate(nr, nc);
-                        if (d_after < d_before) oscore += 20;
+                        if (d_after < d_before) oscore += (eval_mode == 1 && tile == BEAR) ? 45 : 20;
+                    } else if (eval_mode == 1 && is_neutral_bird(tile)) {
+                        if (is_threatened_by(s, sq, opp)) oscore += 30;
                     }
                 }
             }
-            moves_out.push_back({act, oscore});
+            moves_out[n_moves_out++] = {act, oscore};
         }
     }
 
-    std::sort(moves_out.begin(), moves_out.end(), [](const ScoredAction& a, const ScoredAction& b) {
+    std::sort(moves_out, moves_out + n_moves_out, [](const ScoredAction& a, const ScoredAction& b) {
         return a.order_score > b.order_score;
     });
 
-    if (static_cast<int>(all_flips.size()) <= max_flips) {
-        for (const auto& fc : all_flips) {
-            flips_out.push_back({fc.sq, fc.rel});
+    const int eff_max_flips = (n_moves_out == 0 && n_all_flips > 0) ? std::max(1, max_flips) : max_flips;
+    if (eff_max_flips <= 0 || n_all_flips == 0) {
+        return;
+    }
+
+    if (n_all_flips <= eff_max_flips) {
+        for (int i = 0; i < n_all_flips; ++i) {
+            int oscore = all_flips[i].rel;
+            if (all_flips[i].sq == tt_move) oscore += 50000;
+            flips_out[n_flips_out++] = {all_flips[i].sq, oscore};
         }
-        std::sort(flips_out.begin(), flips_out.end(), [](const ScoredAction& a, const ScoredAction& b) {
+        std::sort(flips_out, flips_out + n_flips_out, [](const ScoredAction& a, const ScoredAction& b) {
             return a.order_score > b.order_score;
         });
-    } else if (max_flips > 0) {
-        std::sort(all_flips.begin(), all_flips.end(), [](const FlipCand& a, const FlipCand& b) {
+    } else {
+        std::sort(all_flips, all_flips + n_all_flips, [](const FlipCand& a, const FlipCand& b) {
             if (a.rel != b.rel) return a.rel > b.rel;
             if (a.zone != b.zone) return a.zone < b.zone;
             return a.sq < b.sq;
         });
         bool seen_zone[5] = {false, false, false, false, false};
-        std::vector<bool> picked(all_flips.size(), false);
-        for (size_t i = 0; i < all_flips.size() && static_cast<int>(flips_out.size()) < max_flips; ++i) {
+        bool picked[NUM_SQUARES]{};
+        for (int i = 0; i < n_all_flips && n_flips_out < eff_max_flips; ++i) {
             if (all_flips[i].rel > 0 || !seen_zone[all_flips[i].zone]) {
                 seen_zone[all_flips[i].zone] = true;
                 picked[i] = true;
-                flips_out.push_back({all_flips[i].sq, all_flips[i].rel});
+                flips_out[n_flips_out++] = {all_flips[i].sq, all_flips[i].rel};
             }
         }
-        for (size_t i = 0; i < all_flips.size() && static_cast<int>(flips_out.size()) < max_flips; ++i) {
+        for (int i = 0; i < n_all_flips && n_flips_out < eff_max_flips; ++i) {
             if (!picked[i]) {
-                flips_out.push_back({all_flips[i].sq, all_flips[i].rel});
+                flips_out[n_flips_out++] = {all_flips[i].sq, all_flips[i].rel};
             }
         }
     }
 }
 
-int max_flips_for_depth(int rem_depth, int root_depth, int max_flips_root) {
+inline int max_flips_for_depth(int rem_depth, int root_depth, int max_flips_root) {
     if (rem_depth == root_depth) return max_flips_root;
+    if (root_depth >= 4) {
+        if (rem_depth >= 3) return 3;
+        if (rem_depth == 2) return 1;
+        return 0;  // clamped to 1 automatically if n_moves == 0
+    }
     if (rem_depth >= 2) return 4;
     return 2;
 }
 
-float expecti_negamax(const HalaliState& s, int depth, int root_depth, int max_flips_root, float alpha, float beta) {
+float expecti_negamax(
+    const HalaliState& s,
+    int depth,
+    int ply,
+    int root_depth,
+    int max_flips_root,
+    float alpha,
+    float beta,
+    SearchCtx& ctx
+) {
     if (s.done || depth <= 0) {
-        return evaluate_state(s, s.current_player);
+        return evaluate_state_with_mode(s, s.current_player, ctx.eval_mode);
     }
 
-    std::vector<ScoredAction> moves, flips;
-    const int mf = max_flips_for_depth(depth, root_depth, max_flips_root);
-    build_ordered_actions(s, mf, moves, flips);
+    const float orig_alpha = alpha;
+    const uint64_t key = compute_zobrist(s);
+    TTEntry& tte = ctx.tt[key & TT_MASK];
+    int32_t tt_move = -1;
+    if (tte.gen == ctx.gen && tte.key == key) {
+        tt_move = tte.best_action;
+        if (tte.depth >= depth) {
+            if (tte.flag == TT_EXACT) return tte.value;
+            if (tte.flag == TT_LOWER && tte.value > alpha) alpha = tte.value;
+            else if (tte.flag == TT_UPPER && tte.value < beta) beta = tte.value;
+            if (alpha >= beta) return tte.value;
+        }
+    }
 
-    if (moves.empty() && flips.empty()) {
-        return evaluate_state(s, s.current_player);
+    ScoredAction moves[512];
+    ScoredAction flips[NUM_SQUARES];
+    int n_moves = 0;
+    int n_flips = 0;
+    const int mf = max_flips_for_depth(depth, root_depth, max_flips_root);
+    const int32_t k0 = (ply < MAX_SEARCH_PLY) ? ctx.killers[ply][0] : -1;
+    const int32_t k1 = (ply < MAX_SEARCH_PLY) ? ctx.killers[ply][1] : -1;
+    build_ordered_actions_fast(s, mf, ctx.eval_mode, tt_move, k0, k1, moves, n_moves, flips, n_flips);
+
+    if (n_moves == 0 && n_flips == 0) {
+        return evaluate_state_with_mode(s, s.current_player, ctx.eval_mode);
     }
 
     float best = -1e18f;
+    int32_t best_act = -1;
     const float INF = 1e18f;
 
     // 1. Deterministic moves/exits with full Alpha-Beta pruning
-    for (const auto& ma : moves) {
+    for (int i = 0; i < n_moves; ++i) {
+        const int32_t act = moves[i].action;
         HalaliState child = s;
-        apply_step(child, ma.action);
-        const float val = (child.current_player == s.current_player)
-                              ? expecti_negamax(child, depth - 1, root_depth, max_flips_root, alpha, beta)
-                              : -expecti_negamax(child, depth - 1, root_depth, max_flips_root, -beta, -alpha);
-        if (val > best) best = val;
+        apply_step(child, act);
+        const float val = (depth - 1 <= 0 || child.done)
+                              ? ((child.current_player == s.current_player)
+                                     ? evaluate_state_with_mode(child, s.current_player, ctx.eval_mode)
+                                     : -evaluate_state_with_mode(child, child.current_player, ctx.eval_mode))
+                              : ((child.current_player == s.current_player)
+                                     ? expecti_negamax(child, depth - 1, ply + 1, root_depth, max_flips_root, alpha, beta, ctx)
+                                     : -expecti_negamax(child, depth - 1, ply + 1, root_depth, max_flips_root, -beta, -alpha, ctx));
+        if (val > best) {
+            best = val;
+            best_act = act;
+        }
         if (val > alpha) alpha = val;
-        if (alpha >= beta) return best;
+        if (alpha >= beta) {
+            ctx.add_killer(ply, act);
+            if (tte.gen != ctx.gen || tte.key != key || depth >= tte.depth) {
+                tte.key = key;
+                tte.value = best;
+                tte.best_action = static_cast<int16_t>(best_act);
+                tte.depth = static_cast<int8_t>(depth);
+                tte.flag = TT_LOWER;
+                tte.gen = ctx.gen;
+            }
+            return best;
+        }
     }
 
     // 2. Flip actions -> Exact Chance Nodes weighted by posterior tile probabilities
-    if (!flips.empty()) {
+    if (n_flips > 0) {
         uint8_t tiles[10];
         float probs[10];
         const int n_out = get_flip_outcomes(s, tiles, probs);
-        for (const auto& fa : flips) {
+        for (int i = 0; i < n_flips; ++i) {
+            const int32_t act = flips[i].action;
             float exp_val = 0.0f;
             for (int k = 0; k < n_out; ++k) {
                 HalaliState child = s;
-                apply_flip_transition(child, fa.action, tiles[k]);
+                apply_flip_transition(child, act, tiles[k]);
                 const float cval = (depth - 1 <= 0 || child.done)
-                                       ? evaluate_state(child, child.current_player)
-                                       : expecti_negamax(child, depth - 1, root_depth, max_flips_root, -INF, INF);
+                                       ? evaluate_state_with_mode(child, child.current_player, ctx.eval_mode)
+                                       : expecti_negamax(child, depth - 1, ply + 1, root_depth, max_flips_root, -INF, INF, ctx);
                 exp_val += probs[k] * (-cval);
             }
-            if (exp_val > best) best = exp_val;
+            if (exp_val > best) {
+                best = exp_val;
+                best_act = act;
+            }
             if (exp_val > alpha) alpha = exp_val;
-            if (alpha >= beta) return best;
+            if (alpha >= beta) {
+                if (tte.gen != ctx.gen || tte.key != key || depth >= tte.depth) {
+                    tte.key = key;
+                    tte.value = best;
+                    tte.best_action = static_cast<int16_t>(best_act);
+                    tte.depth = static_cast<int8_t>(depth);
+                    tte.flag = TT_LOWER;
+                    tte.gen = ctx.gen;
+                }
+                return best;
+            }
         }
+    }
+
+    if (tte.gen != ctx.gen || tte.key != key || depth >= tte.depth) {
+        tte.key = key;
+        tte.value = best;
+        tte.best_action = static_cast<int16_t>(best_act);
+        tte.depth = static_cast<int8_t>(depth);
+        tte.flag = (best <= orig_alpha) ? TT_UPPER : TT_EXACT;
+        tte.gen = ctx.gen;
     }
 
     return best;
@@ -1208,22 +1734,29 @@ void run_mcts_tree(
 extern "C" {
 
 // 1. Expecti-AlphaBeta search (returns best legal action_id).
-int32_t halali_expecti_ab_search(
+// eval_mode: 0 = V1 evaluator, 1 = V2 independent strategy-tuned evaluator.
+int32_t halali_expecti_ab_search_ex(
     const HalaliState* root_state,
     int32_t depth,
     int32_t max_flips_root,
+    int32_t eval_mode,
     uint64_t seed
 ) {
     HalaliState clean = *root_state;
     clean.belief_mode = 1;
     std::memset(clean.hidden_board, EMPTY, NUM_SQUARES);
 
-    std::vector<ScoredAction> moves, flips;
-    build_ordered_actions(clean, max_flips_root, moves, flips);
+    t_ab_ctx.begin_search(eval_mode);
 
-    const int32_t fallback = !moves.empty() ? moves[0].action : (!flips.empty() ? flips[0].action : -1);
+    ScoredAction moves[512];
+    ScoredAction flips[NUM_SQUARES];
+    int n_moves = 0;
+    int n_flips = 0;
+    build_ordered_actions_fast(clean, max_flips_root, eval_mode, -1, -1, -1, moves, n_moves, flips, n_flips);
+
+    const int32_t fallback = (n_moves > 0) ? moves[0].action : ((n_flips > 0) ? flips[0].action : -1);
     if (fallback < 0) return -1;
-    if (moves.size() + flips.size() == 1) return fallback;
+    if (n_moves + n_flips == 1) return fallback;
 
     float alpha = -1e18f;
     const float beta = 1e18f;
@@ -1231,44 +1764,46 @@ int32_t halali_expecti_ab_search(
     float best_val = -1e18f;
     std::vector<int32_t> best_actions;
 
-    for (const auto& ma : moves) {
+    for (int i = 0; i < n_moves; ++i) {
+        const int32_t act = moves[i].action;
         HalaliState child = clean;
-        apply_step(child, ma.action);
+        apply_step(child, act);
         const float val = (depth - 1 <= 0 || child.done)
                               ? ((child.current_player == clean.current_player)
-                                     ? evaluate_state(child, clean.current_player)
-                                     : -evaluate_state(child, child.current_player))
+                                     ? evaluate_state_with_mode(child, clean.current_player, eval_mode)
+                                     : -evaluate_state_with_mode(child, child.current_player, eval_mode))
                               : ((child.current_player == clean.current_player)
-                                     ? expecti_negamax(child, depth - 1, depth, max_flips_root, alpha, beta)
-                                     : -expecti_negamax(child, depth - 1, depth, max_flips_root, -beta, -alpha));
+                                     ? expecti_negamax(child, depth - 1, 1, depth, max_flips_root, alpha, beta, t_ab_ctx)
+                                     : -expecti_negamax(child, depth - 1, 1, depth, max_flips_root, -beta, -alpha, t_ab_ctx));
         if (val > best_val + 1e-4f) {
             best_val = val;
-            best_actions = {ma.action};
+            best_actions = {act};
         } else if (std::abs(val - best_val) <= 1e-4f) {
-            best_actions.push_back(ma.action);
+            best_actions.push_back(act);
         }
         if (val > alpha) alpha = val;
     }
 
-    if (!flips.empty()) {
+    if (n_flips > 0) {
         uint8_t tiles[10];
         float probs[10];
         const int n_out = get_flip_outcomes(clean, tiles, probs);
-        for (const auto& fa : flips) {
+        for (int i = 0; i < n_flips; ++i) {
+            const int32_t act = flips[i].action;
             float exp_val = 0.0f;
             for (int k = 0; k < n_out; ++k) {
                 HalaliState child = clean;
-                apply_flip_transition(child, fa.action, tiles[k]);
+                apply_flip_transition(child, act, tiles[k]);
                 const float cval = (depth - 1 <= 0 || child.done)
-                                       ? evaluate_state(child, child.current_player)
-                                       : expecti_negamax(child, depth - 1, depth, max_flips_root, -INF, INF);
+                                       ? evaluate_state_with_mode(child, child.current_player, eval_mode)
+                                       : expecti_negamax(child, depth - 1, 1, depth, max_flips_root, -INF, INF, t_ab_ctx);
                 exp_val += probs[k] * (-cval);
             }
             if (exp_val > best_val + 1e-4f) {
                 best_val = exp_val;
-                best_actions = {fa.action};
+                best_actions = {act};
             } else if (std::abs(exp_val - best_val) <= 1e-4f) {
-                best_actions.push_back(fa.action);
+                best_actions.push_back(act);
             }
             if (exp_val > alpha) alpha = exp_val;
         }
@@ -1276,6 +1811,36 @@ int32_t halali_expecti_ab_search(
 
     uint64_t rng = seed ? seed : 0x9e3779b97f4a7c15ULL;
     return best_actions[next_u64(rng) % best_actions.size()];
+}
+
+int32_t halali_expecti_ab_search(
+    const HalaliState* root_state,
+    int32_t depth,
+    int32_t max_flips_root,
+    uint64_t seed
+) {
+    return halali_expecti_ab_search_ex(root_state, depth, max_flips_root, 0, seed);
+}
+
+void halali_expecti_ab_batch(
+    const HalaliState* states,
+    int32_t batch_size,
+    int32_t depth,
+    int32_t max_flips_root,
+    int32_t eval_mode,
+    uint64_t seed,
+    int32_t* actions_out
+) {
+    const uint64_t base_seed = seed ? seed : 0x9e3779b97f4a7c15ULL;
+#ifdef _OPENMP
+    #pragma omp parallel for schedule(dynamic) if (batch_size >= 4)
+#endif
+    for (int32_t i = 0; i < batch_size; ++i) {
+        const uint64_t s_i = base_seed ^ (static_cast<uint64_t>(i + 1) * 0xbf58476d1ce4e5b9ULL);
+        actions_out[i] = halali_expecti_ab_search_ex(
+            &states[i], depth, max_flips_root, eval_mode, s_i
+        );
+    }
 }
 
 // 2. Pure Chance-Node MCTS (returns best legal action_id).

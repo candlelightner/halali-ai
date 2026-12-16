@@ -87,6 +87,10 @@ def _select_batch_for_agent(
             )
             return [int(a) for a in chosen]
 
+    # Batched C++/OpenMP classical search agents (e.g. ExpectiAlphaBetaAgent.select_batch)
+    if hasattr(agent, "select_batch"):
+        return [int(a) for a in agent.select_batch(belief_states, rng)]
+
     # Fallback: per-state select_action (classical agents, expectimax1, det_puct, TTA)
     return [int(agent.select_action(s, rng)) for s in belief_states]
 

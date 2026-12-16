@@ -291,14 +291,102 @@ class HalaliConvTransformer(nn.Module):
         return self.heads(sp_out, cls_tok=cls_out)
 
 
+class HalaliHybridAttnSEResNet(nn.Module):
+    """Fused Architecture: KataGo Global-Pooling SE-ResNet + 2D RelPos Attention + Tile-Fate Head.
+
+    Combines the two winning findings from Phases 3-5:
+      - 2D Relative Position Self-Attention (best single-pass tactical policy along rows/cols)
+      - KataGo Global-Pooling SE-ResNet (sharpest WDL value calibration under Chance-Node MCTS)
+      - Auxiliary Tile-Fate Head (49x4 per-square dense supervision: 0=stays/empty, 1=cap_by_me,
+        2=cap_by_opp, 3=exited_by_owner — Halali's equivalent of KataGo's Go ownership head).
+    """
+
+    def __init__(
+        self,
+        in_channels: int = OBS_CHANNELS,
+        channels: int = 128,
+        pre_se_blocks: int = 3,
+        attn_layers: int = 2,
+        post_se_blocks: int = 4,
+        num_heads: int = 4,
+        mlp_ratio: float = 3.0,
+        policy_hidden: int = 64,
+        value_hidden: int = 160,
+    ):
+        super().__init__()
+        self.arch_name = f"hybrid_attn_se_{pre_se_blocks}s_{attn_layers}a_{post_se_blocks}s_c{channels}"
+        self.channels = channels
+        self.stem = nn.Sequential(
+            nn.Conv2d(in_channels, channels, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(channels),
+            nn.SiLU(inplace=True),
+        )
+        self.pre_blocks = nn.Sequential(
+            *[GlobalPoolingSEBlock(channels) for _ in range(pre_se_blocks)]
+        )
+        self.cls_token = nn.Parameter(torch.zeros(1, 1, channels))
+        self.pos_embed = nn.Parameter(torch.zeros(1, 50, channels))
+        nn.init.trunc_normal_(self.cls_token, std=0.02)
+        nn.init.trunc_normal_(self.pos_embed, std=0.02)
+
+        self.attn_blocks = nn.ModuleList(
+            [TransformerBlock(channels, num_heads=num_heads, mlp_ratio=mlp_ratio) for _ in range(attn_layers)]
+        )
+        self.attn_norm = nn.LayerNorm(channels)
+
+        self.post_blocks = nn.Sequential(
+            *[GlobalPoolingSEBlock(channels) for _ in range(post_se_blocks)]
+        )
+        self.heads = SpatialPolicyValueHeads(
+            channels=channels,
+            policy_hidden=policy_hidden,
+            value_hidden=value_hidden,
+            cls_dim=channels,
+        )
+        # Auxiliary 4-class per-square Tile-Fate head (B, 4, 7, 7)
+        self.fate_head = nn.Sequential(
+            nn.Conv2d(channels, 48, kernel_size=1, bias=False),
+            nn.BatchNorm2d(48),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(48, 4, kernel_size=1),
+        )
+
+    def forward(self, obs: torch.Tensor) -> Dict[str, torch.Tensor]:
+        b = obs.shape[0]
+        h = self.pre_blocks(self.stem(obs))  # (B, C, 7, 7)
+
+        # 2D Relative Position Self-Attention stage
+        tokens = h.flatten(2).transpose(1, 2)  # (B, 49, C)
+        cls = self.cls_token.expand(b, -1, -1)
+        x = torch.cat([cls, tokens], dim=1) + self.pos_embed
+        for blk in self.attn_blocks:
+            x = blk(x)
+        x = self.attn_norm(x)
+        cls_out = x[:, 0]
+        sp_attn = x[:, 1:].transpose(1, 2).reshape(b, self.channels, BOARD_SIZE, BOARD_SIZE)
+
+        # Residual fusion into post SE-ResNet refinement trunk
+        h = self.post_blocks(h + sp_attn)
+        out = self.heads(h, cls_tok=cls_out)
+        out["fate_logits"] = self.fate_head(h)  # (B, 4, 7, 7)
+        return out
+
+
 def build_model(arch: str = "se_resnet_small", **kwargs) -> nn.Module:
     """Factory for standard Halali neural architectures."""
     presets = {
         "se_resnet_tiny": lambda: HalaliSEResNet(channels=64, num_blocks=4, policy_hidden=48, value_hidden=96, **kwargs),
         "se_resnet_small": lambda: HalaliSEResNet(channels=96, num_blocks=6, policy_hidden=64, value_hidden=128, **kwargs),
         "se_resnet_med": lambda: HalaliSEResNet(channels=128, num_blocks=8, policy_hidden=64, value_hidden=128, **kwargs),
+        "se_resnet_large": lambda: HalaliSEResNet(channels=160, num_blocks=10, policy_hidden=80, value_hidden=160, **kwargs),
         "conv_transformer_small": lambda: HalaliConvTransformer(dim=96, num_layers=4, num_heads=4, policy_hidden=64, value_hidden=128, **kwargs),
         "conv_transformer_med": lambda: HalaliConvTransformer(dim=128, num_layers=6, num_heads=4, policy_hidden=64, value_hidden=128, **kwargs),
+        "hybrid_attn_se_small": lambda: HalaliHybridAttnSEResNet(
+            channels=96, pre_se_blocks=2, attn_layers=2, post_se_blocks=3, num_heads=4, policy_hidden=64, value_hidden=128, **kwargs
+        ),
+        "hybrid_attn_se_med": lambda: HalaliHybridAttnSEResNet(
+            channels=128, pre_se_blocks=3, attn_layers=2, post_se_blocks=4, num_heads=4, policy_hidden=64, value_hidden=160, **kwargs
+        ),
     }
     if arch not in presets:
         raise ValueError(f"Unknown arch '{arch}'. Available: {sorted(presets.keys())}")

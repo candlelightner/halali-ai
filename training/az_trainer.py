@@ -1,13 +1,14 @@
 """Unified Chance-Node AlphaZero & Gumbel AlphaZero Trainer with Batched GPU Self-Play.
 
-Features:
-  - Supports both classic Chance-Node PUCT (with KataGo Playout Cap Randomization)
-    and Gumbel AlphaZero (Gumbel-Top-k + Sequential Halving + completed-Q target).
-  - Runs B parallel games concurrently for high GPU utilization on Colab T4/A100.
-  - Exact 8x D4 dihedral symmetry augmentation on every replay sample during training.
-  - Multi-head loss: legal-masked Policy CE + 3-class WDL CE + final score-margin Huber.
-  - Supports training from scratch OR fine-tuning from any checkpoint (e.g., supervised
-    warm-start or PPO weights).
+Upgraded Gen-2/Gen-3 Features:
+  - Supports classic Chance-Node PUCT (with KataGo Playout Cap Randomization + Policy
+    Target Noise Pruning) and Gumbel AlphaZero (Gumbel-Top-k + Sequential Halving).
+  - Uses 8-thread OpenMP C++17 FastBatchedChanceMCTS for high GPU utilization (B=64..256).
+  - Vectorized 8x D4 dihedral symmetry augmentation on obs, legal_mask, policy, and fate grid.
+  - KataGo-style Root-Value Target Blending (reduces Halali tile-flip outcome variance).
+  - Auxiliary 7x7 Tile-Fate Supervision (49 dense spatial targets per ply: 0=stays/empty,
+    1=captured_by_me, 2=captured_by_opp, 3=exited_by_owner) for models with `fate_logits`.
+  - Float16 replay compression (500k positions < 2 GB RAM) + replay dataset export.
 """
 
 from __future__ import annotations
@@ -23,26 +24,64 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from agents.neural_mcts import BatchedChanceMCTS
-from halali.constants import ACTION_SPACE_SIZE, OBS_SHAPE, PLAYER_BLUE, PLAYER_BROWN
+from halali.constants import (
+    ACTION_SPACE_SIZE,
+    BOARD_SIZE,
+    CENTER_SQ,
+    DC,
+    DR,
+    NUM_SQUARES,
+    OBS_SHAPE,
+    PLAYER_BLUE,
+    PLAYER_BROWN,
+    decode_action,
+)
 from halali.engine import transform_obs_batch, transform_policy_batch
 from halali.fast_engine import FastHalaliEngine
-from models.networks import build_model, count_parameters
+from models.networks import build_model, count_parameters, value_from_wdl
+
+
+def _build_grid_sym_tables() -> np.ndarray:
+    """Precompute (8, 49) flat square permutation tables matching halali.engine D4 symmetries."""
+    base = np.arange(NUM_SQUARES, dtype=np.int64).reshape(BOARD_SIZE, BOARD_SIZE)
+    tables = np.empty((8, NUM_SQUARES), dtype=np.int64)
+    for sym in range(8):
+        if sym < 4:
+            g = np.rot90(base, k=sym)
+        else:
+            g = np.rot90(np.flip(base, axis=-1), k=sym - 4)
+        tables[sym] = g.reshape(-1)
+    return tables
+
+
+_GRID_SYM_TABLES = _build_grid_sym_tables()
+
+
+def transform_grid_batch(grids: np.ndarray, syms: np.ndarray) -> np.ndarray:
+    """Apply D4 symmetry `syms[i]` to each `(7, 7)` grid in `grids` of shape `(B, 7, 7)`."""
+    b = grids.shape[0]
+    flat = grids.reshape(b, NUM_SQUARES)
+    idx = _GRID_SYM_TABLES[syms]  # (B, 49)
+    out = np.take_along_axis(flat, idx, axis=1)
+    return out.reshape(b, BOARD_SIZE, BOARD_SIZE)
 
 
 @dataclass
 class ReplaySample:
-    obs: np.ndarray           # (36, 7, 7) float32
+    obs: np.ndarray           # (36, 7, 7) float16
     legal_mask: np.ndarray    # (1421,) bool
-    policy: np.ndarray        # (1421,) float32
+    policy: np.ndarray        # (1421,) float16
     wdl_cls: int              # 0=Loss, 1=Draw, 2=Win
     score_diff: float         # (my_final - opp_final) / 30.0
+    root_val: float           # MCTS root search value in [-1, 1]
+    fate_grid: np.ndarray     # (7, 7) uint8: 0=stays/empty, 1=cap_by_me, 2=cap_by_opp, 3=exited
     train_policy: bool        # False on fast-cap plies (Playout Cap Randomization)
 
 
 class ReplayBuffer:
-    """Ring-buffer replay memory with on-the-fly 8x D4 symmetry augmentation."""
+    """Ring-buffer replay memory with vectorized 8x D4 symmetry augmentation."""
 
-    def __init__(self, max_size: int = 120_000):
+    def __init__(self, max_size: int = 250_000):
         self.buf: Deque[ReplaySample] = deque(maxlen=max_size)
 
     def __len__(self) -> int:
@@ -55,11 +94,13 @@ class ReplayBuffer:
         n = len(self.buf)
         idxs = rng.integers(0, n, size=batch_size)
         samples = [self.buf[int(idx)] for idx in idxs]
-        obs_b = np.stack([s.obs for s in samples], axis=0)
+        obs_b = np.stack([s.obs for s in samples], axis=0).astype(np.float32)
         mask_b = np.stack([s.legal_mask for s in samples], axis=0)
-        pol_b = np.stack([s.policy for s in samples], axis=0)
+        pol_b = np.stack([s.policy for s in samples], axis=0).astype(np.float32)
         wdl_b = np.array([s.wdl_cls for s in samples], dtype=np.int64)
         score_b = np.array([s.score_diff for s in samples], dtype=np.float32)
+        rval_b = np.array([s.root_val for s in samples], dtype=np.float32)
+        fate_b = np.stack([s.fate_grid for s in samples], axis=0).astype(np.int64)
         tpol_b = np.array([s.train_policy for s in samples], dtype=np.bool_)
 
         if use_symmetry:
@@ -67,6 +108,7 @@ class ReplayBuffer:
             obs_b = transform_obs_batch(obs_b, syms)
             mask_b = transform_policy_batch(mask_b, syms)
             pol_b = transform_policy_batch(pol_b, syms)
+            fate_b = transform_grid_batch(fate_b, syms)
 
         return {
             "obs": obs_b,
@@ -74,35 +116,66 @@ class ReplayBuffer:
             "policy": pol_b,
             "wdl": wdl_b,
             "score": score_b,
+            "root_val": rval_b,
+            "fate": fate_b,
             "train_policy": tpol_b,
         }
 
+    def export_npz(self, path: str, max_samples: int = 200_000, seed: int = 0):
+        """Export up to `max_samples` recent replay positions for cross-architecture distillation."""
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        n = len(self.buf)
+        if n == 0:
+            return
+        if n > max_samples:
+            rng = np.random.default_rng(seed)
+            idxs = rng.choice(n, size=max_samples, replace=False)
+            samples = [self.buf[int(i)] for i in idxs]
+        else:
+            samples = list(self.buf)
+        np.savez_compressed(
+            path,
+            obs=np.stack([s.obs for s in samples], axis=0),
+            mask=np.stack([s.legal_mask for s in samples], axis=0),
+            policy=np.stack([s.policy for s in samples], axis=0),
+            wdl=np.array([s.wdl_cls for s in samples], dtype=np.int8),
+            score=np.array([s.score_diff for s in samples], dtype=np.float32),
+            root_val=np.array([s.root_val for s in samples], dtype=np.float32),
+            fate=np.stack([s.fate_grid for s in samples], axis=0),
+            train_policy=np.array([s.train_policy for s in samples], dtype=np.bool_),
+        )
+        print(f"[Replay] Exported {len(samples)} samples to {path}", flush=True)
+
 
 class AlphaZeroTrainer:
-    """Self-play Chance-Node AlphaZero & Gumbel AlphaZero trainer."""
+    """Self-play Chance-Node AlphaZero & Gumbel AlphaZero trainer (Gen-2/Gen-3 upgraded)."""
 
     def __init__(
         self,
         arch: str = "se_resnet_small",
         algorithm: str = "puct",  # "puct" or "gumbel"
         device: str = "cuda",
-        num_parallel_games: int = 64,
-        full_sims: int = 80,
+        num_parallel_games: int = 128,
+        full_sims: int = 96,
         fast_sims: int = 24,
-        full_search_prob: float = 0.35,  # Playout Cap Randomization (used in puct)
+        full_search_prob: float = 0.40,
         gumbel_sims: int = 24,
-        gumbel_m: int = 12,
+        gumbel_m: int = 8,
         c_puct: float = 1.5,
-        lr: float = 1.5e-3,
+        lr: float = 1.0e-3,
+        eta_min: Optional[float] = None,
         weight_decay: float = 1e-4,
         batch_size: int = 256,
-        replay_size: int = 120_000,
+        replay_size: int = 300_000,
         seed: int = 42,
         init_checkpoint: Optional[str] = None,
-        temp_drop_ply: int = 16,
-        temp_early: float = 0.8,
-        temp_late: float = 0.2,
-        dirichlet_eps: float = 0.25,
+        temp_drop_ply: int = 14,
+        temp_early: float = 0.75,
+        temp_late: float = 0.18,
+        dirichlet_eps: float = 0.20,
+        value_blend: float = 0.25,
+        fate_loss_weight: float = 0.25,
+        policy_prune_eps: float = 0.015,
     ):
         self.arch = arch
         self.algorithm = algorithm
@@ -114,11 +187,16 @@ class AlphaZeroTrainer:
         self.gumbel_sims = gumbel_sims
         self.gumbel_m = gumbel_m
         self.c_puct = c_puct
+        self.lr = lr
+        self.eta_min = eta_min if eta_min is not None else min(5e-5, lr * 0.15)
         self.batch_size = batch_size
         self.temp_drop_ply = temp_drop_ply
         self.temp_early = temp_early
         self.temp_late = temp_late
         self.dirichlet_eps = dirichlet_eps
+        self.value_blend = value_blend
+        self.fate_loss_weight = fate_loss_weight
+        self.policy_prune_eps = policy_prune_eps
         self.rng = np.random.default_rng(seed)
         torch.manual_seed(seed)
 
@@ -142,7 +220,7 @@ class AlphaZeroTrainer:
                 gumbel_m=gumbel_m,
                 use_amp=True,
             )
-            print("[AZ] Using C++17 FastBatchedChanceMCTS backend!", flush=True)
+            print("[AZ] Using C++17 OpenMP FastBatchedChanceMCTS backend!", flush=True)
         except Exception as e:
             print(f"[AZ] Falling back to Python BatchedChanceMCTS ({e})", flush=True)
             self.searcher = BatchedChanceMCTS(
@@ -156,8 +234,23 @@ class AlphaZeroTrainer:
         self.total_games = 0
         self.total_samples = 0
 
+    def _prune_policy(self, pol: np.ndarray, legal: np.ndarray) -> np.ndarray:
+        if self.policy_prune_eps <= 0.0:
+            return pol
+        p = pol.copy()
+        p_leg = p[legal]
+        # Never zero out everything; keep max action always
+        max_p = float(np.max(p_leg)) if len(p_leg) > 0 else 0.0
+        thresh = min(self.policy_prune_eps, max_p * 0.5)
+        keep = p_leg >= thresh
+        p_leg = np.where(keep, p_leg, 0.0)
+        s = float(np.sum(p_leg))
+        if s > 1e-12:
+            p[legal] = (p_leg / s).astype(np.float32)
+        return p
+
     def generate_self_play_games(self, num_games: int) -> Tuple[List[ReplaySample], Dict[str, float]]:
-        """Generate `num_games` self-play games in batches of `num_parallel_games`."""
+        """Generate `num_games` self-play games in parallel batches with full Tile-Fate tracking."""
         self.model.eval()
         all_samples: List[ReplaySample] = []
         blue_wins = 0
@@ -169,8 +262,23 @@ class AlphaZeroTrainer:
         while games_done < num_games:
             bs = min(self.num_parallel_games, num_games - games_done)
             envs = [FastHalaliEngine(seed=int(self.rng.integers(0, 2**62))) for _ in range(bs)]
-            # Per-game pending trajectory: list of (obs, mask, policy, player, train_policy)
-            trajs: List[List[Tuple[np.ndarray, np.ndarray, np.ndarray, int, bool]]] = [[] for _ in range(bs)]
+            # Track unique tile ID (0..47) on each square (center = -1) for exact Tile-Fate labels!
+            tile_boards: List[np.ndarray] = []
+            tile_fates: List[np.ndarray] = []  # 0=stays, 1=cap_by_blue, 2=cap_by_brown, 3=exited
+            for _ in range(bs):
+                tb = np.full(NUM_SQUARES, -1, dtype=np.int8)
+                tid = 0
+                for sq in range(NUM_SQUARES):
+                    if sq != CENTER_SQ:
+                        tb[sq] = tid
+                        tid += 1
+                tile_boards.append(tb)
+                tile_fates.append(np.zeros(48, dtype=np.uint8))
+
+            # Per-game trajectory: (obs_f16, mask, pol_f16, player, root_val, tile_board_snap, train_policy)
+            trajs: List[List[Tuple[np.ndarray, np.ndarray, np.ndarray, int, float, np.ndarray, bool]]] = [
+                [] for _ in range(bs)
+            ]
             active_ids = list(range(bs))
             ply_counts = [0] * bs
 
@@ -180,15 +288,14 @@ class AlphaZeroTrainer:
                 mask_cur = [s.get_legal_mask().astype(np.bool_) for s in cur_states]
 
                 if self.algorithm == "gumbel":
-                    chosen_actions, policies, _ = self.searcher.search_gumbel_batch(
+                    chosen_actions, policies, root_vals = self.searcher.search_gumbel_batch(
                         cur_states, num_sims=self.gumbel_sims, rng=self.rng, add_gumbel=True
                     )
                     is_full = True
                 else:
-                    # Playout Cap Randomization
                     is_full = bool(self.rng.random() < self.full_search_prob)
                     sims = self.full_sims if is_full else self.fast_sims
-                    policies, _ = self.searcher.search_puct_batch(
+                    policies, root_vals = self.searcher.search_puct_batch(
                         cur_states, num_sims=sims, rng=self.rng, add_noise=is_full
                     )
                     chosen_actions = []
@@ -207,14 +314,47 @@ class AlphaZeroTrainer:
                                 p_sharp = np.power(np.clip(p_legal / p_sum, 1e-12, 1.0), 1.0 / temp)
                                 p_sharp /= p_sharp.sum()
                                 chosen_actions.append(int(self.rng.choice(legal, p=p_sharp)))
+                        if is_full and self.policy_prune_eps > 0.0:
+                            policies[k] = self._prune_policy(pol, legal)
 
                 next_active = []
                 for k, i in enumerate(active_ids):
                     env = envs[i]
                     p = env.current_player
-                    trajs[i].append((obs_cur[k], mask_cur[k], policies[k], p, is_full))
-                    env.step(int(chosen_actions[k]))
+                    act = int(chosen_actions[k])
+                    tb = tile_boards[i]
+                    trajs[i].append(
+                        (
+                            obs_cur[k].astype(np.float16),
+                            mask_cur[k],
+                            policies[k].astype(np.float16),
+                            p,
+                            float(root_vals[k]),
+                            tb.copy(),
+                            is_full,
+                        )
+                    )
+
+                    # Update tile_id tracker on moves/captures/exits
+                    is_flip, r, c, d, dist = decode_action(act)
+                    if not is_flip:
+                        src_sq = r * BOARD_SIZE + c
+                        mover_tid = int(tb[src_sq])
+                        nr, nc = r + DR[d] * dist, c + DC[d] * dist
+                        tb[src_sq] = -1
+                        if not (0 <= nr < BOARD_SIZE and 0 <= nc < BOARD_SIZE):
+                            if mover_tid >= 0:
+                                tile_fates[i][mover_tid] = 3  # exited
+                        else:
+                            dst_sq = nr * BOARD_SIZE + nc
+                            victim_tid = int(tb[dst_sq])
+                            if victim_tid >= 0:
+                                tile_fates[i][victim_tid] = 1 if p == PLAYER_BLUE else 2
+                            tb[dst_sq] = mover_tid
+
+                    env.step(act)
                     ply_counts[i] += 1
+
                     if env.done or ply_counts[i] >= 320:
                         if env.done:
                             w = env.winner
@@ -230,10 +370,20 @@ class AlphaZeroTrainer:
                         total_plies += ply_counts[i]
                         b_score = env.scores[PLAYER_BLUE]
                         br_score = env.scores[PLAYER_BROWN]
-                        for s_obs, s_mask, s_pol, s_p, s_tpol in trajs[i]:
+                        fates_blue_view = tile_fates[i]
+                        # For Brown's perspective, swap class 1 (cap_by_blue) and 2 (cap_by_brown)
+                        fates_brown_view = np.where(
+                            fates_blue_view == 1, 2, np.where(fates_blue_view == 2, 1, fates_blue_view)
+                        ).astype(np.uint8)
+
+                        for s_obs, s_mask, s_pol, s_p, s_rval, s_tb, s_tpol in trajs[i]:
                             sw = w if s_p == PLAYER_BLUE else -w
                             wdl_cls = 2 if sw > 0 else (0 if sw < 0 else 1)
                             sd = (b_score - br_score) if s_p == PLAYER_BLUE else (br_score - b_score)
+                            f_lut = fates_blue_view if s_p == PLAYER_BLUE else fates_brown_view
+                            fg = np.zeros(NUM_SQUARES, dtype=np.uint8)
+                            occ = s_tb >= 0
+                            fg[occ] = f_lut[s_tb[occ]]
                             all_samples.append(
                                 ReplaySample(
                                     obs=s_obs,
@@ -241,6 +391,8 @@ class AlphaZeroTrainer:
                                     policy=s_pol,
                                     wdl_cls=wdl_cls,
                                     score_diff=float(sd) / 30.0,
+                                    root_val=s_rval,
+                                    fate_grid=fg.reshape(BOARD_SIZE, BOARD_SIZE),
                                     train_policy=s_tpol,
                                 )
                             )
@@ -262,9 +414,9 @@ class AlphaZeroTrainer:
         return all_samples, stats
 
     def train_steps(self, num_steps: int) -> Dict[str, float]:
-        """Run `num_steps` SGD updates with 8x D4 symmetry augmentation."""
+        """Run `num_steps` SGD updates with 8x D4 symmetry, root-value blending & fate head."""
         self.model.train()
-        tot = {"pi_loss": 0.0, "wdl_loss": 0.0, "score_loss": 0.0, "total_loss": 0.0}
+        tot = {"pi_loss": 0.0, "wdl_loss": 0.0, "val_blend_loss": 0.0, "score_loss": 0.0, "fate_loss": 0.0, "total_loss": 0.0}
         if len(self.replay) < self.batch_size:
             return tot
 
@@ -275,6 +427,8 @@ class AlphaZeroTrainer:
             pol_tgt = torch.from_numpy(batch["policy"]).to(self.device, non_blocking=True)
             wdl_tgt = torch.from_numpy(batch["wdl"]).to(self.device, non_blocking=True)
             score_tgt = torch.from_numpy(batch["score"]).to(self.device, non_blocking=True)
+            rval_tgt = torch.from_numpy(batch["root_val"]).to(self.device, non_blocking=True)
+            fate_tgt = torch.from_numpy(batch["fate"]).to(self.device, non_blocking=True)
             tpol = torch.from_numpy(batch["train_policy"]).to(self.device, non_blocking=True)
 
             self.optimizer.zero_grad(set_to_none=True)
@@ -288,9 +442,23 @@ class AlphaZeroTrainer:
                 else:
                     pi_loss = per_sample_pi.mean() * 0.0
 
-                wdl_loss = F.cross_entropy(out["wdl_logits"].float(), wdl_tgt)
+                wdl_logits = out["wdl_logits"].float()
+                wdl_loss = F.cross_entropy(wdl_logits, wdl_tgt)
                 score_loss = F.smooth_l1_loss(out["score_diff"].float(), score_tgt)
-                loss = pi_loss + 1.0 * wdl_loss + 0.5 * score_loss
+
+                # KataGo-style blended terminal + MCTS root value loss
+                term_v = (wdl_tgt.float() - 1.0)  # 0->-1, 1->0, 2->+1
+                blended_v = (1.0 - self.value_blend) * term_v + self.value_blend * rval_tgt
+                pred_v = value_from_wdl(wdl_logits)
+                val_blend_loss = F.smooth_l1_loss(pred_v, blended_v)
+
+                loss = pi_loss + 0.8 * wdl_loss + 0.6 * val_blend_loss + 0.5 * score_loss
+
+                if "fate_logits" in out and self.fate_loss_weight > 0.0:
+                    fate_loss = F.cross_entropy(out["fate_logits"].float(), fate_tgt)
+                    loss = loss + self.fate_loss_weight * fate_loss
+                else:
+                    fate_loss = torch.tensor(0.0, device=self.device)
 
             self.scaler.scale(loss).backward()
             self.scaler.unscale_(self.optimizer)
@@ -300,7 +468,9 @@ class AlphaZeroTrainer:
 
             tot["pi_loss"] += float(pi_loss.item())
             tot["wdl_loss"] += float(wdl_loss.item())
+            tot["val_blend_loss"] += float(val_blend_loss.item())
             tot["score_loss"] += float(score_loss.item())
+            tot["fate_loss"] += float(fate_loss.item())
             tot["total_loss"] += float(loss.item())
 
         for k in tot:
@@ -315,17 +485,20 @@ class AlphaZeroTrainer:
         save_dir: str,
         run_name: str,
         eval_callback=None,
-        eval_every: int = 4,
+        eval_every: int = 5,
+        save_every: Optional[int] = None,
     ) -> Dict:
         os.makedirs(save_dir, exist_ok=True)
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-            self.optimizer, T_max=max(1, num_iters), eta_min=1e-4
+            self.optimizer, T_max=max(1, num_iters), eta_min=self.eta_min
         )
+        save_freq = save_every if save_every is not None else max(1, eval_every)
         history = []
         t0 = time.time()
         print(
             f"[AZ:{run_name}] algo={self.algorithm} arch={self.arch} params={count_parameters(self.model):,} "
-            f"iters={num_iters} games/iter={games_per_iter} steps/iter={train_steps_per_iter}",
+            f"iters={num_iters} games/iter={games_per_iter} steps/iter={train_steps_per_iter} "
+            f"val_blend={self.value_blend} prune={self.policy_prune_eps}",
             flush=True,
         )
 
@@ -356,10 +529,12 @@ class AlphaZeroTrainer:
                 row["eval"] = eval_callback(self.model, it)
             history.append(row)
 
+            fate_str = f" fate={tr_stats['fate_loss']:.3f}" if tr_stats["fate_loss"] > 0 else ""
             print(
-                f"[{run_name} {it:02d}/{num_iters}] {elapsed:5.1f}s (sp={sp_sec:.1f}s tr={tr_sec:.1f}s) | "
-                f"games={self.total_games:4d} buf={len(self.replay):6d} | "
-                f"pi={tr_stats['pi_loss']:.3f} wdl={tr_stats['wdl_loss']:.3f} sc={tr_stats['score_loss']:.3f} | "
+                f"[{run_name} {it:02d}/{num_iters}] {elapsed:6.1f}s (sp={sp_sec:.1f}s tr={tr_sec:.1f}s) | "
+                f"games={self.total_games:5d} buf={len(self.replay):6d} | "
+                f"pi={tr_stats['pi_loss']:.3f} wdl={tr_stats['wdl_loss']:.3f} vb={tr_stats['val_blend_loss']:.3f} "
+                f"sc={tr_stats['score_loss']:.3f}{fate_str} | "
                 f"B/Br/D={sp_stats['blue_wr']:.2f}/{sp_stats['brown_wr']:.2f}/{sp_stats['draw_r']:.2f} "
                 f"plies={sp_stats['avg_plies']:.1f}",
                 flush=True,
@@ -367,8 +542,7 @@ class AlphaZeroTrainer:
             if "eval" in row:
                 print(f"   -> EVAL: {row['eval']}", flush=True)
 
-            # Periodic checkpoint save
-            if it % max(1, eval_every) == 0 or it == num_iters:
+            if it % save_freq == 0 or it == num_iters:
                 ckpt_path = os.path.join(save_dir, f"{run_name}.pt")
                 torch.save(
                     {

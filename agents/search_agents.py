@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ctypes
 import os
-from typing import Optional
+from typing import List, Optional
 import numpy as np
 
 from agents.base import Agent
@@ -25,7 +25,7 @@ def load_search_lib(so_path: str = _DEFAULT_SEARCH_SO) -> ctypes.CDLL:
     if not os.path.exists(so_path):
         raise FileNotFoundError(
             f"Compiled search library not found at {so_path}. "
-            "Compile with: g++ -O3 -std=c++17 -shared -fPIC halali/fast_search.cpp -o halali/libfast_search.so"
+            "Compile with: g++ -O3 -std=c++17 -fopenmp -shared -fPIC halali/fast_search.cpp -o halali/libfast_search.so"
         )
 
     lib = ctypes.CDLL(so_path)
@@ -49,6 +49,26 @@ def load_search_lib(so_path: str = _DEFAULT_SEARCH_SO) -> ctypes.CDLL:
         ctypes.c_uint64,
     ]
     lib.halali_expecti_ab_search.restype = ctypes.c_int32
+
+    lib.halali_expecti_ab_search_ex.argtypes = [
+        state_ptr,
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.c_uint64,
+    ]
+    lib.halali_expecti_ab_search_ex.restype = ctypes.c_int32
+
+    lib.halali_expecti_ab_batch.argtypes = [
+        state_ptr,
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.c_uint64,
+        ctypes.POINTER(ctypes.c_int32),
+    ]
+    lib.halali_expecti_ab_batch.restype = None
 
     lib.halali_chance_mcts_search.argtypes = [
         state_ptr,
@@ -75,35 +95,74 @@ def load_search_lib(so_path: str = _DEFAULT_SEARCH_SO) -> ctypes.CDLL:
 
 
 class ExpectiAlphaBetaAgent(Agent):
-    """C++ Expectiminimax with Alpha-Beta pruning and exact flip Chance Nodes."""
+    """C++ Expectiminimax with Alpha-Beta pruning, Zobrist TT, and exact flip Chance Nodes."""
 
     def __init__(
         self,
         depth: int = 2,
         max_flips_root: Optional[int] = None,
+        eval_mode: int = 0,
         name: Optional[str] = None,
     ) -> None:
         self.depth = int(depth)
         if max_flips_root is None:
-            self.max_flips_root = 24 if self.depth <= 2 else 10
+            if self.depth <= 2:
+                self.max_flips_root = 24
+            elif self.depth == 3:
+                self.max_flips_root = 8
+            else:
+                self.max_flips_root = 5
         else:
             self.max_flips_root = int(max_flips_root)
-        self.name = name or f"ExpectiAB-d{self.depth}"
+        self.eval_mode = int(eval_mode)
+        if name is not None:
+            self.name = name
+        elif self.eval_mode == 1:
+            self.name = f"ExpectiAB-d{self.depth}-V2"
+        else:
+            self.name = f"ExpectiAB-d{self.depth}"
         self._lib = load_search_lib()
 
     def select_action(self, state: FastHalaliEngine, rng: np.random.Generator) -> int:
         seed = int(rng.integers(1, 2**63))
         action = int(
-            self._lib.halali_expecti_ab_search(
+            self._lib.halali_expecti_ab_search_ex(
                 state._ptr,
                 ctypes.c_int32(self.depth),
                 ctypes.c_int32(self.max_flips_root),
+                ctypes.c_int32(self.eval_mode),
                 ctypes.c_uint64(seed),
             )
         )
         if action < 0:
             raise RuntimeError(f"{self.name} failed to find a legal action")
         return action
+
+    def select_batch(self, states: List[FastHalaliEngine], rng: np.random.Generator) -> List[int]:
+        """Solve a batch of states in parallel across CPU cores via OpenMP."""
+        b = len(states)
+        if b == 0:
+            return []
+        if b == 1:
+            return [self.select_action(states[0], rng)]
+        c_states = (CHalaliState * b)()
+        for i, s in enumerate(states):
+            c_states[i] = s._state
+        actions_out = np.empty(b, dtype=np.int32)
+        seed = int(rng.integers(1, 2**63))
+        self._lib.halali_expecti_ab_batch(
+            c_states,
+            ctypes.c_int32(b),
+            ctypes.c_int32(self.depth),
+            ctypes.c_int32(self.max_flips_root),
+            ctypes.c_int32(self.eval_mode),
+            ctypes.c_uint64(seed),
+            actions_out.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+        )
+        res = [int(a) for a in actions_out]
+        if any(a < 0 for a in res):
+            raise RuntimeError(f"{self.name} failed to find a legal action in batch")
+        return res
 
 
 class PureChanceMCTSAgent(Agent):
