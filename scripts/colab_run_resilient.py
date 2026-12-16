@@ -52,7 +52,7 @@ def main():
     p.add_argument("-s", "--session", default="halali-gpu")
     p.add_argument("--job", required=True, help="Short job identifier, e.g. track2")
     p.add_argument("--script", required=True, help="Remote script path under /content/halali-ai")
-    p.add_argument("--script-args", nargs="*", default=[])
+    p.add_argument("--script-args", nargs=argparse.REMAINDER, default=[])
     p.add_argument("--env", action="append", default=[])
     p.add_argument("--backup", action="append", default=[], help="Relative paths to auto-download every cycle")
     p.add_argument("--segment-sec", type=int, default=1200, help="Heartbeat segment seconds (default 20 min)")
@@ -63,7 +63,10 @@ def main():
     rc_path = f"/tmp/{args.job}.rc"
 
     # Build remote launch script
-    full_cmd = ["python3", "-u", args.script] + list(args.script_args)
+    extra_args = list(args.script_args)
+    if extra_args and extra_args[0] == "--":
+        extra_args = extra_args[1:]
+    full_cmd = ["python3", "-u", args.script] + extra_args
     cmd_str = " ".join(shlex.quote(x) for x in full_cmd)
     env_exports = ""
     for kv in args.env:
