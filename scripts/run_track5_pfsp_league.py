@@ -84,10 +84,10 @@ def main():
 
     league_specs = [
         ("Gen1-SE", "/content/halali-ai/checkpoints/halali_champion.pt", 64),
-        ("Gen2-SE", "/content/halali-ai/checkpoints/champion_gen2_best.pt", 80),
-        ("Track2-Hybrid", "/content/halali-ai/checkpoints/hybrid_attn_se_best.pt", 96),
-        ("Track3-Tabula", "/content/halali-ai/checkpoints/tabula_rasa_best.pt", 80),
-        ("Track4-Gen3", "/content/halali-ai/checkpoints/champion_gen3_best.pt", 96),
+        ("Gen2-SE", "/content/halali-ai/checkpoints/champion_gen2_best.pt", 64),
+        ("Track2-Hybrid", "/content/halali-ai/checkpoints/hybrid_attn_se_best.pt", 64),
+        ("Track3-Tabula", "/content/halali-ai/checkpoints/tabula_rasa_best.pt", 64),
+        ("Track4-Gen3", "/content/halali-ai/checkpoints/champion_gen3_best.pt", 64),
     ]
 
     has_fate = "hybrid" in arch
