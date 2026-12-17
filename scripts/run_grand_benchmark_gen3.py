@@ -65,6 +65,7 @@ def main():
         ("Hybrid-AttnSE", "checkpoints/hybrid_attn_se_best.pt"),
         ("Tabula-Rasa", "checkpoints/tabula_rasa_best.pt"),
         ("Gen3-Champ", "checkpoints/champion_gen3_best.pt"),
+        ("PFSP-Champ", "checkpoints/pfsp_league_best.pt"),
     ]
     loaded_models: Dict[str, Any] = {}
     for label, path in ckpt_specs:
@@ -87,11 +88,11 @@ def main():
         ExpectiAlphaBetaAgent(depth=3, eval_mode=1),
         ExpectiAlphaBetaAgent(depth=4),
     ]
-    for label in ["Gen1-Champ", "Gen2-Champ", "Hybrid-AttnSE", "Tabula-Rasa", "Gen3-Champ"]:
+    for label in ["Gen1-Champ", "Gen2-Champ", "Hybrid-AttnSE", "Tabula-Rasa", "Gen3-Champ", "PFSP-Champ"]:
         if label in loaded_models:
             m, _, _ = loaded_models[label]
             contenders.append(NeuralMCTSAgent(f"{label}-P64", m, device, mode="puct", num_sims=64))
-            if label in ("Gen2-Champ", "Hybrid-AttnSE", "Gen3-Champ"):
+            if label in ("Gen2-Champ", "Hybrid-AttnSE", "Gen3-Champ", "PFSP-Champ"):
                 contenders.append(NeuralMCTSAgent(f"{label}-P128", m, device, mode="puct", num_sims=128))
 
     names = [a.name for a in contenders]
@@ -240,7 +241,7 @@ def main():
         ("ExpectiAB-d3", ExpectiAlphaBetaAgent(depth=3)),
         ("ExpectiAB-d4", ExpectiAlphaBetaAgent(depth=4)),
     ]
-    for label in ["Gen1-Champ", "Gen2-Champ", "Hybrid-AttnSE", "Tabula-Rasa", "Gen3-Champ"]:
+    for label in ["Gen1-Champ", "Gen2-Champ", "Hybrid-AttnSE", "Tabula-Rasa", "Gen3-Champ", "PFSP-Champ"]:
         if label in loaded_models:
             m, _, _ = loaded_models[label]
             em_agents.append((f"{label}-P64", NeuralMCTSAgent(f"{label}-P64", m, device, mode="puct", num_sims=64)))
