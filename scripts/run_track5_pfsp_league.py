@@ -88,6 +88,7 @@ def main():
         ("Track2-Hybrid", "/content/halali-ai/checkpoints/hybrid_attn_se_best.pt", 64),
         ("Track3-Tabula", "/content/halali-ai/checkpoints/tabula_rasa_best.pt", 64),
         ("Track4-Gen3", "/content/halali-ai/checkpoints/champion_gen3_best.pt", 64),
+        ("Track5A-PFSP", "/content/halali-ai/checkpoints/pfsp_league_s5a_best.pt", 80),
     ]
 
     has_fate = "hybrid" in arch
