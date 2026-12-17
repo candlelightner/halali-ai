@@ -93,26 +93,49 @@ def main():
         env_exports += f"export {k}={shlex.quote(v)}\n"
 
     if not args.attach:
-        launch_bash = (
-            f"mkdir -p {REMOTE_ROOT}/logs && rm -f {rc_path} {pid_path} {log_path} && "
-            f"cat <<'__WRAP__' > /tmp/run_{args.job}.sh\n"
-            f"#!/usr/bin/env bash\n"
-            f"set -o pipefail\n"
-            f"cd {REMOTE_ROOT}\n"
-            f"export PYTHONUNBUFFERED=1\n"
-            f"{env_exports}"
-            f"{cmd_str} > {log_path} 2>&1\n"
-            f"echo $? > {rc_path}\n"
-            f"__WRAP__\n"
-            f"chmod +x /tmp/run_{args.job}.sh && "
-            f"setsid bash /tmp/run_{args.job}.sh </dev/null >/dev/null 2>&1 & "
-            f"echo $! > {pid_path} && echo STARTED_PID=$!"
+        launch_py = f"""
+import os, subprocess
+os.makedirs("{REMOTE_ROOT}/logs", exist_ok=True)
+for p in ("{rc_path}", "{pid_path}", "{log_path}"):
+    if os.path.exists(p):
+        os.remove(p)
+wrapper = '''#!/usr/bin/env bash
+set -o pipefail
+cd {REMOTE_ROOT}
+export PYTHONUNBUFFERED=1
+{env_exports}
+{cmd_str} > {log_path} 2>&1
+echo $? > {rc_path}
+'''
+wp = "/tmp/run_{args.job}.sh"
+with open(wp, "w") as f:
+    f.write(wrapper)
+os.chmod(wp, 0o755)
+proc = subprocess.Popen(
+    ["bash", wp],
+    stdin=subprocess.DEVNULL,
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+    start_new_session=True,
+    close_fds=True,
+)
+with open("{pid_path}", "w") as f:
+    f.write(str(proc.pid))
+print(f"STARTED_PID={{proc.pid}}", flush=True)
+"""
+        print(f"[Resilient] Launching detached job '{args.job}' on {args.session}...", flush=True)
+        r = subprocess.run(
+            [COLAB, "exec", "-s", args.session, "--timeout", "60"],
+            input=launch_py.encode(),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            timeout=90,
         )
-        print(f"[Resilient] Launching detached job '{args.job}' on {args.session} via SSH...", flush=True)
-        r = run_ssh(args.session, launch_bash, timeout=45)
-        print(r.stdout.strip(), flush=True)
+        for ln in (r.stdout or "").splitlines():
+            if "Could not read the OAuth token" not in ln and "Could not save the OAuth token" not in ln:
+                print(ln, flush=True)
         if r.returncode != 0:
-            print(f"[Resilient] Launch error: {r.stderr}", flush=True)
             sys.exit(1)
     else:
         print(f"[Resilient] Attaching to running job '{args.job}' on {args.session} via SSH...", flush=True)
