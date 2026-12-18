@@ -257,3 +257,13 @@ The composite score on the recurring validation boards rose from 40.62% at itera
 Against PFSP-5A, Track 6 scored 48% at PUCT-64 and 55% at PUCT-128. The two samples provide limited evidence for an overall improvement. Blue trailed Brown in both direct tests, by 24 percentage points at PUCT-64 and 22 at PUCT-128.
 
 Against depth-4, Track 6 scored 70% at PUCT-512 while averaging a loss of 3.65 points. A player can win more often while losing by larger margins. The 256- and 512-simulation evaluations used different boards, so the 15-point difference in match score cannot be attributed entirely to extra search. The earlier PFSP-5A depth-4 result also used different boards.
+
+### Comparing online play with the evaluation games
+
+[Brettspielnetz’s statistics](https://www.brettspielnetz.de/stats.php) listed 21,293 completed Halali games when checked on 18 December 2026. Its color table showed 54.1% Brown wins, 44.8% Blue wins and 1.0% draws (rounded). The site does not specify whether those percentages cover every listed game. Under [its rules](https://www.brettspielnetz.de/spielregeln/halali.php), Blue controls animals and moves first.
+
+Pooling both players across the eight Track 6 tests gives 201 Brown wins, 156 Blue wins and 23 draws in 380 games. Brown scored 55.9% counting half a point for each draw, compared with about 54.6% online. The draw rate was 6.1% in these evaluations. The program awards a decision by points when it reaches the 350-ply safety cap. Player strength, matchmaking, adjudication and the mix of opponents can differ between these samples. Neither sample estimates the result under perfect play.
+
+[Mindbridge’s review](https://mindbridge.org/2016/10/28/game-review-tally-ho/) and a [player comment on Angespielt](https://www.angespielt.de/kritiken/halali) describe an advantage for the hunters. A [Board & Card Games discussion](https://boardgames.stackexchange.com/questions/15322/how-exactly-is-tally-ho-imbalanced) suggests that eight ranged hunters give Brown more opportunities than Blue’s two short-range bears. The [BoardGameGeek description](https://boardgamegeek.com/boardgame/908) describes the sides as balanced. These opinions offer hypotheses, without controlling for skill or opening layout.
+
+For model selection we compare both sides on matched boards. A model can improve Blue relative to its parent without reaching 50% against an equally capable opponent.

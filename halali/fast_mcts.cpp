@@ -12,11 +12,50 @@
 
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <random>
 #include <vector>
 
 namespace mcts {
+
+enum class ChanceMode { Baseline = 0, Grouped = 1, Randomized = 2, Mixed = 3 };
+
+static ChanceMode chance_mode_from_env() {
+    const char* mode = std::getenv("HALALI_CHANCE_MODE");
+    if (mode && std::strcmp(mode, "grouped") == 0) return ChanceMode::Grouped;
+    if (mode && std::strcmp(mode, "randomized") == 0) return ChanceMode::Randomized;
+    if (mode && std::strcmp(mode, "mixed") == 0) return ChanceMode::Mixed;
+    return ChanceMode::Baseline;
+}
+
+// Hash named public fields only. Never include hidden tiles, padding, thread IDs
+// or batch indices. Duplicate public positions must agree across batch sizes.
+static uint64_t public_seed(const HalaliState& s, uint64_t h) {
+    auto add = [&h](int v) { h = (h ^ static_cast<uint32_t>(v)) * 1099511628211ULL; };
+    for (auto v : s.board) add(v);
+    for (auto v : s.unrevealed_counts) add(v);
+    for (int p = 0; p < 2; ++p) {
+        add(s.scores[p]);
+        add(s.pingpong_src[p]);
+        add(s.pingpong_dst[p]);
+    }
+    add(s.current_player);
+    add(s.ply_count);
+    add(s.frozen_bird_sq);
+    add(s.endgame_plies_left);
+    add(s.no_progress_plies);
+    return next_u64(h);
+}
+
+// A uniform integer phase per binary split, replayed on every visit to the
+// same edge. Rejection removes modulo bias for non-power-of-two weights.
+static uint64_t uniform_phase(uint64_t& seed, uint64_t range) {
+    const uint64_t threshold = -range % range;
+    uint64_t x;
+    do { x = next_u64(seed); } while (x < threshold);
+    return x % range;
+}
 
 struct CChanceNode {
     int32_t sq = -1;
@@ -27,6 +66,19 @@ struct CChanceNode {
     int32_t child_dec_id[10];  // -1 if not yet created
     int32_t total_visits = 0;
     double value_sum = 0.0;
+    uint64_t seed = 0;
+
+    CChanceNode(const HalaliState& state, int action, ChanceMode mode, uint64_t root_seed)
+        : sq(action) {
+        num_outcomes = halali_get_flip_outcomes(&state, outcome_tiles, outcome_probs);
+        if (mode != ChanceMode::Baseline) {
+            seed = public_seed(state, root_seed) ^ action;
+        }
+        for (int k = 0; k < 10; ++k) {
+            outcome_visits[k] = 0;
+            child_dec_id[k] = -1;
+        }
+    }
 
     int select_outcome_slot() const {
         const float target_n = static_cast<float>(total_visits + 1);
@@ -40,6 +92,80 @@ struct CChanceNode {
             }
         }
         return best_slot;
+    }
+
+    // At each split route floor((n * left_weight + phase) / weight) of
+    // the first n visits left. Each prefix differs by <1 visit per split
+    // from its target. Independent phases give the correct marginal at each
+    // visit, and a complete cycle assigns exactly the specified integer weights.
+    int systematic_slot(const HalaliState& state, bool grouped, uint64_t rng) const {
+        int slots[10], cumulative[11] = {0};
+        int groups = 0;
+        for (int k = 0; k < num_outcomes; ) {
+            const uint8_t tile = outcome_tiles[k];
+            const int count = state.unrevealed_counts[TILE_TO_BASE[tile]];
+            // Quarter-tile units preserve all four orientations even with one hunter.
+            const int width = grouped && is_hunter(tile) ? 4 : 1;
+            slots[groups] = k;
+            cumulative[groups + 1] = cumulative[groups] + count * (is_hunter(tile) ? width : 4);
+            ++groups;
+            k += width;
+        }
+
+        int lo = 0, hi = groups;
+        uint64_t n = total_visits;
+        while (hi - lo > 1) {
+            const int mid = (lo + hi) / 2;
+            const int weight = cumulative[hi] - cumulative[lo];
+            const int left = cumulative[mid] - cumulative[lo];
+            uint64_t split_seed = next_u64(rng) ^ static_cast<uint64_t>(mid);
+            const uint64_t numerator = n * left + uniform_phase(split_seed, weight);
+            const uint64_t previous_left = numerator / weight;
+            if (numerator % weight + left >= static_cast<uint64_t>(weight)) {
+                n = previous_left;
+                hi = mid;
+            } else {
+                n -= previous_left;
+                lo = mid;
+            }
+        }
+        return slots[lo];
+    }
+
+    int hunter_visits(int first) const {
+        return outcome_visits[first] + outcome_visits[first + 1] +
+               outcome_visits[first + 2] + outcome_visits[first + 3];
+    }
+
+    int select_slot(ChanceMode mode, const HalaliState& state) const {
+        if (mode == ChanceMode::Baseline) return select_outcome_slot();
+        uint64_t rng = seed;
+        const uint64_t rotation = next_u64(rng);
+        int slot = 0;
+        if (mode == ChanceMode::Grouped) {
+            // The engine emits all four equiprobable hunters consecutively.
+            // Compare their combined deficit to the other six base tile types.
+            float best_def = -1e30f;
+            for (int k = 0; k < num_outcomes; ) {
+                const bool hunter = is_hunter(outcome_tiles[k]);
+                const int width = hunter ? 4 : 1;
+                const int visits = hunter ? hunter_visits(k) : outcome_visits[k];
+                const float def = outcome_probs[k] * width * (total_visits + 1) - visits;
+                if (def > best_def) {
+                    best_def = def;
+                    slot = k;
+                }
+                k += width;
+            }
+        } else {
+            slot = systematic_slot(state, mode == ChanceMode::Mixed, rng);
+        }
+        // Grouped and mixed keep distinct directional children but cycle all
+        // four exactly once per four hunter visits, starting at a seeded offset.
+        if (mode != ChanceMode::Randomized && is_hunter(outcome_tiles[slot])) {
+            slot += static_cast<int>((rotation + hunter_visits(slot)) & 3ULL);
+        }
+        return slot;
     }
 };
 
@@ -99,8 +225,10 @@ struct MCTSTree {
     std::vector<CChanceNode> chance_nodes;
     std::vector<PathStep> pending_path;
     int32_t pending_leaf_id = -1;
+    ChanceMode chance_mode = ChanceMode::Baseline;
+    uint64_t root_seed = 0;
 
-    void init(const HalaliState& root_state) {
+    void init(const HalaliState& root_state, ChanceMode mode = ChanceMode::Baseline) {
         dec_nodes.clear();
         chance_nodes.clear();
         dec_nodes.reserve(256);
@@ -114,6 +242,10 @@ struct MCTSTree {
         // Enforce zero-cheating belief mode
         root.state.belief_mode = 1;
         std::memset(root.state.hidden_board, 0, NUM_SQUARES);
+        chance_mode = mode;
+        if (mode != ChanceMode::Baseline) {
+            root_seed = public_seed(root.state, 14695981039346656037ULL);
+        }
         root.player = root.state.current_player;
         dec_nodes.push_back(std::move(root));
     }
@@ -252,20 +384,15 @@ static bool select_leaf_for_tree(
             // Stochastic flip -> ChanceNode
             int32_t cid = tree.dec_nodes[node_id].child_ids[a_idx];
             if (cid < 0) {
-                CChanceNode cn;
-                cn.sq = action;
-                cn.num_outcomes = halali_get_flip_outcomes(
-                    &tree.dec_nodes[node_id].state, cn.outcome_tiles, cn.outcome_probs
-                );
-                for (int k = 0; k < 10; ++k) {
-                    cn.outcome_visits[k] = 0;
-                    cn.child_dec_id[k] = -1;
-                }
                 cid = static_cast<int32_t>(tree.chance_nodes.size());
-                tree.chance_nodes.push_back(cn);
+                tree.chance_nodes.emplace_back(
+                    tree.dec_nodes[node_id].state, action, tree.chance_mode, tree.root_seed
+                );
                 tree.dec_nodes[node_id].child_ids[a_idx] = cid;
             }
-            const int slot = tree.chance_nodes[cid].select_outcome_slot();
+            const int slot = tree.chance_nodes[cid].select_slot(
+                tree.chance_mode, tree.dec_nodes[node_id].state
+            );
             int32_t child_id = tree.chance_nodes[cid].child_dec_id[slot];
             if (child_id < 0) {
                 HalaliState nxt = tree.dec_nodes[node_id].state;
@@ -314,6 +441,10 @@ static bool select_leaf_for_tree(
 
 extern "C" {
 
+int mcts_chance_mode() {
+    return static_cast<int>(mcts::chance_mode_from_env());
+}
+
 mcts::MCTSBatch* mcts_batch_create(
     const HalaliState* states,
     int32_t batch_size,
@@ -326,6 +457,9 @@ mcts::MCTSBatch* mcts_batch_create(
     batch->fpu_reduction = fpu_reduction;
     batch->score_weight = score_weight;
     batch->trees.resize(batch_size);
+    // Capture once per batch, before entering OpenMP. Sequential agents may
+    // change the environment between calls without changing existing trees.
+    const auto chance_mode = mcts::chance_mode_from_env();
     batch->pending_tree_ids.reserve(batch_size);
     if (batch_size >= 16) {
         batch->obs_scratch.resize(static_cast<size_t>(batch_size) * OBS_CHANNELS * NUM_SQUARES);
@@ -335,7 +469,7 @@ mcts::MCTSBatch* mcts_batch_create(
     #pragma omp parallel for schedule(dynamic) if (batch_size >= 16)
 #endif
     for (int i = 0; i < batch_size; ++i) {
-        batch->trees[i].init(states[i]);
+        batch->trees[i].init(states[i], chance_mode);
     }
     return batch;
 }
