@@ -172,7 +172,88 @@ From annotated `Champion-PUCT128` vs `ExpectiAB-d3` games:
 
 ---
 
-## 7. Next Steps & Promising Future Directions
-1. **Distill `ExpectiAB-d3` + Champion Self-Play (Iterated Amplification)**: Running 1–2 more generations of `Champion-PUCT128` self-play (or scaling `halali_champion` to 5,000+ games with `full_sims=128`) will push `Champion-PUCT64` cleanly past `ExpectiAB-d3` even at 64 sims.
-2. **Hybrid Conv-Transformer with SE Global Pooling**: Combining `ConvTransformer`'s 2D relative attention (which dominated raw policy!) with `SE-ResNet`'s superior WDL value calibration could yield an even stronger unified backbone.
-3. **Interactive CLI / Brettspielnetz Companion**: Wrap `checkpoints/halali_champion.pt` in a lightweight CLI move advisor for interactive human-vs-AI play.
+## 7. Follow-up Training Tracks 1–5
+
+The follow-up runs extended the original Gen-1 champion. Each headline matchup below uses a duplicate-board evaluation, with the checkpoint playing both colors on each starting board. **Match score** awards one point for a win and half a point for a draw, divided by games played. The engine JSON stores this metric as `a_win_rate`. The outright win rate is wins divided by games. **Mean margin** is the checkpoint's average in-game point differential. The track scripts use different evaluation seeds across tracks, and some search budgets use different board sets. Read the rates with their game counts and matchup settings.
+
+| Track | Evaluated checkpoint | Training recipe and run budget | Saved evidence |
+|---|---|---|---|
+| 1 · Gen-2 | `champion_gen2_best.pt` | Continued Gen-1 SE-ResNet (2.65M) for 5,120 games with 128/32 full/fast PUCT simulations | [Track 1 results](experiments/track1_gen2_champion.json) |
+| 2 · Hybrid | `hybrid_attn_se_best.pt` | Distilled Gen-2 self-play for 10 epochs with D4 augmentation, then trained for 5,120 games at 128/32 PUCT. The 2.73M model combines SE residual blocks, 2D relative-position attention, and a four-class tile-fate head per square. | [Track 2 results](experiments/track2_hybrid_arch.json) |
+| 3 · Tabula Rasa | `tabula_rasa_best.pt` | Trained the 1.22M hybrid from random weights using 6,400 Gumbel AlphaZero games followed by 11,520 PUCT games. The 17,920-game run used self-play targets throughout. | [Track 3 results](experiments/track3_tabula_rasa.json) |
+| 4 · Gen-3 | `champion_gen3_best.pt` | Continued Track 2 for 6,144 games at 160/40 PUCT, with `draw_contempt=0.35` and late sampling temperature 0.12. | [Track 4 results](experiments/track4_gen3_polish.json) |
+| 5A · PFSP League | `pfsp_league_s5a_best.pt` | Continued Gen-3 for 6,144 games at 160/40 PUCT. Half the games used a league seeded with five frozen checkpoints and expanded with learner snapshots. Self-play used 4–8 random opening plies with 15% probability. | [Stage 5A results](experiments/track5_pfsp_league_s5a.json) |
+| 5B · PFSP League | `pfsp_league_s5b_best.pt` | The handoff records 2,304 additional games from Stage 5A at 200/48 PUCT. | [Stage 5B handoff](HANDOFF.md) |
+
+### 7.1 Saved headline evaluations
+
+| Track | PUCT sims | Opponent | Games | W–D–L | Match score | Mean margin |
+|---|---:|---|---:|---|---:|---:|
+| Gen-2 | 64 | `Gen-1 PUCT-64` | 50 | 30–3–17 | 63.0% | +8.50 |
+| Gen-2 | 64 | `ExpectiAB-d2` | 50 | 31–0–19 | 62.0% | +0.50 |
+| Gen-2 | 64 | `ExpectiAB-d3` | 50 | 26–3–21 | 55.0% | -9.72 |
+| Gen-2 | 128 | `ExpectiAB-d3` | 50 | 27–2–21 | 56.0% | -4.18 |
+| Gen-2 | 128 | `ExpectiAB-d3-V2` | 40 | 16–2–22 | 42.5% | -12.62 |
+| Gen-2 | 256 | `ExpectiAB-d3` | 40 | 25–2–13 | 65.0% | -2.10 |
+| Gen-2 | 256 | `ExpectiAB-d4` | 30 | 15–0–15 | 50.0% | -0.23 |
+| Hybrid | 64 | `Gen-2 PUCT-64` | 50 | 24–8–18 | 56.0% | +4.54 |
+| Hybrid | 128 | `Gen-2 PUCT-128` | 50 | 29–2–19 | 60.0% | +3.06 |
+| Hybrid | 64 | `ExpectiAB-d3` | 50 | 25–2–23 | 52.0% | -8.06 |
+| Hybrid | 128 | `ExpectiAB-d3` | 50 | 30–4–16 | 64.0% | -1.56 |
+| Hybrid | 128 | `ExpectiAB-d3-V2` | 40 | 17–0–23 | 42.5% | -13.17 |
+| Hybrid | 256 | `ExpectiAB-d3` | 40 | 18–2–20 | 47.5% | -10.85 |
+| Hybrid | 256 | `ExpectiAB-d4` | 30 | 19–1–10 | 65.0% | -2.97 |
+| Tabula Rasa | 64 | `GreedyCapture` | 40 | 32–1–7 | 81.2% | +12.38 |
+| Tabula Rasa | 64 | `StrategicHeuristic` | 40 | 13–13–14 | 48.8% | -5.35 |
+| Tabula Rasa | 64 | `ExpectiAB-d2` | 50 | 10–5–35 | 25.0% | -19.46 |
+| Tabula Rasa | 64 | `Gen-2 PUCT-64` | 40 | 8–6–26 | 27.5% | -25.92 |
+| Tabula Rasa | 64 | `ExpectiAB-d3` | 50 | 6–2–42 | 14.0% | -36.54 |
+| Tabula Rasa | 128 | `ExpectiAB-d3` | 50 | 9–3–38 | 21.0% | -34.80 |
+| Tabula Rasa | 128 | `ExpectiAB-d3-V2` | 40 | 6–0–34 | 15.0% | -38.75 |
+| Tabula Rasa | 256 | `ExpectiAB-d3` | 40 | 10–1–29 | 26.2% | -26.52 |
+| Tabula Rasa | 256 | `ExpectiAB-d4` | 30 | 6–1–23 | 21.7% | -24.47 |
+| Gen-3 | 64 | `Hybrid PUCT-64` | 50 | 19–2–29 | 40.0% | -2.98 |
+| Gen-3 | 128 | `Hybrid PUCT-128` | 50 | 29–5–16 | 63.0% | +6.94 |
+| Gen-3 | 64 | `ExpectiAB-d3` | 50 | 22–4–24 | 48.0% | -11.14 |
+| Gen-3 | 128 | `ExpectiAB-d3` | 50 | 22–3–25 | 47.0% | -9.02 |
+| Gen-3 | 128 | `ExpectiAB-d3-V2` | 40 | 23–1–16 | 58.8% | -3.48 |
+| Gen-3 | 256 | `ExpectiAB-d3` | 40 | 23–0–17 | 57.5% | -4.30 |
+| Gen-3 | 256 | `ExpectiAB-d4` | 40 | 23–5–12 | 63.7% | +3.20 |
+| PFSP-5A | 64 | `Gen-3 PUCT-64` | 50 | 23–6–21 | 52.0% | +1.92 |
+| PFSP-5A | 128 | `Gen-3 PUCT-128` | 50 | 28–2–20 | 58.0% | +4.04 |
+| PFSP-5A | 64 | `ExpectiAB-d3` | 50 | 21–3–26 | 45.0% | -5.50 |
+| PFSP-5A | 128 | `ExpectiAB-d3` | 50 | 29–0–21 | 58.0% | -1.94 |
+| PFSP-5A | 128 | `ExpectiAB-d3-V2` | 40 | 17–3–20 | 46.2% | -7.17 |
+| PFSP-5A | 256 | `ExpectiAB-d3` | 40 | 27–3–10 | 71.2% | +2.80 |
+| PFSP-5A | 256 | `ExpectiAB-d4` | 40 | 29–1–10 | 73.8% | +7.00 |
+
+- **Gen-2 and Hybrid.** Gen-2 scored 63.0% against Gen-1 at matched PUCT-64. Hybrid scored 60.0% against Gen-2 at matched PUCT-128. Hybrid won 19 of 30 games against depth-4 at PUCT-256 and averaged −2.97 points per game. Its Brown score was 90.0% (13–1–1), with a 40.0% Blue score (6–0–9).
+- **Tabula Rasa.** Against `StrategicHeuristic`, 13 wins and 13 draws produced a 48.75% match score and a 32.5% outright win rate. Its 42.5% Blue score against Gen-2 came from 8–1–11 across 20 games. Its score across both colors was 27.5%.
+- **Gen-3.** Against its Hybrid parent, Gen-3 scored 63.0% at matched PUCT-128 and 40.0% at matched PUCT-64. The 58.75% PUCT-128 score against depth-3 V2 came with a −3.48-point mean margin. The depth-4 matchup at PUCT-256 yielded a 63.75% match score and a +3.20-point margin.
+- **PFSP-5A.** At PUCT-256 against depth-4, Stage 5A won 29 of 40 games for a 72.5% outright win rate and a 73.75% match score. Its score was 62.5% as Blue (12–1–7) and 85.0% as Brown (17–0–3). It scored 46.25% against depth-3 V2 at PUCT-128, compared with Gen-3's 58.75% on its own board set. The results show gains that depend on the opponent and search budget.
+- **PFSP-5B.** The handoff and checkpoint commit `71ea331` record scores of 60.0% at PUCT-64 and 63.0% at PUCT-128 against depth-3, with a +0.42-point margin at PUCT-128. The handoff also records a 39.0% score against Stage 5A at matched PUCT-128. Its 75.0% against depth-3 V2 is an iteration-12 training check. The workspace has the Stage 5B checkpoint and these summaries, with no per-match JSON to verify counts and board sets.
+
+---
+
+## 8. Track 6 — Scaling to 6.55 million parameters
+
+[Training history and final results](experiments/track6_hybrid_large_a100.json) · [Training script](scripts/run_track6_a100_large.py) · [Selected checkpoint](checkpoints/hybrid_large_a100_best.pt)
+
+The A100 run used 1,024 PFSP-5A teacher games, a replay export capped at 220,000 positions and ten distillation epochs. The 6,549,185-parameter hybrid then trained for 18 iterations of 384 games. Of those 6,912 games, about 45% were against league opponents. The learner used 200 simulations on full-search turns and 48 on fast turns.
+
+The composite score on the recurring validation boards rose from 40.62% at iteration 6 to 50.62% at iteration 12 and 58.02% at iteration 18. The final iteration was selected. The table below uses separate evaluation boards. Scores count a draw as half a win. Each board was played once per color.
+
+| Opponent | Simulations | Boards | W–D–L | Score | Blue | Brown | Mean point margin |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| PFSP5A-P64 | 64 | 25 | 21–6–23 | 48.0% | 36.0% | 60.0% | -3.70 |
+| PFSP5A-P128 | 128 | 25 | 24–7–19 | 55.0% | 44.0% | 66.0% | +1.04 |
+| ExpectiAB-d3 | 64 | 25 | 25–2–23 | 52.0% | 48.0% | 56.0% | -6.70 |
+| ExpectiAB-d3 | 128 | 25 | 28–1–21 | 57.0% | 56.0% | 58.0% | -6.34 |
+| ExpectiAB-d3-V2 | 128 | 20 | 25–4–11 | 67.5% | 57.5% | 77.5% | +2.75 |
+| ExpectiAB-d3 | 256 | 25 | 36–0–14 | 72.0% | 72.0% | 72.0% | +5.46 |
+| ExpectiAB-d4 | 256 | 25 | 27–1–22 | 55.0% | 56.0% | 54.0% | -8.14 |
+| ExpectiAB-d4 | 512 | 20 | 27–2–11 | 70.0% | 57.5% | 82.5% | -3.65 |
+
+Against PFSP-5A, Track 6 scored 48% at PUCT-64 and 55% at PUCT-128. The two samples provide limited evidence for an overall improvement. Blue trailed Brown in both direct tests, by 24 percentage points at PUCT-64 and 22 at PUCT-128.
+
+Against depth-4, Track 6 scored 70% at PUCT-512 while averaging a loss of 3.65 points. A player can win more often while losing by larger margins. The 256- and 512-simulation evaluations used different boards, so the 15-point difference in match score cannot be attributed entirely to extra search. The earlier PFSP-5A depth-4 result also used different boards.
