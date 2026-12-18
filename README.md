@@ -2,10 +2,16 @@
 
 An exact 1:1 headless implementation of the board game **Halali** (*Tally Ho!* / *De beer is los!*, following the official [Brettspielnetz.de rules](https://www.brettspielnetz.de/spielregeln/halali.php)) paired with a fast C++17 core, batched GPU Chance-Node MCTS engine, and a comprehensive experimental study comparing classical search, model-free RL, supervised search distillation, Chance-Node AlphaZero, Gumbel AlphaZero, and neural architecture designs.
 
-## Highlights
+## Choosing a checkpoint
+
+In the [20-player tournament](experiments/grand_benchmark_gen3.json), [PFSP-5A](checkpoints/pfsp_league_s5a_best.pt) led at 128 simulations with a 64.9% match score. [Track 6](checkpoints/hybrid_large_a100_best.pt) led the 64-simulation field with 60.0%. Each entrant played 380 games. Draws count as half a win. The top three finished within nine rating points.
+
+See [the report](EXPERIMENT_REPORT.md) for paired-board comparisons, color splits and the impact of the 350-ply evaluation cutoff. The [Blue-focused candidate](checkpoints/track7_blue.pt) scored 48% in direct play against Track 6, so we retained the parent.
+
+## Original experiments
 - **Exact 1:1 Brettspielnetz Halali Engine**: Pure Python reference (`halali/engine.py`) + `-O3` C++17 core (`halali/fast_halali.cpp`, **13,495 rollouts/s**, 550+ random games verified bit-for-bit identical) + exact **D4 dihedral symmetry** (8× equivariance over board, Hunter rifle orientations, and 1,421-action policy planes).
 - **Exact Chance-Node MCTS in C++17** (`halali/fast_mcts.cpp` + `agents/fast_neural_mcts.py`): Exploits Halali's structure as a *Stochastic Perfect-Information Game* via explicit low-discrepancy proportional-deficit Chance Nodes over exact remaining unrevealed tile posteriors (outperforming root-determinized ISMCTS by **+11.3% WR / +13.0 pts/game** at matched 64 simulations).
-- **Flagship Champion (`checkpoints/halali_champion.pt`)**: `HalaliSEResNet` (8 KataGo Global-Pooling SE blocks × 128 ch, 2.65M params, WDL + score-margin heads) fine-tuned via Chance-Node AlphaZero (PUCT-80 + Playout Cap Randomization):
+- **Generation 1 (`checkpoints/halali_champion.pt`)**: `HalaliSEResNet` (8 KataGo Global-Pooling SE blocks × 128 ch, 2.65M params, WDL + score-margin heads) fine-tuned via Chance-Node AlphaZero (PUCT-80 + Playout Cap Randomization):
   - **85.0% WR (+18.28 pts)** vs its own supervised initialization (`Sup-SEResNet-Med`) at matched 64 sims
   - **66.7% WR (+8.07 pts)** vs C++ `ExpectiAB-d2` (66.3% WR / +8.55 pts even at 64 sims; 63.8% WR at just 32 Gumbel sims)
   - **54.2% WR (13W–0D–11L)** vs C++ `ExpectiAB-d3` (depth-3 Expecti-AlphaBeta) using only 256 neural MCTS simulations

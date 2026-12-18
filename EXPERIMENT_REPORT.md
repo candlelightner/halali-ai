@@ -315,3 +315,39 @@ The depth-4 replay used the original Track 6 boards. It recorded the score for e
 | PUCT-512 | 27–2–11 | 6 | 2 | 27–1–12 | 68.75% | −3.90 |
 
 On board 68514 the score was 14–14 at the cutoff. The game ended at ply 873 with Blue ahead 73–71. All five changed results occurred with Track 6 playing Brown. These small samples support using full games for close decisions. They provide no estimate of the theoretical limit of play.
+
+## 12. Cross-generation tournament
+
+[All 4,650 games summarized by matchup](experiments/grand_benchmark_gen3.json) · [Benchmark script](scripts/run_grand_benchmark_gen3.py)
+
+Twenty entrants played a round robin with ten boards per pairing and both colors on each board. The 190 matchups produced 3,800 games. Each entrant played 380 games. Bradley–Terry ratings anchor GreedyCapture at 1500 and are relative to this field. Scores include half a point for a draw. The tournament retained the historical 350-ply cutoff for comparability.
+
+| Rank | Entrant | Elo | Score | W–D–L | Mean point margin |
+|---:|---|---:|---:|---:|---:|
+| 1 | PFSP-5A P128 | 2052.8 | 64.9% | 225–43–112 | +5.40 |
+| 2 | Gen-3 P128 | 2045.8 | 63.9% | 225–36–119 | +5.42 |
+| 3 | Track 6 P128 | 2043.8 | 63.7% | 229–26–125 | +4.57 |
+| 4 | PFSP-5B P128 | 2040.7 | 63.3% | 224–33–123 | +4.33 |
+| 5 | Hybrid P128 | 2019.9 | 60.5% | 214–32–134 | +4.96 |
+| 6 | Track 6 P64 | 2016.0 | 60.0% | 203–50–127 | +3.23 |
+| 7 | Gen-3 P64 | 2002.4 | 58.2% | 200–42–138 | +3.36 |
+| 8 | PFSP-5A P64 | 2000.4 | 57.9% | 201–38–141 | +3.91 |
+| 9 | Depth-4 | 1988.8 | 56.3% | 206–16–158 | +11.81 |
+
+PFSP-5A led by seven rating points over Gen-3. Track 6 ranked highest among the P64 entrants, although its larger network costs more per simulation. Small differences in this single tournament leave the exact ordering uncertain. Depth-4 had the largest mean point margin in the field despite ranking ninth by match results.
+
+### Independent board sets for the selected model and an ensemble
+
+Nine additional matches each used 25 new paired boards. PFSP-5A scored 70% against Gen-1 at P64. Its scores against depth-3 at P64, P128 and P256 were 57%, 64% and 66%. The ensemble combines Gen-2 and Track 6 equally at each inference.
+
+| Opponent | Simulations | PFSP-5A score | Ensemble score | PFSP-5A margin | Ensemble margin |
+|---|---:|---:|---:|---:|---:|
+| Depth-3 | 128 | 64% | 74% | +0.62 | +2.42 |
+| Depth-3 V2 | 128 | 59% | 61% | −3.10 | −4.00 |
+| Depth-4 | 256 | 68% | 67% | −1.42 | +1.22 |
+
+Each cell uses its own layouts. The ensemble’s extra inference cost and mixed results make it hard to justify as a general replacement.
+
+### Self-play behavior
+
+Eight P64 neural players and two classical players played 40 games each. Track 6 scored 37.5% as Blue (13–4–23). Its Brown side moved neutral birds 43.33 times per game versus 28.07 for Blue. Blue performed 92.6% of last flips in games where the board was fully revealed. Comparing the cost of revealing the final tile with waiting is a useful follow-up. The current counts describe behavior and do not establish which choice was better.
