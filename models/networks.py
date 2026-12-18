@@ -387,6 +387,9 @@ def build_model(arch: str = "se_resnet_small", **kwargs) -> nn.Module:
         "hybrid_attn_se_med": lambda: HalaliHybridAttnSEResNet(
             channels=128, pre_se_blocks=3, attn_layers=2, post_se_blocks=4, num_heads=4, policy_hidden=64, value_hidden=160, **kwargs
         ),
+        "hybrid_attn_se_large": lambda: HalaliHybridAttnSEResNet(
+            channels=176, pre_se_blocks=4, attn_layers=3, post_se_blocks=5, num_heads=4, policy_hidden=80, value_hidden=192, **kwargs
+        ),
     }
     if arch not in presets:
         raise ValueError(f"Unknown arch '{arch}'. Available: {sorted(presets.keys())}")
