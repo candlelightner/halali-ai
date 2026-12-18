@@ -73,6 +73,7 @@ class PFSPAlphaZeroTrainer(AlphaZeroTrainer):
         rand_open_max_plies: int = 8,
         snapshot_every: int = 6,
         max_snapshots: int = 4,
+        league_blue_fraction: Optional[float] = None,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
@@ -82,6 +83,9 @@ class PFSPAlphaZeroTrainer(AlphaZeroTrainer):
         self.rand_open_max_plies = int(rand_open_max_plies)
         self.snapshot_every = int(snapshot_every)
         self.max_snapshots = int(max_snapshots)
+        if league_blue_fraction is not None and not 0 <= league_blue_fraction <= 1:
+            raise ValueError("league_blue_fraction must be between zero and one")
+        self.league_blue_fraction = league_blue_fraction
 
         self.league: List[LeagueMember] = []
         self._snapshot_names: List[str] = []
@@ -331,6 +335,8 @@ class PFSPAlphaZeroTrainer(AlphaZeroTrainer):
         w_blue = (1.0 - mem.learner_wr_as_blue) ** 2 + 0.08
         w_brown = (1.0 - mem.learner_wr_as_brown) ** 2 + 0.08
         p_blue = float(np.clip(w_blue / (w_blue + w_brown), 0.25, 0.75))
+        if self.league_blue_fraction is not None:
+            p_blue = self.league_blue_fraction
         n_blue = int(round(num_games * p_blue))
         n_brown = num_games - n_blue
         learner_colors = [PLAYER_BLUE] * n_blue + [PLAYER_BROWN] * n_brown
