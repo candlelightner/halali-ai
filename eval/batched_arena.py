@@ -101,6 +101,7 @@ def play_batched_duplicate_match(
     paired_boards: int = 30,
     seed_offset: int = 10_000,
     max_plies_safety: int = 350,
+    scores_at_350: Optional[Dict[int, Tuple[int, int]]] = None,
 ) -> Tuple[MatchupSummary, List[GameTelemetry]]:
     """Play `paired_boards` duplicate board pairs (2 * paired_boards games) in parallel."""
     num_games = 2 * paired_boards
@@ -149,6 +150,9 @@ def play_batched_duplicate_match(
         b_games: List[int] = []
         for g in active:
             env = envs[g]
+            # Snapshot only positions that are still live at the former cutoff.
+            if scores_at_350 is not None and env.ply_count == 350:
+                scores_at_350[g] = (int(env.scores[PLAYER_BLUE]), int(env.scores[PLAYER_BROWN]))
             if env.ply_count >= max_plies_safety:
                 continue
             p = env.current_player
