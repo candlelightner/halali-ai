@@ -110,6 +110,7 @@ def main():
     p.add_argument("--seed-base", type=int, default=7_000_001)
     p.add_argument("--output", type=Path, default=Path("experiments/grand_benchmark_gen3.json"))
     p.add_argument("--resume", action="store_true", help="Continue a matching output file if present")
+    p.add_argument("--cuda-graphs", action="store_true", help="Cache verified CUDA graphs for neural inference")
     args = p.parse_args()
     if min(args.rr_pairs, args.headline_pairs, args.emergent_games) < 1 or args.seed_base < 0:
         p.error("Game and pair counts must be positive and the seed base must be nonnegative")
@@ -119,6 +120,9 @@ def main():
     # Avoid a silent fallback to millions of Python MCTS traversals.
     load_fast_mcts_lib()
     models, manifest = load_models(device)
+    if args.cuda_graphs and device.type == "cuda":
+        from scripts.benchmark_graphs import wrap_models
+        models = wrap_models(models)
 
     def puct(label, sims):
         return NeuralMCTSAgent(f"{label}-P{sims}", models[label], device, mode="puct", num_sims=sims)
@@ -146,6 +150,7 @@ def main():
     rr_matches = list(combinations(contenders, 2))
     config = {
         "version": 1,
+        "cuda_graphs": args.cuda_graphs,
         "rr_pairs": args.rr_pairs,
         "headline_pairs": args.headline_pairs,
         "emergent_games": args.emergent_games,
