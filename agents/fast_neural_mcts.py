@@ -156,6 +156,8 @@ class FastBatchedChanceMCTS:
         rng: np.random.Generator,
         add_noise: bool = True,
     ) -> Tuple[List[np.ndarray], List[float]]:
+        # A frozen serial evaluator can lend result buffers until the next call.
+        evaluate = getattr(self, "puct_evaluator", None) or self._eval_array
         b = len(states)
         if b == 0:
             return [], []
@@ -171,7 +173,7 @@ class FastBatchedChanceMCTS:
 
             n_active = int(self.lib.mcts_batch_get_root_obs(handle, fp_obs, ip_ids))
             if n_active > 0:
-                p_log, vals = self._eval_array(obs_buf[:n_active])
+                p_log, vals = evaluate(obs_buf[:n_active])
                 seed = int(rng.integers(1, 2**62))
                 self.lib.mcts_batch_expand_roots(
                     handle,
@@ -189,7 +191,7 @@ class FastBatchedChanceMCTS:
             for _ in range(num_sims):
                 m = int(self.lib.mcts_batch_select_leaves(handle, null_ip, fp_obs, ip_ids))
                 if m > 0:
-                    lp, lv = self._eval_array(obs_buf[:m])
+                    lp, lv = evaluate(obs_buf[:m])
                     self.lib.mcts_batch_expand_and_backprop(
                         handle,
                         lp.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),

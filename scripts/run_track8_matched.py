@@ -7,7 +7,6 @@ python scripts/run_track8_matched.py --arm full --smoke
 
 import argparse
 from contextlib import contextmanager
-import copy
 from dataclasses import fields
 import hashlib
 import io
@@ -26,7 +25,7 @@ import numpy as np
 import torch
 
 from agents.fast_neural_mcts import FastBatchedChanceMCTS, load_fast_mcts_lib
-from scripts.benchmark_graphs import wrap_models
+from scripts.search_replay import SearchReplay
 from training.az_trainer import ReplaySample
 from training.pfsp_az_trainer import PFSPAlphaZeroTrainer
 
@@ -106,18 +105,20 @@ class MatchedLeague(PFSPAlphaZeroTrainer):
 
     @contextmanager
     def frozen_search(self):
-        # A graph may capture cast weights. Never replay it across an optimizer step.
+        # Search reads separate frozen weights. Refresh once after each optimizer phase.
         rival = self.league[(self.iteration - 1) % 2]
-        learner = copy.deepcopy(self.model).eval().requires_grad_(False)
-        wrapped = wrap_models({"learner": learner, "rival": rival.model}, max_graphs=400)
-        self.searcher.model = wrapped["learner"]
-        rival.searcher.model = wrapped["rival"]
+        self.model.eval()
+        if not hasattr(self, "learner_replay"):
+            self.learner_replay = SearchReplay(self.model, self.device, self.searcher.score_weight)
+        else:
+            self.learner_replay.refresh()
+        if not hasattr(rival.searcher, "puct_evaluator"):
+            rival.searcher.puct_evaluator = SearchReplay(rival.model, self.device, rival.searcher.score_weight)
+        self.searcher.puct_evaluator = self.learner_replay
         try:
             yield
         finally:
-            self.searcher.model = self.model
-            rival.searcher.model = rival.model
-            torch.cuda.synchronize()
+            self.searcher.puct_evaluator = None
 
     def collect(self, iteration, num_games):
         self.iteration = iteration
