@@ -2,14 +2,17 @@
 """Ultra-Resilient Colab Remote Job Runner (SSH-poll + Kernel Keepalive + Auto-Backup).
 
 Avoids long-lived Jupyter websockets completely (which drop after ~1h on Colab):
-  1. Launches the target Python script detached (`setsid`) via `colab ssh`.
+  1. Launches the target Python script detached (`setsid`) via `colab exec`.
   2. Polls new log bytes every 30s via short `colab ssh` calls (never hangs!).
   3. Sends a 1-second `colab exec "print('ka')"` kernel keepalive every 10 minutes
-     so Google Colab NEVER idle-reaps the VM!
+     to keep the notebook connected during training.
   4. Downloads specified checkpoints locally every 20 minutes.
 """
 
 import argparse
+import json
+import tempfile
+import zipfile
 import os
 import shlex
 import subprocess
@@ -46,22 +49,38 @@ def kernel_keepalive(session: str) -> bool:
 
 
 def backup_files(session: str, rel_paths):
+    failed = []
     for rel in rel_paths:
         remote_path = f"{REMOTE_ROOT}/{rel}"
         local_path = f"{LOCAL_ROOT}/{rel}"
         os.makedirs(os.path.dirname(local_path), exist_ok=True)
         try:
-            r = subprocess.run(
-                [COLAB, "download", "-s", session, remote_path, local_path],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                timeout=90,
-            )
-            if r.returncode == 0:
-                sz_mb = os.path.getsize(local_path) / (1024 * 1024)
-                print(f"[ResilientBackup] Synced {rel} ({sz_mb:.2f} MB) locally", flush=True)
-        except Exception:
-            pass
+            with tempfile.TemporaryDirectory(dir=os.path.dirname(local_path)) as tmp:
+                candidate = os.path.join(tmp, os.path.basename(local_path))
+                subprocess.run(
+                    [COLAB, "download", "-s", session, remote_path, candidate],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=90,
+                    check=True,
+                )
+                size = os.path.getsize(candidate)
+                if not size:
+                    raise ValueError("empty file")
+                if rel.endswith(".json"):
+                    with open(candidate) as f:
+                        json.load(f)
+                elif rel.endswith(".pt"):
+                    # Current torch.save archives include a central directory and CRCs.
+                    with zipfile.ZipFile(candidate) as archive:
+                        if not archive.namelist() or archive.testzip() is not None:
+                            raise ValueError("invalid checkpoint archive")
+                os.replace(candidate, local_path)
+                print(f"[ResilientBackup] Synced {rel} ({size / 2**20:.2f} MB) locally", flush=True)
+        except (OSError, ValueError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
+            failed.append(rel)
+            print(f"[ResilientBackup] Could not sync {rel}: {error}", flush=True)
+    return failed
 
 
 def main():
@@ -126,7 +145,7 @@ print(f"STARTED_PID={{proc.pid}}", flush=True)
         print(f"[Resilient] Launching detached job '{args.job}' on {args.session}...", flush=True)
         r = subprocess.run(
             [COLAB, "exec", "-s", args.session, "--timeout", "60"],
-            input=launch_py.encode(),
+            input=launch_py,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -172,7 +191,10 @@ print(f"STARTED_PID={{proc.pid}}", flush=True)
 
             if done_rc is not None:
                 print(f"[Resilient] Job '{args.job}' finished with exit code {done_rc}!", flush=True)
-                backup_files(args.session, args.backup)
+                missing = backup_files(args.session, args.backup)
+                if missing and done_rc == 0:
+                    print(f"Remote success, incomplete backup: {missing}. Retry via --attach.", flush=True)
+                    sys.exit(3)
                 sys.exit(done_rc)
         except Exception as e:
             consecutive_err += 1

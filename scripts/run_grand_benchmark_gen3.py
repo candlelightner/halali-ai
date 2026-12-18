@@ -1,27 +1,23 @@
 #!/usr/bin/env python3
-"""Grand Gen-2/Gen-3 Verification Benchmark & Cross-Generation Emergent Strategy Study.
+"""Duplicate-board Gen-3 benchmark across Tracks 1–6.
 
-Runs:
-  Part A: Unified Cross-Generation + Multi-Verifier Duplicate Round-Robin Elo Tournament
-          (GreedyCapture=1500 anchor) across:
-          - Classical verifiers: GreedyCapture, StrategicHeuristic, ExpectiAB-d2,
-            ExpectiAB-d3, ExpectiAB-d3-V2, ExpectiAB-d4
-          - Neural generations (PUCT-64 & PUCT-128): Gen-1 Champion, Gen-2 Champion,
-            Hybrid-Attn-SE, Pure Tabula-Rasa, and Gen-3 Champion (whichever exist).
-  Part B: High-Precision 50-Game Headline Verification of Best Overall Champion
-          (PUCT-64, PUCT-128, PUCT-256) vs ExpectiAB-d3, ExpectiAB-d3-V2, ExpectiAB-d4,
-          and Gen-1 Champion.
-  Part C: Emergent Strategy Comparison across classical, warm-started, Hybrid-Attn-SE,
-          and 100% zero-teacher Tabula-Rasa agents (40 self-play games each).
+A. Bradley-Terry Elo for six classical agents and fourteen neural variants.
+B. Independent verification of the top neural entrant and an equal-weight
+   Gen-2 SE + Track 6 Large ensemble.
+C. Batched self-play telemetry for two classical and eight neural agents.
+
+Use --resume to reuse completed matchups and self-play batches from --output.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import sys
 import time
 from dataclasses import asdict
-from typing import Any, Dict, List
+from itertools import combinations
+from pathlib import Path
 
 if "/content/halali-ai" not in sys.path:
     sys.path.insert(0, "/content/halali-ai")
@@ -31,97 +27,50 @@ import torch
 
 from agents.baselines import GreedyCaptureAgent, StrategicHeuristicAgent
 from agents.neural_mcts import NeuralMCTSAgent
+from agents.fast_neural_mcts import load_fast_mcts_lib
 from agents.search_agents import ExpectiAlphaBetaAgent
-from eval.arena import fit_bradley_terry_elo
+from eval.arena import MatchupSummary, fit_bradley_terry_elo
 from eval.batched_arena import play_batched_duplicate_match
 from models.networks import EnsembleModel, build_model
 from scripts.notify import send_ntfy
 from scripts.run_phase6_grand_eval import _analyze_detailed_selfplay
 
 
-def load_ckpt(path: str, device: torch.device):
-    ckpt = torch.load(path, map_location=device, weights_only=False)
-    model = build_model(ckpt["arch"]).to(device).eval()
-    model.load_state_dict(ckpt["model_state_dict"])
-    for p in model.parameters():
-        p.requires_grad_(False)
-    return model, ckpt
+CHECKPOINTS = {
+    "Gen1-Champ": "halali_champion.pt",
+    "Gen2-Champ": "champion_gen2_best.pt",
+    "Hybrid-AttnSE": "hybrid_attn_se_best.pt",
+    "Tabula-Rasa": "tabula_rasa_best.pt",
+    "Gen3-Champ": "champion_gen3_best.pt",
+    "PFSP-5A": "pfsp_league_s5a_best.pt",
+    "PFSP-5B": "pfsp_league_s5b_best.pt",
+    "Large-6M": "hybrid_large_a100_best.pt",
+}
+ENSEMBLE = ["Gen2-Champ", "Large-6M"]
 
 
-def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--rr-pairs", type=int, default=10, help="Paired boards per round-robin matchup (20 games)")
-    p.add_argument("--headline-pairs", type=int, default=25, help="Paired boards per headline match (50 games)")
-    p.add_argument("--emergent-games", type=int, default=40)
-    args = p.parse_args()
+def load_models(device):
+    models = {}
+    manifest = {}
+    for label, filename in CHECKPOINTS.items():
+        path = Path("checkpoints") / filename
+        # A partial roster would change the Elo ladder and the ensemble.
+        checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+        arch = checkpoint["arch"]
+        model = build_model(arch)
+        model.load_state_dict(checkpoint["model_state_dict"])
+        models[label] = model.to(device).eval().requires_grad_(False)
+        manifest[label] = {
+            "path": str(path),
+            "arch": arch,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        }
+        print(f"[Loaded] {label:16s} <- {path} (arch={arch})", flush=True)
+    return models, manifest
 
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    t_start = time.time()
 
-    # Load all available neural checkpoints
-    ckpt_specs = [
-        ("Gen1-Champ", "checkpoints/halali_champion.pt"),
-        ("Gen2-Champ", "checkpoints/champion_gen2_best.pt"),
-        ("Hybrid-AttnSE", "checkpoints/hybrid_attn_se_best.pt"),
-        ("Tabula-Rasa", "checkpoints/tabula_rasa_best.pt"),
-        ("Gen3-Champ", "checkpoints/champion_gen3_best.pt"),
-        ("PFSP-5A", "checkpoints/pfsp_league_s5a_best.pt"),
-        ("PFSP-5B", "checkpoints/pfsp_league_s5b_best.pt"),
-        ("Large-6M", "checkpoints/hybrid_large_a100_best.pt"),
-    ]
-    loaded_models: Dict[str, Any] = {}
-    for label, path in ckpt_specs:
-        if os.path.exists(path):
-            m, meta = load_ckpt(path, device)
-            loaded_models[label] = (m, meta, path)
-            print(f"[Loaded] {label:16s} <- {path} (arch={meta['arch']})", flush=True)
-        else:
-            print(f"[Skip]   {label:16s} (missing {path})", flush=True)
-
-    # =========================================================================
-    # Part A: Unified Round-Robin Bradley-Terry Elo Tournament
-    # =========================================================================
-    print("\n================ PART A: Grand Gen-3 Round-Robin Elo Tournament ================", flush=True)
-    contenders = [
-        GreedyCaptureAgent(),
-        StrategicHeuristicAgent(),
-        ExpectiAlphaBetaAgent(depth=2),
-        ExpectiAlphaBetaAgent(depth=3),
-        ExpectiAlphaBetaAgent(depth=3, eval_mode=1),
-        ExpectiAlphaBetaAgent(depth=4),
-    ]
-    for label in ["Gen1-Champ", "Gen2-Champ", "Hybrid-AttnSE", "Tabula-Rasa", "Gen3-Champ", "PFSP-5A", "PFSP-5B", "Large-6M"]:
-        if label in loaded_models:
-            m, _, _ = loaded_models[label]
-            contenders.append(NeuralMCTSAgent(f"{label}-P64", m, device, mode="puct", num_sims=64))
-            if label in ("Gen2-Champ", "Hybrid-AttnSE", "Gen3-Champ", "PFSP-5A", "PFSP-5B", "Large-6M"):
-                contenders.append(NeuralMCTSAgent(f"{label}-P128", m, device, mode="puct", num_sims=128))
-
-    names = [a.name for a in contenders]
-    matchups = []
-    matchups_dict = {}
-    total_pairs = len(contenders) * (len(contenders) - 1) // 2
-    pair_idx = 0
-
-    for i in range(len(contenders)):
-        for j in range(i + 1, len(contenders)):
-            a, b = contenders[i], contenders[j]
-            t0 = time.time()
-            summary, _ = play_batched_duplicate_match(
-                a, b, paired_boards=args.rr_pairs, seed_offset=97001 + pair_idx * 50
-            )
-            dt = time.time() - t0
-            matchups.append(summary)
-            matchups_dict[f"{a.name}__vs__{b.name}"] = asdict(summary)
-            print(
-                f"[{pair_idx+1:02d}/{total_pairs}] {a.name:20s} vs {b.name:20s}: "
-                f"{summary.a_wins:2d}W-{summary.a_draws:2d}D-{summary.a_losses:2d}L "
-                f"WR={summary.a_win_rate:.3f} diff={summary.a_mean_score_diff:+6.2f} ({dt:.1f}s)",
-                flush=True,
-            )
-            pair_idx += 1
-
-    elos = fit_bradley_terry_elo(names, matchups, anchor=contenders[0].name, anchor_elo=1500.0)
+def make_leaderboard(names, matchups):
+    elos = fit_bradley_terry_elo(names, matchups, anchor=names[0], anchor_elo=1500.0)
     agg = {n: {"wins": 0, "draws": 0, "losses": 0, "games": 0, "score_diff_sum": 0.0} for n in names}
     for m in matchups:
         agg[m.agent_a]["wins"] += m.a_wins
@@ -150,6 +99,129 @@ def main():
             }
         )
 
+    return leaderboard
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--rr-pairs", type=int, default=10, help="Paired boards per round-robin matchup")
+    p.add_argument("--headline-pairs", type=int, default=25, help="Paired boards per headline or ensemble match")
+    p.add_argument("--emergent-games", type=int, default=40, help="Self-play games per agent")
+    p.add_argument("--seed-base", type=int, default=7_000_001)
+    p.add_argument("--output", type=Path, default=Path("experiments/grand_benchmark_gen3.json"))
+    p.add_argument("--resume", action="store_true", help="Continue a matching output file if present")
+    args = p.parse_args()
+    if min(args.rr_pairs, args.headline_pairs, args.emergent_games) < 1 or args.seed_base < 0:
+        p.error("Game and pair counts must be positive and the seed base must be nonnegative")
+
+    start = time.monotonic()
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    # Avoid a silent fallback to millions of Python MCTS traversals.
+    load_fast_mcts_lib()
+    models, manifest = load_models(device)
+
+    def puct(label, sims):
+        return NeuralMCTSAgent(f"{label}-P{sims}", models[label], device, mode="puct", num_sims=sims)
+
+    eab3 = ExpectiAlphaBetaAgent(depth=3)
+    eab3_v2 = ExpectiAlphaBetaAgent(depth=3, eval_mode=1)
+    eab4 = ExpectiAlphaBetaAgent(depth=4)
+    contenders = [
+        GreedyCaptureAgent(), StrategicHeuristicAgent(), ExpectiAlphaBetaAgent(depth=2),
+        eab3, eab3_v2, eab4,
+    ]
+    em_agents = [eab3, eab4]
+    neural_labels = {}
+    for label in models:
+        p64 = puct(label, 64)
+        contenders.append(p64)
+        em_agents.append(p64)
+        neural_labels[p64.name] = label
+        if label not in ("Gen1-Champ", "Tabula-Rasa"):
+            p128 = puct(label, 128)
+            contenders.append(p128)
+            neural_labels[p128.name] = label
+
+    names = [a.name for a in contenders]
+    rr_matches = list(combinations(contenders, 2))
+    config = {
+        "version": 1,
+        "rr_pairs": args.rr_pairs,
+        "headline_pairs": args.headline_pairs,
+        "emergent_games": args.emergent_games,
+        "seed_base": args.seed_base,
+        "contenders": names,
+        "checkpoints": manifest,
+        "ensemble": ENSEMBLE,
+    }
+    out = {
+        "config": config,
+        "complete": False,
+        "elapsed_s": 0.0,
+        "seed_offsets": {},
+        "matchups": {},
+        "leaderboard": [],
+        "best_neural_label": None,
+        "best_neural_agent": None,
+        "headline": {},
+        "emergent": {},
+    }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    if args.resume and args.output.exists():
+        out = json.loads(args.output.read_text())
+        if out.get("config") != config:
+            p.error(f"Cannot resume {args.output} with different options, agents or checkpoints")
+        if out["complete"]:
+            print(f"Already complete: {args.output}", flush=True)
+            return
+        print(f"Resuming {args.output}", flush=True)
+    elapsed_before = out["elapsed_s"]
+
+    def save():
+        out["elapsed_s"] = round(elapsed_before + time.monotonic() - start, 1)
+        tmp = args.output.with_name(args.output.name + ".tmp")
+        with tmp.open("w") as f:
+            json.dump(out, f, indent=2, allow_nan=False)
+        tmp.replace(args.output)
+
+    def run_match(section, key, a, b, pairs, seed, progress):
+        results = out[section]
+        if key in results:
+            summary = MatchupSummary(**results[key])
+            if (summary.agent_a, summary.agent_b, summary.paired_boards, out["seed_offsets"][key]) != (
+                a.name, b.name, pairs, seed
+            ):
+                raise ValueError(f"Incompatible saved matchup: {key}")
+            return summary
+        t0 = time.monotonic()
+        summary, _ = play_batched_duplicate_match(a, b, paired_boards=pairs, seed_offset=seed)
+        results[key] = asdict(summary)
+        out["seed_offsets"][key] = seed
+        save()
+        print(
+            f"[{progress}] {a.name:20s} vs {b.name:20s}: "
+            f"{summary.a_wins:2d}W-{summary.a_draws:2d}D-{summary.a_losses:2d}L "
+            f"WR={summary.a_win_rate:.3f} diff={summary.a_mean_score_diff:+6.2f} "
+            f"({time.monotonic() - t0:.1f}s)",
+            flush=True,
+        )
+        return summary
+
+    # Each duplicate match consumes [seed, seed + pairs), even on resume.
+    seed = args.seed_base
+    print("\n=== PART A: Grand Gen-3 Round-Robin Elo Tournament ===", flush=True)
+    matchups = []
+    for i, (a, b) in enumerate(rr_matches, 1):
+        key = f"{a.name}__vs__{b.name}"
+        matchups.append(run_match("matchups", key, a, b, args.rr_pairs, seed, f"{i}/{len(rr_matches)}"))
+        seed += args.rr_pairs
+
+    leaderboard = make_leaderboard(names, matchups)
+    # Select by the highest unrounded Elo across *all* tested search budgets.
+    winning_agent = next(row["agent"] for row in leaderboard if row["agent"] in neural_labels)
+    best = neural_labels[winning_agent]
+    out.update(leaderboard=leaderboard, best_neural_label=best, best_neural_agent=winning_agent)
+    save()
     print("\n=== GRAND GEN-3 LEADERBOARD (Anchor: GreedyCapture = 1500) ===", flush=True)
     for rank, row in enumerate(leaderboard, 1):
         print(
@@ -159,136 +231,62 @@ def main():
             flush=True,
         )
 
-    # =========================================================================
-    # Part B: High-Precision 50-Game Headline Verification of #1 Neural Model
-    # =========================================================================
-    best_neural_label = None
-    best_neural_elo = -1e9
-    for label in loaded_models:
-        key_p128 = f"{label}-P128"
-        key_p64 = f"{label}-P64"
-        e = elos.get(key_p128, elos.get(key_p64, -1e9))
-        if e > best_neural_elo:
-            best_neural_elo = e
-            best_neural_label = label
+    print(f"\n=== PART B: Headline Verification ({best}) and Ensemble ===", flush=True)
+    p64, p128, p256 = (puct(best, sims) for sims in (64, 128, 256))
+    models["Ensemble"] = EnsembleModel([models[label] for label in ENSEMBLE]).eval()
+    ens_p128, ens_p256 = puct("Ensemble", 128), puct("Ensemble", 256)
+    hl_matches = [
+        ("best_p64_vs_gen1_p64", p64, puct("Gen1-Champ", 64)),
+        ("best_p64_vs_eab3", p64, eab3),
+        ("best_p128_vs_eab3", p128, eab3),
+        ("best_p128_vs_eab3_v2", p128, eab3_v2),
+        ("best_p256_vs_eab3", p256, eab3),
+        ("best_p256_vs_eab4", p256, eab4),
+        ("ensemble_p128_vs_eab3", ens_p128, eab3),
+        ("ensemble_p128_vs_eab3_v2", ens_p128, eab3_v2),
+        ("ensemble_p256_vs_eab4", ens_p256, eab4),
+    ]
+    for key, a, b in hl_matches:
+        run_match("headline", key, a, b, args.headline_pairs, seed, key)
+        seed += args.headline_pairs
 
-    headline = {}
-    if best_neural_label is not None:
-        print(f"\n================ PART B: 50-Game Headline Verification ({best_neural_label}) ================", flush=True)
-        bm, _, _ = loaded_models[best_neural_label]
-        p64 = NeuralMCTSAgent(f"{best_neural_label}-P64", bm, device, mode="puct", num_sims=64)
-        p128 = NeuralMCTSAgent(f"{best_neural_label}-P128", bm, device, mode="puct", num_sims=128)
-        p256 = NeuralMCTSAgent(f"{best_neural_label}-P256", bm, device, mode="puct", num_sims=256)
-        eab3 = ExpectiAlphaBetaAgent(depth=3)
-        eab3_v2 = ExpectiAlphaBetaAgent(depth=3, eval_mode=1)
-        eab4 = ExpectiAlphaBetaAgent(depth=4)
-        g1_m, _, _ = loaded_models["Gen1-Champ"]
-        g1_p64 = NeuralMCTSAgent("Gen1-Champ-P64", g1_m, device, mode="puct", num_sims=64)
-
-        hl_matches = [
-            ("best_p64_vs_gen1_p64", p64, g1_p64, args.headline_pairs, 98001),
-            ("best_p64_vs_eab3", p64, eab3, args.headline_pairs, 98101),
-            ("best_p128_vs_eab3", p128, eab3, args.headline_pairs, 98201),
-            ("best_p128_vs_eab3_v2", p128, eab3_v2, args.headline_pairs, 98301),
-            ("best_p256_vs_eab3", p256, eab3, args.headline_pairs, 98401),
-            ("best_p256_vs_eab4", p256, eab4, args.headline_pairs, 98501),
-        ]
-        for k, a, b, pairs, seed in hl_matches:
-            t0 = time.time()
-            s, _ = play_batched_duplicate_match(a, b, paired_boards=pairs, seed_offset=seed)
-            headline[k] = asdict(s)
+    print("\n=== PART C: Cross-Generation Emergent Strategy Study ===", flush=True)
+    for agent in em_agents:
+        # The analyzer uses this seed for a generator of independent hidden boards.
+        name = agent.name
+        if name not in out["emergent"]:
+            t0 = time.monotonic()
+            stats = _analyze_detailed_selfplay(agent, num_games=args.emergent_games, seed_offset=seed)
+            out["emergent"][name] = stats
+            out["seed_offsets"][name] = seed
+            save()
+            distance = stats["bear_exit_dist_at_endphase"]
+            bear_dist = "n/a" if distance is None else f"{distance:.2f}"
             print(
-                f"[{k:24s}] {s.a_wins:2d}W-{s.a_draws:2d}D-{s.a_losses:2d}L "
-                f"WR={s.a_win_rate:.3f} (B={s.a_blue_wins}/{s.a_blue_draws}/{s.a_blue_losses} "
-                f"Br={s.a_brown_wins}/{s.a_brown_draws}/{s.a_brown_losses}) "
-                f"diff={s.a_mean_score_diff:+6.2f} ({time.time()-t0:.1f}s)",
+                f"[Emergent {name:18s}] blue_wr={stats['blue_wr']:.2f} plies={stats['avg_plies']:.1f} "
+                f"bear_dist={bear_dist} bear_exits={stats['bears_exited_by_blue']:.2f} "
+                f"trees={stats['trees_chopped_early_lt60']:.2f}/{stats['trees_chopped_late_ge60']:.2f} "
+                f"flip(ah/bh)={stats['flip_rate_when_ahead']:.2f}/{stats['flip_rate_when_behind']:.2f} "
+                f"birds(B/Br)={stats['bird_moves_blue']:.2f}/{stats['bird_moves_brown']:.2f} "
+                f"({time.monotonic() - t0:.1f}s)",
                 flush=True,
             )
+        seed += args.emergent_games
 
-        # Architectural Ensemble Test: combine best SE-ResNet + best Hybrid-Attn-SE inside Chance-Node MCTS!
-        if "Gen2-Champ" in loaded_models and "Hybrid-AttnSE" in loaded_models:
-            se_m, _, _ = loaded_models["Gen2-Champ"]
-            hy_m, _, _ = loaded_models["Hybrid-AttnSE"]
-            if "Large-6M" in loaded_models:
-                hy_m, _, _ = loaded_models["Large-6M"]
-            elif "PFSP-5A" in loaded_models:
-                hy_m, _, _ = loaded_models["PFSP-5A"]
-            elif "Gen3-Champ" in loaded_models:
-                g3_m, g3_meta, _ = loaded_models["Gen3-Champ"]
-                if "hybrid" in g3_meta.get("arch", ""):
-                    hy_m = g3_m
-                else:
-                    se_m = g3_m
-            ens_m = EnsembleModel([se_m, hy_m]).to(device).eval()
-            ens_p128 = NeuralMCTSAgent("Ensemble-P128", ens_m, device, mode="puct", num_sims=128)
-            ens_p256 = NeuralMCTSAgent("Ensemble-P256", ens_m, device, mode="puct", num_sims=256)
-            for k, a, b, pairs, seed in [
-                ("ensemble_p128_vs_eab3", ens_p128, eab3, 20, 98601),
-                ("ensemble_p128_vs_eab3_v2", ens_p128, eab3_v2, 20, 98651),
-                ("ensemble_p256_vs_eab4", ens_p256, eab4, 20, 98701),
-            ]:
-                t0 = time.time()
-                s, _ = play_batched_duplicate_match(a, b, paired_boards=pairs, seed_offset=seed)
-                headline[k] = asdict(s)
-                print(
-                    f"[{k:24s}] {s.a_wins:2d}W-{s.a_draws:2d}D-{s.a_losses:2d}L "
-                    f"WR={s.a_win_rate:.3f} (B={s.a_blue_wins}/{s.a_blue_draws}/{s.a_blue_losses} "
-                    f"Br={s.a_brown_wins}/{s.a_brown_draws}/{s.a_brown_losses}) "
-                    f"diff={s.a_mean_score_diff:+6.2f} ({time.time()-t0:.1f}s)",
-                    flush=True,
-                )
-
-    # =========================================================================
-    # Part C: Cross-Paradigm Emergent Behavior Study (incl. Pure Tabula-Rasa!)
-    # =========================================================================
-    print("\n================ PART C: Cross-Generation Emergent Strategy Study ================", flush=True)
-    emergent = {}
-    em_agents = [
-        ("ExpectiAB-d3", ExpectiAlphaBetaAgent(depth=3)),
-        ("ExpectiAB-d4", ExpectiAlphaBetaAgent(depth=4)),
-    ]
-    for label in ["Gen1-Champ", "Gen2-Champ", "Hybrid-AttnSE", "Tabula-Rasa", "Gen3-Champ", "PFSP-5A", "PFSP-5B", "Large-6M"]:
-        if label in loaded_models:
-            m, _, _ = loaded_models[label]
-            em_agents.append((f"{label}-P64", NeuralMCTSAgent(f"{label}-P64", m, device, mode="puct", num_sims=64)))
-
-    for idx, (name, ag) in enumerate(em_agents):
-        t0 = time.time()
-        stats = _analyze_detailed_selfplay(ag, num_games=args.emergent_games, seed_offset=99001 + idx * 100)
-        emergent[name] = stats
-        print(
-            f"[Emergent {name:18s}] blue_wr={stats['blue_win_rate']:.2f} plies={stats['mean_plies']:.1f} "
-            f"bear_dist={stats['mean_bear_gate_dist_at_last_flip']:.2f} bear_exits={stats['bears_exited_per_game']:.2f} "
-            f"trees={stats['early_trees_per_game']:.2f}/{stats['late_trees_per_game']:.2f} "
-            f"flip(ah/bh)={stats['flip_rate_when_ahead']:.2f}/{stats['flip_rate_when_behind']:.2f} "
-            f"birds={stats['bird_moves_per_game']:.1f} ({time.time()-t0:.1f}s)",
-            flush=True,
-        )
-
-    out_json = {
-        "elapsed_s": round(time.time() - t_start, 1),
-        "best_neural_label": best_neural_label,
-        "leaderboard": leaderboard,
-        "matchups": matchups_dict,
-        "headline": headline,
-        "emergent": emergent,
-    }
-    os.makedirs("experiments", exist_ok=True)
-    with open("experiments/grand_benchmark_gen3.json", "w") as f:
-        json.dump(out_json, f, indent=2)
-
-    top3 = "\n".join(
+    out["complete"] = True
+    save()
+    print(f"Saved {args.output}", flush=True)
+    top5 = "\n".join(
         f"#{i+1} {r['agent']}: Elo {r['elo']:.0f} (WR {r['overall_wr']*100:.1f}%)"
         for i, r in enumerate(leaderboard[:5])
     )
     send_ntfy(
-        f"Grand Gen-3 Benchmark COMPLETE!\nTop 5 Elo (Greedy=1500):\n{top3}\n"
-        f"Best Neural ({best_neural_label}) P256 vs EAB-d4: "
-        f"{headline.get('best_p256_vs_eab4', {}).get('a_win_rate', 0)*100:.1f}%",
+        f"Grand Gen-3 Benchmark COMPLETE!\nTop 5 Elo (Greedy=1500):\n{top5}\n"
+        f"Best Neural ({best}) P256 vs EAB-d4: "
+        f"{out['headline']['best_p256_vs_eab4']['a_win_rate']*100:.1f}%",
         title="Halali Grand Gen-3 Benchmark Done!",
         tags="medal_sports",
     )
-    print("Saved experiments/grand_benchmark_gen3.json", flush=True)
 
 
 if __name__ == "__main__":
