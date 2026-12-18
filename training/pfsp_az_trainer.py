@@ -14,7 +14,7 @@ Mechanisms (100% zero-leakage — classical verifiers remain strictly held out!)
   - Separate per-(opponent, learner_color) EMA win-rate tracking with AlphaStar
     PFSP priority `w ~ (1 - wr)^2 + 0.08`, automatically focusing extra training
     games on whichever color & opponent exploits the learner most!
-  - Exact unbiased 50% Blue / 50% Brown minibatch sampling (zero value-head skew).
+  - Uniform replay sampling across stored positions.
   - Anti-draw contempt (`draw_contempt=0.25`) + KataGo root-value blending +
     49x4 Tile-Fate spatial auxiliary supervision.
 """
@@ -215,6 +215,13 @@ class PFSPAlphaZeroTrainer(AlphaZeroTrainer):
             )
         return out, w
 
+    def _new_game(self, seed: int) -> FastHalaliEngine:
+        return FastHalaliEngine(seed=seed)
+
+    def _finish_game(self, env: FastHalaliEngine) -> bool:
+        """Historical training rule. Matched experiments can override this for both sources."""
+        return env.done or env.ply_count >= 320
+
     def _generate_diversified_selfplay(self, num_games: int) -> Tuple[List[ReplaySample], Dict[str, float]]:
         """Self-play games where `rand_open_prob` start from 4-8 random plies for board diversity."""
         self.model.eval()
@@ -224,7 +231,7 @@ class PFSPAlphaZeroTrainer(AlphaZeroTrainer):
 
         while games_done < num_games:
             bs = min(self.num_parallel_games, num_games - games_done)
-            envs = [FastHalaliEngine(seed=int(self.rng.integers(0, 2**62))) for _ in range(bs)]
+            envs = [self._new_game(int(self.rng.integers(0, 2**62))) for _ in range(bs)]
             tile_boards, tile_fates = [], []
             ply_counts = [0] * bs
             for i in range(bs):
@@ -283,7 +290,7 @@ class PFSPAlphaZeroTrainer(AlphaZeroTrainer):
                     env.step(act)
                     ply_counts[i] += 1
 
-                    if env.done or ply_counts[i] >= 320:
+                    if self._finish_game(env):
                         samps, w = self._finalize_game_samples(env, trajs[i], tile_fates[i])
                         all_samples.extend(samps)
                         if w == 1:
@@ -306,7 +313,9 @@ class PFSPAlphaZeroTrainer(AlphaZeroTrainer):
             "sp_plies": round(total_plies / max(1, num_games), 1),
         }
 
-    def _generate_league_games(self, num_games: int) -> Tuple[List[ReplaySample], Dict[str, float]]:
+    def _generate_league_games(
+        self, num_games: int, *, opponent_index: Optional[int] = None, extra_blue: Optional[bool] = None
+    ) -> Tuple[List[ReplaySample], Dict[str, float]]:
         """Play one fully GPU-saturated batch of games against a PFSP-sampled frozen opponent.
 
         Instead of fracturing `num_games` across all N opponents sequentially (tiny B~10 GPU
@@ -328,7 +337,7 @@ class PFSPAlphaZeroTrainer(AlphaZeroTrainer):
             dtype=np.float64,
         )
         opp_weights /= opp_weights.sum()
-        m_idx = int(self.rng.choice(len(self.league), p=opp_weights))
+        m_idx = opponent_index if opponent_index is not None else int(self.rng.choice(len(self.league), p=opp_weights))
         mem = self.league[m_idx]
 
         # 2. Allocate Blue vs Brown games within the batch via per-color PFSP priority
@@ -338,6 +347,8 @@ class PFSPAlphaZeroTrainer(AlphaZeroTrainer):
         if self.league_blue_fraction is not None:
             p_blue = self.league_blue_fraction
         n_blue = int(round(num_games * p_blue))
+        if extra_blue is not None and p_blue == 0.5 and num_games % 2:
+            n_blue = num_games // 2 + int(extra_blue)
         n_brown = num_games - n_blue
         learner_colors = [PLAYER_BLUE] * n_blue + [PLAYER_BROWN] * n_brown
 
@@ -345,7 +356,7 @@ class PFSPAlphaZeroTrainer(AlphaZeroTrainer):
         l_blue_w = l_blue_n = l_brown_w = l_brown_n = l_draws = total_plies = 0
 
         n_g = len(learner_colors)
-        envs = [FastHalaliEngine(seed=int(self.rng.integers(0, 2**62))) for _ in range(n_g)]
+        envs = [self._new_game(int(self.rng.integers(0, 2**62))) for _ in range(n_g)]
         tile_boards, tile_fates = [], []
         for _ in range(n_g):
             tb, tf = self._init_tile_tracker()
@@ -408,7 +419,7 @@ class PFSPAlphaZeroTrainer(AlphaZeroTrainer):
                 env.step(act)
                 ply_counts[i] += 1
 
-                if env.done or ply_counts[i] >= 320:
+                if self._finish_game(env):
                     samps, w = self._finalize_game_samples(env, trajs[i], tile_fates[i])
                     all_samples.extend(samps)
                     total_plies += ply_counts[i]

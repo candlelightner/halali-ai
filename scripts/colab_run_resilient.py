@@ -61,7 +61,7 @@ def backup_files(session: str, rel_paths):
                     [COLAB, "download", "-s", session, remote_path, candidate],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
-                    timeout=90,
+                    timeout=300 if rel.endswith("_resume.pt") else 90,
                     check=True,
                 )
                 size = os.path.getsize(candidate)
@@ -93,6 +93,7 @@ def main():
     p.add_argument("--poll-sec", type=int, default=30)
     p.add_argument("--keepalive-sec", type=int, default=600)
     p.add_argument("--backup-sec", type=int, default=1200)
+    p.add_argument("--backup-marker", help="Also sync whenever a new log line contains this marker")
     p.add_argument("--attach", action="store_true")
     p.add_argument("--script-args", nargs=argparse.REMAINDER, default=[])
     args = p.parse_args()
@@ -181,12 +182,15 @@ print(f"STARTED_PID={{proc.pid}}", flush=True)
                 raise RuntimeError(f"ssh rc={r.returncode}: {r.stderr.strip()}")
             consecutive_err = 0
             done_rc = None
+            checkpoint_ready = False
             for line in r.stdout.splitlines():
                 if line.startswith("__SZ__="):
                     byte_pos = int(line.split("=", 1)[1].strip())
                 elif line.startswith("__RC__="):
                     done_rc = int(line.split("=", 1)[1].strip())
                 elif line != "":
+                    if args.backup_marker and args.backup_marker in line:
+                        checkpoint_ready = True
                     print(line, flush=True)
 
             if done_rc is not None:
@@ -196,6 +200,9 @@ print(f"STARTED_PID={{proc.pid}}", flush=True)
                     print(f"Remote success, incomplete backup: {missing}. Retry via --attach.", flush=True)
                     sys.exit(3)
                 sys.exit(done_rc)
+            if checkpoint_ready:
+                backup_files(args.session, args.backup)
+                last_bak = time.time()
         except Exception as e:
             consecutive_err += 1
             print(f"[Resilient] Poll warning (#{consecutive_err}): {e}", flush=True)
