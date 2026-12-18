@@ -281,3 +281,37 @@ The candidate started from the selected Track 6 weights with a fresh optimizer a
 | Track 7 | Depth-4 | 256 | 40 | 39–3–38 | 50.63% | 45.0% | 56.25% | −8.46 |
 
 The two depth-4 matches used identical boards in both colors. The candidate scored lower by 6.25 percentage points as Blue and 10 as Brown. Keep Track 6 as the large-model reference. These games do not establish that Blue practice hurts performance. The run also changed the learning rate, opponents and replay history. The 350-ply cutoff applied to 69 of 200 direct games and 23 and 25 of the 80 games against depth-4 respectively.
+
+## 10. Hidden-tile sampling at equal search budgets
+
+[Games and match summaries](experiments/chance_comparison.json) · [Comparison](scripts/run_chance_comparison.py) · [Sampler tests](tests/chance_modes.cpp)
+
+Each alternative faced the unchanged search on the same 160 layouts, playing each side once. Both players used the frozen Track 6 checkpoint, the same search budget and no root noise. The baseline tracks the most underrepresented outcome, counting each hunter direction separately. Grouping chooses the tile type first and cycles through the four directions from a position-specific offset. Randomization varies the order of samples using a reproducible phase derived from public information. The combined method applies randomization to the grouped outcomes.
+
+| Method | Simulations | W–D–L | Score | 95% interval | Mean point margin | Games at cap |
+|---|---:|---:|---:|---:|---:|---:|
+| Grouped | 64 | 143–18–159 | 47.5% | 42.7–52.5% | −0.64 | 107 |
+| Randomized | 64 | 157–24–139 | 52.8% | 47.7–57.8% | +0.80 | 91 |
+| Both | 64 | 155–24–141 | 52.2% | 48.4–55.9% | +0.43 | 104 |
+| Grouped | 128 | 150–9–161 | 48.3% | 43.6–53.0% | −0.28 | 98 |
+| Randomized | 128 | 147–22–151 | 49.4% | 44.7–54.1% | +1.08 | 99 |
+| Both | 128 | 159–11–150 | 51.4% | 46.7–55.9% | +1.05 | 103 |
+
+The percentile intervals resample paired boards 10,000 times per row. Every interval includes 50%. The six comparisons share boards and are exploratory. Keep the baseline as the default. The combined method warrants a replication on new layouts. The arena adjudicated 602 of 1,920 games by points at 350 plies.
+
+### Blue tactics
+
+Across the six comparisons the baseline played Blue in 960 games, with 388 wins, 57 draws and 515 losses. In Blue losses versus wins, Brown shot 1.06 versus 0.27 bears per game and chopped 6.76 versus 4.72 trees. Blue exited 0.32 versus 0.65 bears and captured 2.76 versus 4.14 humans. The corresponding cap rates were 29.5% in losses and 32.7% in wins. These counts suggest examining bear exposure and exit timing. They cannot distinguish an avoidable mistake from a difficult layout or a consequence of already losing.
+
+## 11. How often does the move cutoff matter?
+
+[Replay records](experiments/track6_cap_audit.json) · [Replay script](scripts/run_cap_audit.py)
+
+The depth-4 replay used the original Track 6 boards. It recorded the score for each live game at ply 350, then continued to a terminal state under the engine rules, including a draw after 100 consecutive plies without progress. The 350-ply results reproduced both original W–D–L totals. Five of the 21 adjudicated games changed result.
+
+| Search | W–D–L at 350 | Games at cap | Changed | Final W–D–L | Final score | Mean point margin |
+|---|---:|---:|---:|---:|---:|---:|
+| PUCT-256 | 27–1–22 | 15 | 3 | 29–0–21 | 58.0% | −5.80 |
+| PUCT-512 | 27–2–11 | 6 | 2 | 27–1–12 | 68.75% | −3.90 |
+
+On board 68514 the score was 14–14 at the cutoff. The game ended at ply 873 with Blue ahead 73–71. All five changed results occurred with Track 6 playing Brown. These small samples support using full games for close decisions. They provide no estimate of the theoretical limit of play.

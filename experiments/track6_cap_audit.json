@@ -1,0 +1,5080 @@
+{
+  "P256": {
+    "summary": {
+      "agent_a": "Large6M-P256",
+      "agent_b": "ExpectiAB-d4",
+      "paired_boards": 25,
+      "games_played": 50,
+      "a_wins": 29,
+      "a_draws": 0,
+      "a_losses": 21,
+      "a_win_rate": 0.58,
+      "a_blue_wins": 14,
+      "a_blue_draws": 0,
+      "a_blue_losses": 11,
+      "a_brown_wins": 15,
+      "a_brown_draws": 0,
+      "a_brown_losses": 10,
+      "pair_a_wins": 8,
+      "pair_draws": 13,
+      "pair_b_wins": 4,
+      "a_mean_score": 48.56,
+      "b_mean_score": 54.36,
+      "a_mean_score_diff": -5.799999999999997,
+      "a_blue_score_diff": -14.08,
+      "a_brown_score_diff": 2.48,
+      "telemetry": {
+        "games": 50,
+        "blue_wins": 24,
+        "brown_wins": 26,
+        "draws": 0,
+        "blue_win_rate": 0.48,
+        "brown_win_rate": 0.52,
+        "mean_blue_score": 47.32,
+        "mean_brown_score": 55.6,
+        "mean_blue_score_diff": -8.28,
+        "avg_plies": 281.16,
+        "last_flip_ply": 272.36,
+        "endphase_reached_rate": 1.0,
+        "early_flip_rate": 0.68,
+        "mid_flip_rate": 0.36533333333333334,
+        "trees_chopped_by_brown": 6.5,
+        "bears_shot_by_brown": 0.66,
+        "humans_eaten_by_blue": 2.98,
+        "bears_exited_by_blue": 0.64,
+        "foxes_exited_by_blue": 1.14,
+        "humans_exited_by_brown": 2.04,
+        "bear_exit_dist_at_endphase": 1.352112676056338,
+        "bears_alive_at_endphase_avg": 1.42,
+        "neutral_bird_moves_blue": 27.7,
+        "neutral_bird_moves_brown": 20.08,
+        "end_reason_counts": {
+          "endphase_10": 40,
+          "empty_color": 5,
+          "no_moves": 5,
+          "draw_50": 0
+        },
+        "blue_avg_move_time_ms": 29.783063661596277,
+        "brown_avg_move_time_ms": 31.09112686140178
+      }
+    },
+    "capped_wdl": [
+      27,
+      1,
+      22
+    ],
+    "changed": 3,
+    "capped": 15,
+    "records": [
+      {
+        "game": {
+          "board_seed": 68501,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 49,
+          "brown_score": 56,
+          "plies": 135,
+          "last_flip_ply": 125,
+          "end_reason": "endphase_10",
+          "early_flips_total": 18,
+          "early_actions_total": 30,
+          "mid_flips_total": 12,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            8,
+            10
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            3,
+            9
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 5,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 5,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            0,
+            1
+          ],
+          "neutral_bird_moves_blue": 2,
+          "neutral_bird_moves_brown": 6,
+          "move_count_by_player": [
+            68,
+            67
+          ],
+          "think_time_sec_by_player": [
+            1.7554975210728108,
+            0.47692446493155743
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68501,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 35,
+          "brown_score": 58,
+          "plies": 167,
+          "last_flip_ply": 157,
+          "end_reason": "endphase_10",
+          "early_flips_total": 18,
+          "early_actions_total": 30,
+          "mid_flips_total": 15,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            10,
+            8
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            7,
+            8
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 5,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 2,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            0,
+            2
+          ],
+          "neutral_bird_moves_blue": 17,
+          "neutral_bird_moves_brown": 6,
+          "move_count_by_player": [
+            84,
+            83
+          ],
+          "think_time_sec_by_player": [
+            1.1081520478146416,
+            1.7326067813789288
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68502,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 17,
+          "brown_score": 69,
+          "plies": 134,
+          "last_flip_ply": 130,
+          "end_reason": "no_moves",
+          "early_flips_total": 22,
+          "early_actions_total": 30,
+          "mid_flips_total": 9,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            13,
+            9
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            1,
+            8
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 4,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            1
+          ],
+          "neutral_bird_moves_blue": 12,
+          "neutral_bird_moves_brown": 7,
+          "move_count_by_player": [
+            67,
+            67
+          ],
+          "think_time_sec_by_player": [
+            1.7110700534724848,
+            0.47692446493155743
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68502,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 40,
+          "brown_score": 51,
+          "plies": 641,
+          "last_flip_ply": 631,
+          "end_reason": "endphase_10",
+          "early_flips_total": 14,
+          "early_actions_total": 30,
+          "mid_flips_total": 8,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            7,
+            7
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            7,
+            1
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 3,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 2,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            1,
+            0
+          ],
+          "neutral_bird_moves_blue": 22,
+          "neutral_bird_moves_brown": 4,
+          "move_count_by_player": [
+            321,
+            320
+          ],
+          "think_time_sec_by_player": [
+            4.974659160107173,
+            12.086123934267052
+          ]
+        },
+        "scores_at_350": [
+          23,
+          25
+        ],
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68503,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 36,
+          "brown_score": 28,
+          "plies": 92,
+          "last_flip_ply": 82,
+          "end_reason": "endphase_10",
+          "early_flips_total": 28,
+          "early_actions_total": 30,
+          "mid_flips_total": 12,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            15,
+            13
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            8,
+            4
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 0,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            3,
+            3
+          ],
+          "neutral_bird_moves_blue": 5,
+          "neutral_bird_moves_brown": 6,
+          "move_count_by_player": [
+            46,
+            46
+          ],
+          "think_time_sec_by_player": [
+            1.0221905576210617,
+            0.333250189837095
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68503,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": 1,
+          "blue_score": 49,
+          "brown_score": 45,
+          "plies": 188,
+          "last_flip_ply": 181,
+          "end_reason": "no_moves",
+          "early_flips_total": 25,
+          "early_actions_total": 30,
+          "mid_flips_total": 11,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            15,
+            10
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            9,
+            2
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 2,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            3
+          ],
+          "neutral_bird_moves_blue": 26,
+          "neutral_bird_moves_brown": 10,
+          "move_count_by_player": [
+            94,
+            94
+          ],
+          "think_time_sec_by_player": [
+            1.2502834670940441,
+            1.979156208651752
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68504,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 51,
+          "brown_score": 35,
+          "plies": 81,
+          "last_flip_ply": 71,
+          "end_reason": "endphase_10",
+          "early_flips_total": 24,
+          "early_actions_total": 30,
+          "mid_flips_total": 20,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            12
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            7,
+            13
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 1,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 2,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            3,
+            0
+          ],
+          "neutral_bird_moves_blue": 0,
+          "neutral_bird_moves_brown": 0,
+          "move_count_by_player": [
+            41,
+            40
+          ],
+          "think_time_sec_by_player": [
+            0.9076020456396509,
+            0.2823222792794695
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68504,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": 1,
+          "blue_score": 94,
+          "brown_score": 27,
+          "plies": 426,
+          "last_flip_ply": 416,
+          "end_reason": "endphase_10",
+          "early_flips_total": 15,
+          "early_actions_total": 30,
+          "mid_flips_total": 11,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            8,
+            7
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            6,
+            5
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 8,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 9,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 0,
+          "bear_exit_dists_at_endphase": [
+            1,
+            2
+          ],
+          "neutral_bird_moves_blue": 7,
+          "neutral_bird_moves_brown": 15,
+          "move_count_by_player": [
+            213,
+            213
+          ],
+          "think_time_sec_by_player": [
+            2.938291233495386,
+            5.630582141928691
+          ]
+        },
+        "scores_at_350": [
+          59,
+          27
+        ],
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68505,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 41,
+          "brown_score": 22,
+          "plies": 92,
+          "last_flip_ply": 82,
+          "end_reason": "endphase_10",
+          "early_flips_total": 26,
+          "early_actions_total": 30,
+          "mid_flips_total": 10,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            14
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            0,
+            10
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 2,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 2,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            3,
+            3
+          ],
+          "neutral_bird_moves_blue": 13,
+          "neutral_bird_moves_brown": 5,
+          "move_count_by_player": [
+            46,
+            46
+          ],
+          "think_time_sec_by_player": [
+            1.0221905576210617,
+            0.333250189837095
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68505,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": 1,
+          "blue_score": 69,
+          "brown_score": 37,
+          "plies": 507,
+          "last_flip_ply": 497,
+          "end_reason": "endphase_10",
+          "early_flips_total": 13,
+          "early_actions_total": 30,
+          "mid_flips_total": 10,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            4,
+            9
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            0,
+            10
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 4,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 4,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            3,
+            1
+          ],
+          "neutral_bird_moves_blue": 12,
+          "neutral_bird_moves_brown": 5,
+          "move_count_by_player": [
+            254,
+            253
+          ],
+          "think_time_sec_by_player": [
+            3.582860622695959,
+            7.505346804274831
+          ]
+        },
+        "scores_at_350": [
+          46,
+          27
+        ],
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68506,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 39,
+          "brown_score": 5,
+          "plies": 99,
+          "last_flip_ply": 89,
+          "end_reason": "endphase_10",
+          "early_flips_total": 18,
+          "early_actions_total": 30,
+          "mid_flips_total": 14,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            5,
+            13
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            1,
+            13
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 0,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            0,
+            2
+          ],
+          "neutral_bird_moves_blue": 18,
+          "neutral_bird_moves_brown": 8,
+          "move_count_by_player": [
+            50,
+            49
+          ],
+          "think_time_sec_by_player": [
+            1.1268020303206783,
+            0.3583633471371698
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68506,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": 1,
+          "blue_score": 72,
+          "brown_score": 27,
+          "plies": 195,
+          "last_flip_ply": 185,
+          "end_reason": "endphase_10",
+          "early_flips_total": 19,
+          "early_actions_total": 30,
+          "mid_flips_total": 22,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            6,
+            13
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            9,
+            13
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 3,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 5,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            3,
+            0
+          ],
+          "neutral_bird_moves_blue": 7,
+          "neutral_bird_moves_brown": 9,
+          "move_count_by_player": [
+            98,
+            97
+          ],
+          "think_time_sec_by_player": [
+            1.3056477679438043,
+            2.050037952151674
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68507,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 41,
+          "brown_score": 34,
+          "plies": 87,
+          "last_flip_ply": 77,
+          "end_reason": "endphase_10",
+          "early_flips_total": 22,
+          "early_actions_total": 30,
+          "mid_flips_total": 19,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            14,
+            8
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            9,
+            10
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 1,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            0
+          ],
+          "neutral_bird_moves_blue": 3,
+          "neutral_bird_moves_brown": 8,
+          "move_count_by_player": [
+            44,
+            43
+          ],
+          "think_time_sec_by_player": [
+            0.9728184676211142,
+            0.3070721143826961
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68507,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 65,
+          "brown_score": 79,
+          "plies": 754,
+          "last_flip_ply": 744,
+          "end_reason": "endphase_10",
+          "early_flips_total": 19,
+          "early_actions_total": 30,
+          "mid_flips_total": 9,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            7,
+            12
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            8,
+            1
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 13,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 4,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            0
+          ],
+          "neutral_bird_moves_blue": 20,
+          "neutral_bird_moves_brown": 18,
+          "move_count_by_player": [
+            377,
+            377
+          ],
+          "think_time_sec_by_player": [
+            6.873221869791656,
+            22.12195802118468
+          ]
+        },
+        "scores_at_350": [
+          40,
+          34
+        ],
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68508,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 12,
+          "brown_score": 55,
+          "plies": 127,
+          "last_flip_ply": 117,
+          "end_reason": "endphase_10",
+          "early_flips_total": 25,
+          "early_actions_total": 30,
+          "mid_flips_total": 16,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            13,
+            12
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            6,
+            10
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 3,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 0,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            2
+          ],
+          "neutral_bird_moves_blue": 20,
+          "neutral_bird_moves_brown": 8,
+          "move_count_by_player": [
+            64,
+            63
+          ],
+          "think_time_sec_by_player": [
+            1.592290080555327,
+            0.45016045509857744
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68508,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 68,
+          "brown_score": 76,
+          "plies": 561,
+          "last_flip_ply": 551,
+          "end_reason": "endphase_10",
+          "early_flips_total": 16,
+          "early_actions_total": 30,
+          "mid_flips_total": 5,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            10,
+            6
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            3,
+            2
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 13,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 4,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 3,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            0
+          ],
+          "neutral_bird_moves_blue": 31,
+          "neutral_bird_moves_brown": 22,
+          "move_count_by_player": [
+            281,
+            280
+          ],
+          "think_time_sec_by_player": [
+            4.126375155179472,
+            9.164167882867247
+          ]
+        },
+        "scores_at_350": [
+          41,
+          49
+        ],
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68509,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 38,
+          "brown_score": 33,
+          "plies": 103,
+          "last_flip_ply": 93,
+          "end_reason": "endphase_10",
+          "early_flips_total": 25,
+          "early_actions_total": 30,
+          "mid_flips_total": 12,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            14
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            1,
+            11
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 3,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 0,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            0,
+            1
+          ],
+          "neutral_bird_moves_blue": 4,
+          "neutral_bird_moves_brown": 2,
+          "move_count_by_player": [
+            52,
+            51
+          ],
+          "think_time_sec_by_player": [
+            1.1761081957415207,
+            0.37105931603194175
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68509,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 51,
+          "brown_score": 83,
+          "plies": 390,
+          "last_flip_ply": 380,
+          "end_reason": "endphase_10",
+          "early_flips_total": 19,
+          "early_actions_total": 30,
+          "mid_flips_total": 7,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            9,
+            10
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            6,
+            1
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 13,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 4,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            2
+          ],
+          "neutral_bird_moves_blue": 23,
+          "neutral_bird_moves_brown": 14,
+          "move_count_by_player": [
+            195,
+            195
+          ],
+          "think_time_sec_by_player": [
+            2.702620015034252,
+            4.983231070775249
+          ]
+        },
+        "scores_at_350": [
+          41,
+          51
+        ],
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68510,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 40,
+          "brown_score": 78,
+          "plies": 168,
+          "last_flip_ply": 158,
+          "end_reason": "endphase_10",
+          "early_flips_total": 22,
+          "early_actions_total": 30,
+          "mid_flips_total": 8,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            11
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            4,
+            4
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 9,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            0
+          ],
+          "neutral_bird_moves_blue": 18,
+          "neutral_bird_moves_brown": 8,
+          "move_count_by_player": [
+            84,
+            84
+          ],
+          "think_time_sec_by_player": [
+            2.755200139377823,
+            0.6064199780197519
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68510,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": 1,
+          "blue_score": 78,
+          "brown_score": 56,
+          "plies": 241,
+          "last_flip_ply": 231,
+          "end_reason": "endphase_10",
+          "early_flips_total": 13,
+          "early_actions_total": 30,
+          "mid_flips_total": 13,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            5,
+            8
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            8,
+            5
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 7,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 7,
+          "bears_exited_by_blue": 2,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            1,
+            0
+          ],
+          "neutral_bird_moves_blue": 20,
+          "neutral_bird_moves_brown": 14,
+          "move_count_by_player": [
+            121,
+            120
+          ],
+          "think_time_sec_by_player": [
+            1.6113898144167662,
+            2.622069278098763
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68511,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 9,
+          "brown_score": 96,
+          "plies": 208,
+          "last_flip_ply": 208,
+          "end_reason": "empty_color",
+          "early_flips_total": 20,
+          "early_actions_total": 30,
+          "mid_flips_total": 9,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            8
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            3,
+            6
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 11,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 0,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 0,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 71,
+          "neutral_bird_moves_brown": 13,
+          "move_count_by_player": [
+            104,
+            104
+          ],
+          "think_time_sec_by_player": [
+            5.81621118805194,
+            1.1069108993558228
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68511,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 66,
+          "brown_score": 76,
+          "plies": 265,
+          "last_flip_ply": 255,
+          "end_reason": "endphase_10",
+          "early_flips_total": 21,
+          "early_actions_total": 30,
+          "mid_flips_total": 11,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            15,
+            6
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            10,
+            1
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 12,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 6,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            1,
+            3
+          ],
+          "neutral_bird_moves_blue": 10,
+          "neutral_bird_moves_brown": 8,
+          "move_count_by_player": [
+            133,
+            132
+          ],
+          "think_time_sec_by_player": [
+            1.786546704639631,
+            2.9446835766118
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68512,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 60,
+          "brown_score": 48,
+          "plies": 629,
+          "last_flip_ply": 619,
+          "end_reason": "endphase_10",
+          "early_flips_total": 24,
+          "early_actions_total": 30,
+          "mid_flips_total": 7,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            13,
+            11
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            4,
+            3
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 1,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 2,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            1,
+            0
+          ],
+          "neutral_bird_moves_blue": 222,
+          "neutral_bird_moves_brown": 179,
+          "move_count_by_player": [
+            315,
+            314
+          ],
+          "think_time_sec_by_player": [
+            85.90490991599651,
+            10.338894531328803
+          ]
+        },
+        "scores_at_350": [
+          23,
+          21
+        ],
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68512,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 64,
+          "brown_score": 80,
+          "plies": 452,
+          "last_flip_ply": 442,
+          "end_reason": "endphase_10",
+          "early_flips_total": 23,
+          "early_actions_total": 30,
+          "mid_flips_total": 4,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            13,
+            10
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            1,
+            3
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 13,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 5,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            2
+          ],
+          "neutral_bird_moves_blue": 36,
+          "neutral_bird_moves_brown": 4,
+          "move_count_by_player": [
+            226,
+            226
+          ],
+          "think_time_sec_by_player": [
+            3.1335971181408153,
+            6.176220945163913
+          ]
+        },
+        "scores_at_350": [
+          49,
+          42
+        ],
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68513,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 47,
+          "brown_score": 39,
+          "plies": 117,
+          "last_flip_ply": 107,
+          "end_reason": "endphase_10",
+          "early_flips_total": 22,
+          "early_actions_total": 30,
+          "mid_flips_total": 12,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            10
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            8,
+            4
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 7,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 2,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            0,
+            2
+          ],
+          "neutral_bird_moves_blue": 2,
+          "neutral_bird_moves_brown": 3,
+          "move_count_by_player": [
+            59,
+            58
+          ],
+          "think_time_sec_by_player": [
+            1.412015926984267,
+            0.4172860822427217
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68513,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 52,
+          "brown_score": 82,
+          "plies": 277,
+          "last_flip_ply": 267,
+          "end_reason": "empty_color",
+          "early_flips_total": 19,
+          "early_actions_total": 30,
+          "mid_flips_total": 6,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            8,
+            11
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            4,
+            2
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 9,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 6,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            3
+          ],
+          "neutral_bird_moves_blue": 9,
+          "neutral_bird_moves_brown": 9,
+          "move_count_by_player": [
+            139,
+            138
+          ],
+          "think_time_sec_by_player": [
+            1.8763639903888083,
+            3.1218522829869415
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68514,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 58,
+          "brown_score": 50,
+          "plies": 151,
+          "last_flip_ply": 141,
+          "end_reason": "endphase_10",
+          "early_flips_total": 23,
+          "early_actions_total": 30,
+          "mid_flips_total": 7,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            11
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            4,
+            3
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 10,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 4,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            3,
+            1
+          ],
+          "neutral_bird_moves_blue": 14,
+          "neutral_bird_moves_brown": 9,
+          "move_count_by_player": [
+            76,
+            75
+          ],
+          "think_time_sec_by_player": [
+            2.161221890852124,
+            0.5189018109315992
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68514,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": 1,
+          "blue_score": 73,
+          "brown_score": 71,
+          "plies": 873,
+          "last_flip_ply": 863,
+          "end_reason": "endphase_10",
+          "early_flips_total": 20,
+          "early_actions_total": 30,
+          "mid_flips_total": 3,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            10,
+            10
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            2,
+            1
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 13,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 6,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            2,
+            1
+          ],
+          "neutral_bird_moves_blue": 141,
+          "neutral_bird_moves_brown": 87,
+          "move_count_by_player": [
+            437,
+            436
+          ],
+          "think_time_sec_by_player": [
+            8.250552947815073,
+            44.12908800419346
+          ]
+        },
+        "scores_at_350": [
+          14,
+          14
+        ],
+        "capped_winner": 0
+      },
+      {
+        "game": {
+          "board_seed": 68515,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 38,
+          "brown_score": 67,
+          "plies": 159,
+          "last_flip_ply": 156,
+          "end_reason": "empty_color",
+          "early_flips_total": 21,
+          "early_actions_total": 30,
+          "mid_flips_total": 16,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            13,
+            8
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            8,
+            8
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 6,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 0,
+          "bear_exit_dists_at_endphase": [
+            0
+          ],
+          "neutral_bird_moves_blue": 15,
+          "neutral_bird_moves_brown": 8,
+          "move_count_by_player": [
+            80,
+            79
+          ],
+          "think_time_sec_by_player": [
+            2.409960266477694,
+            0.5505354445043092
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68515,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 51,
+          "brown_score": 95,
+          "plies": 646,
+          "last_flip_ply": 636,
+          "end_reason": "endphase_10",
+          "early_flips_total": 19,
+          "early_actions_total": 30,
+          "mid_flips_total": 13,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            7,
+            12
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            1,
+            12
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 14,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 4,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            2
+          ],
+          "neutral_bird_moves_blue": 36,
+          "neutral_bird_moves_brown": 21,
+          "move_count_by_player": [
+            323,
+            323
+          ],
+          "think_time_sec_by_player": [
+            5.035325350607515,
+            12.397311154020317
+          ]
+        },
+        "scores_at_350": [
+          46,
+          57
+        ],
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68516,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 14,
+          "brown_score": 78,
+          "plies": 156,
+          "last_flip_ply": 146,
+          "end_reason": "endphase_10",
+          "early_flips_total": 24,
+          "early_actions_total": 30,
+          "mid_flips_total": 12,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            15,
+            9
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            11,
+            1
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 5,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 0,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 7,
+          "neutral_bird_moves_brown": 11,
+          "move_count_by_player": [
+            78,
+            78
+          ],
+          "think_time_sec_by_player": [
+            2.2781433334775496,
+            0.539207075932897
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68516,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": 1,
+          "blue_score": 67,
+          "brown_score": 28,
+          "plies": 449,
+          "last_flip_ply": 439,
+          "end_reason": "endphase_10",
+          "early_flips_total": 25,
+          "early_actions_total": 30,
+          "mid_flips_total": 9,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            14
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            8,
+            1
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 3,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 6,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 3,
+          "humans_exited_by_brown": 0,
+          "bear_exit_dists_at_endphase": [
+            2,
+            3
+          ],
+          "neutral_bird_moves_blue": 5,
+          "neutral_bird_moves_brown": 15,
+          "move_count_by_player": [
+            225,
+            224
+          ],
+          "think_time_sec_by_player": [
+            3.116652129040804,
+            6.0874671585637765
+          ]
+        },
+        "scores_at_350": [
+          52,
+          22
+        ],
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68517,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 12,
+          "brown_score": 91,
+          "plies": 198,
+          "last_flip_ply": 198,
+          "end_reason": "no_moves",
+          "early_flips_total": 23,
+          "early_actions_total": 30,
+          "mid_flips_total": 13,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            15,
+            8
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            5,
+            8
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 10,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 0,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 48,
+          "neutral_bird_moves_brown": 9,
+          "move_count_by_player": [
+            99,
+            99
+          ],
+          "think_time_sec_by_player": [
+            4.82222176004868,
+            0.9395382203526577
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68517,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 33,
+          "brown_score": 65,
+          "plies": 681,
+          "last_flip_ply": 671,
+          "end_reason": "endphase_10",
+          "early_flips_total": 13,
+          "early_actions_total": 30,
+          "mid_flips_total": 10,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            5,
+            8
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            9,
+            1
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 7,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 0,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 5,
+          "bear_exit_dists_at_endphase": [
+            0,
+            2
+          ],
+          "neutral_bird_moves_blue": 269,
+          "neutral_bird_moves_brown": 275,
+          "move_count_by_player": [
+            341,
+            340
+          ],
+          "think_time_sec_by_player": [
+            5.7976304982769085,
+            14.719426082691921
+          ]
+        },
+        "scores_at_350": [
+          7,
+          40
+        ],
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68518,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 29,
+          "brown_score": 95,
+          "plies": 166,
+          "last_flip_ply": 156,
+          "end_reason": "empty_color",
+          "early_flips_total": 17,
+          "early_actions_total": 30,
+          "mid_flips_total": 12,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            6
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            4,
+            8
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 8,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 20,
+          "neutral_bird_moves_brown": 5,
+          "move_count_by_player": [
+            83,
+            83
+          ],
+          "think_time_sec_by_player": [
+            2.653676489877373,
+            0.596701922270207
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68518,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": 1,
+          "blue_score": 66,
+          "brown_score": 48,
+          "plies": 179,
+          "last_flip_ply": 169,
+          "end_reason": "endphase_10",
+          "early_flips_total": 22,
+          "early_actions_total": 30,
+          "mid_flips_total": 11,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            7,
+            15
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            3,
+            8
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 8,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            2,
+            2
+          ],
+          "neutral_bird_moves_blue": 6,
+          "neutral_bird_moves_brown": 1,
+          "move_count_by_player": [
+            90,
+            89
+          ],
+          "think_time_sec_by_player": [
+            1.1936187279514368,
+            1.8646703686518282
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68519,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 57,
+          "brown_score": 18,
+          "plies": 84,
+          "last_flip_ply": 74,
+          "end_reason": "endphase_10",
+          "early_flips_total": 24,
+          "early_actions_total": 30,
+          "mid_flips_total": 16,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            12
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            1,
+            15
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 3,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 2,
+          "foxes_exited_by_blue": 3,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            0,
+            0
+          ],
+          "neutral_bird_moves_blue": 9,
+          "neutral_bird_moves_brown": 2,
+          "move_count_by_player": [
+            42,
+            42
+          ],
+          "think_time_sec_by_player": [
+            0.9277369850561444,
+            0.2986498229044325
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68519,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 53,
+          "brown_score": 74,
+          "plies": 426,
+          "last_flip_ply": 426,
+          "end_reason": "empty_color",
+          "early_flips_total": 9,
+          "early_actions_total": 30,
+          "mid_flips_total": 5,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            3,
+            6
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            3,
+            2
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 7,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 6,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 0,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 32,
+          "neutral_bird_moves_brown": 4,
+          "move_count_by_player": [
+            213,
+            213
+          ],
+          "think_time_sec_by_player": [
+            2.938291233495386,
+            5.630582141928691
+          ]
+        },
+        "scores_at_350": [
+          48,
+          56
+        ],
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68520,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 39,
+          "brown_score": 32,
+          "plies": 105,
+          "last_flip_ply": 95,
+          "end_reason": "endphase_10",
+          "early_flips_total": 25,
+          "early_actions_total": 30,
+          "mid_flips_total": 8,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            14
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            1,
+            7
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 5,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 0,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            0,
+            2
+          ],
+          "neutral_bird_moves_blue": 12,
+          "neutral_bird_moves_brown": 3,
+          "move_count_by_player": [
+            53,
+            52
+          ],
+          "think_time_sec_by_player": [
+            1.2075366899180535,
+            0.3766502379730489
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68520,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 39,
+          "brown_score": 59,
+          "plies": 632,
+          "last_flip_ply": 622,
+          "end_reason": "endphase_10",
+          "early_flips_total": 21,
+          "early_actions_total": 30,
+          "mid_flips_total": 8,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            9
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            6,
+            2
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 10,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 0,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 3,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            2,
+            2
+          ],
+          "neutral_bird_moves_blue": 4,
+          "neutral_bird_moves_brown": 2,
+          "move_count_by_player": [
+            316,
+            316
+          ],
+          "think_time_sec_by_player": [
+            4.854069584509332,
+            11.748836533866086
+          ]
+        },
+        "scores_at_350": [
+          24,
+          39
+        ],
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68521,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 41,
+          "brown_score": 35,
+          "plies": 133,
+          "last_flip_ply": 123,
+          "end_reason": "endphase_10",
+          "early_flips_total": 20,
+          "early_actions_total": 30,
+          "mid_flips_total": 8,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            8,
+            12
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            4,
+            4
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 3,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            1,
+            0
+          ],
+          "neutral_bird_moves_blue": 13,
+          "neutral_bird_moves_brown": 16,
+          "move_count_by_player": [
+            67,
+            66
+          ],
+          "think_time_sec_by_player": [
+            1.7110700534724848,
+            0.47229854893141404
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68521,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 41,
+          "brown_score": 102,
+          "plies": 511,
+          "last_flip_ply": 501,
+          "end_reason": "endphase_10",
+          "early_flips_total": 19,
+          "early_actions_total": 30,
+          "mid_flips_total": 8,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            7
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            7,
+            1
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 15,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 5,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 7,
+          "neutral_bird_moves_brown": 37,
+          "move_count_by_player": [
+            256,
+            255
+          ],
+          "think_time_sec_by_player": [
+            3.616325449321236,
+            7.614021577149851
+          ]
+        },
+        "scores_at_350": [
+          23,
+          42
+        ],
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68522,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 45,
+          "brown_score": 42,
+          "plies": 103,
+          "last_flip_ply": 93,
+          "end_reason": "endphase_10",
+          "early_flips_total": 24,
+          "early_actions_total": 30,
+          "mid_flips_total": 13,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            10,
+            14
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            2,
+            11
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 2,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 3,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            1
+          ],
+          "neutral_bird_moves_blue": 13,
+          "neutral_bird_moves_brown": 1,
+          "move_count_by_player": [
+            52,
+            51
+          ],
+          "think_time_sec_by_player": [
+            1.1761081957415207,
+            0.37105931603194175
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68522,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 63,
+          "brown_score": 70,
+          "plies": 341,
+          "last_flip_ply": 331,
+          "end_reason": "endphase_10",
+          "early_flips_total": 19,
+          "early_actions_total": 30,
+          "mid_flips_total": 8,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            7,
+            12
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            4,
+            4
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 10,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 5,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            3,
+            3
+          ],
+          "neutral_bird_moves_blue": 13,
+          "neutral_bird_moves_brown": 6,
+          "move_count_by_player": [
+            171,
+            170
+          ],
+          "think_time_sec_by_player": [
+            2.3730315093905445,
+            4.139644082988035
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68523,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 68,
+          "brown_score": 48,
+          "plies": 127,
+          "last_flip_ply": 117,
+          "end_reason": "endphase_10",
+          "early_flips_total": 21,
+          "early_actions_total": 30,
+          "mid_flips_total": 15,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            10
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            12,
+            3
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 8,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 4,
+          "bears_exited_by_blue": 2,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            1,
+            0
+          ],
+          "neutral_bird_moves_blue": 2,
+          "neutral_bird_moves_brown": 8,
+          "move_count_by_player": [
+            64,
+            63
+          ],
+          "think_time_sec_by_player": [
+            1.592290080555327,
+            0.45016045509857744
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68523,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": 1,
+          "blue_score": 53,
+          "brown_score": 47,
+          "plies": 155,
+          "last_flip_ply": 145,
+          "end_reason": "endphase_10",
+          "early_flips_total": 18,
+          "early_actions_total": 30,
+          "mid_flips_total": 10,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            6,
+            12
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            6,
+            4
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 6,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 2,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            0,
+            1
+          ],
+          "neutral_bird_moves_blue": 16,
+          "neutral_bird_moves_brown": 8,
+          "move_count_by_player": [
+            78,
+            77
+          ],
+          "think_time_sec_by_player": [
+            1.0156204297278966,
+            1.6045045475522426
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68524,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 25,
+          "brown_score": 82,
+          "plies": 163,
+          "last_flip_ply": 153,
+          "end_reason": "endphase_10",
+          "early_flips_total": 24,
+          "early_actions_total": 30,
+          "mid_flips_total": 14,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            12
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            13,
+            1
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 11,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 3,
+          "neutral_bird_moves_brown": 5,
+          "move_count_by_player": [
+            82,
+            81
+          ],
+          "think_time_sec_by_player": [
+            2.559485216478035,
+            0.573803017670783
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68524,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": -1,
+          "blue_score": 30,
+          "brown_score": 58,
+          "plies": 127,
+          "last_flip_ply": 117,
+          "end_reason": "endphase_10",
+          "early_flips_total": 23,
+          "early_actions_total": 30,
+          "mid_flips_total": 10,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            13,
+            10
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            8,
+            2
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 5,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            2
+          ],
+          "neutral_bird_moves_blue": 7,
+          "neutral_bird_moves_brown": 10,
+          "move_count_by_player": [
+            64,
+            63
+          ],
+          "think_time_sec_by_player": [
+            0.7974523514782778,
+            1.3061855457600908
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68525,
+          "blue_name": "Large6M-P256",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 17,
+          "brown_score": 39,
+          "plies": 106,
+          "last_flip_ply": 101,
+          "end_reason": "no_moves",
+          "early_flips_total": 19,
+          "early_actions_total": 30,
+          "mid_flips_total": 15,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            14,
+            5
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            13,
+            2
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 3,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 0,
+          "bear_exit_dists_at_endphase": [
+            2
+          ],
+          "neutral_bird_moves_blue": 7,
+          "neutral_bird_moves_brown": 7,
+          "move_count_by_player": [
+            53,
+            53
+          ],
+          "think_time_sec_by_player": [
+            1.2075366899180535,
+            0.3837501259103781
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68525,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P256",
+          "winner": 1,
+          "blue_score": 71,
+          "brown_score": 11,
+          "plies": 251,
+          "last_flip_ply": 250,
+          "end_reason": "no_moves",
+          "early_flips_total": 17,
+          "early_actions_total": 30,
+          "mid_flips_total": 12,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            3,
+            14
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            2,
+            10
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 1,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 8,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 0,
+          "bear_exit_dists_at_endphase": [
+            0,
+            3
+          ],
+          "neutral_bird_moves_blue": 56,
+          "neutral_bird_moves_brown": 63,
+          "move_count_by_player": [
+            126,
+            125
+          ],
+          "think_time_sec_by_player": [
+            1.6812099856396654,
+            2.752204290376368
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      }
+    ]
+  },
+  "P512": {
+    "summary": {
+      "agent_a": "Large6M-P512",
+      "agent_b": "ExpectiAB-d4",
+      "paired_boards": 20,
+      "games_played": 40,
+      "a_wins": 27,
+      "a_draws": 1,
+      "a_losses": 12,
+      "a_win_rate": 0.6875,
+      "a_blue_wins": 11,
+      "a_blue_draws": 1,
+      "a_blue_losses": 8,
+      "a_brown_wins": 16,
+      "a_brown_draws": 0,
+      "a_brown_losses": 4,
+      "pair_a_wins": 8,
+      "pair_draws": 12,
+      "pair_b_wins": 0,
+      "a_mean_score": 50.25,
+      "b_mean_score": 54.15,
+      "a_mean_score_diff": -3.8999999999999986,
+      "a_blue_score_diff": -16.05,
+      "a_brown_score_diff": 8.25,
+      "telemetry": {
+        "games": 40,
+        "blue_wins": 15,
+        "brown_wins": 24,
+        "draws": 1,
+        "blue_win_rate": 0.3875,
+        "brown_win_rate": 0.6125,
+        "mean_blue_score": 46.125,
+        "mean_brown_score": 58.275,
+        "mean_blue_score_diff": -12.15,
+        "avg_plies": 243.075,
+        "last_flip_ply": 235.05128205128204,
+        "endphase_reached_rate": 0.975,
+        "early_flip_rate": 0.7008333333333333,
+        "mid_flip_rate": 0.33916666666666667,
+        "trees_chopped_by_brown": 6.275,
+        "bears_shot_by_brown": 0.7,
+        "humans_eaten_by_blue": 3.475,
+        "bears_exited_by_blue": 0.4,
+        "foxes_exited_by_blue": 0.95,
+        "humans_exited_by_brown": 2.3,
+        "bear_exit_dist_at_endphase": 1.5294117647058822,
+        "bears_alive_at_endphase_avg": 1.3076923076923077,
+        "neutral_bird_moves_blue": 28.525,
+        "neutral_bird_moves_brown": 29.2,
+        "end_reason_counts": {
+          "endphase_10": 34,
+          "empty_color": 4,
+          "no_moves": 1,
+          "draw_50": 1
+        },
+        "blue_avg_move_time_ms": 61.288146616249776,
+        "brown_avg_move_time_ms": 65.11271597875597
+      }
+    },
+    "capped_wdl": [
+      27,
+      2,
+      11
+    ],
+    "changed": 2,
+    "capped": 6,
+    "records": [
+      {
+        "game": {
+          "board_seed": 68601,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 55,
+          "brown_score": 51,
+          "plies": 162,
+          "last_flip_ply": 152,
+          "end_reason": "endphase_10",
+          "early_flips_total": 22,
+          "early_actions_total": 30,
+          "mid_flips_total": 9,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            11
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            7,
+            2
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 5,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 2,
+          "bears_exited_by_blue": 2,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            0,
+            0
+          ],
+          "neutral_bird_moves_blue": 1,
+          "neutral_bird_moves_brown": 3,
+          "move_count_by_player": [
+            81,
+            81
+          ],
+          "think_time_sec_by_player": [
+            4.403268484262801,
+            0.7323440241501964
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68601,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 63,
+          "brown_score": 83,
+          "plies": 319,
+          "last_flip_ply": 312,
+          "end_reason": "empty_color",
+          "early_flips_total": 20,
+          "early_actions_total": 30,
+          "mid_flips_total": 14,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            6,
+            14
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            0,
+            14
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 10,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 6,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 8,
+          "neutral_bird_moves_brown": 2,
+          "move_count_by_player": [
+            160,
+            159
+          ],
+          "think_time_sec_by_player": [
+            2.466620368697476,
+            9.903491745538815
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68602,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 9,
+          "brown_score": 101,
+          "plies": 175,
+          "last_flip_ply": 175,
+          "end_reason": "empty_color",
+          "early_flips_total": 19,
+          "early_actions_total": 30,
+          "mid_flips_total": 15,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            9,
+            10
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            11,
+            4
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 12,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 0,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 0,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 42,
+          "neutral_bird_moves_brown": 8,
+          "move_count_by_player": [
+            88,
+            87
+          ],
+          "think_time_sec_by_player": [
+            5.01546811453459,
+            0.7857768247588862
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68602,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 50,
+          "brown_score": 80,
+          "plies": 304,
+          "last_flip_ply": 294,
+          "end_reason": "endphase_10",
+          "early_flips_total": 12,
+          "early_actions_total": 30,
+          "mid_flips_total": 16,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            7,
+            5
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            13,
+            3
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 6,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 4,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 8,
+          "neutral_bird_moves_brown": 5,
+          "move_count_by_player": [
+            152,
+            152
+          ],
+          "think_time_sec_by_player": [
+            2.353282144405662,
+            9.153056295081829
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68603,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 19,
+          "brown_score": 95,
+          "plies": 218,
+          "last_flip_ply": 217,
+          "end_reason": "no_moves",
+          "early_flips_total": 25,
+          "early_actions_total": 30,
+          "mid_flips_total": 12,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            14,
+            11
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            9,
+            3
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 8,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            3
+          ],
+          "neutral_bird_moves_blue": 39,
+          "neutral_bird_moves_brown": 11,
+          "move_count_by_player": [
+            109,
+            109
+          ],
+          "think_time_sec_by_player": [
+            7.84818298953449,
+            1.0365127062323714
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68603,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 26,
+          "brown_score": 51,
+          "plies": 141,
+          "last_flip_ply": 131,
+          "end_reason": "endphase_10",
+          "early_flips_total": 17,
+          "early_actions_total": 30,
+          "mid_flips_total": 7,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            10,
+            7
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            6,
+            1
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 8,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            3,
+            1
+          ],
+          "neutral_bird_moves_blue": 18,
+          "neutral_bird_moves_brown": 23,
+          "move_count_by_player": [
+            71,
+            70
+          ],
+          "think_time_sec_by_player": [
+            1.0666200053658839,
+            3.3895697541302527
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68604,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 51,
+          "brown_score": 47,
+          "plies": 119,
+          "last_flip_ply": 109,
+          "end_reason": "endphase_10",
+          "early_flips_total": 24,
+          "early_actions_total": 30,
+          "mid_flips_total": 12,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            13,
+            11
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            7,
+            5
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 7,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 4,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 3,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 3,
+          "neutral_bird_moves_brown": 10,
+          "move_count_by_player": [
+            60,
+            59
+          ],
+          "think_time_sec_by_player": [
+            2.9584867520011473,
+            0.520586186029555
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68604,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 51,
+          "brown_score": 57,
+          "plies": 263,
+          "last_flip_ply": 253,
+          "end_reason": "endphase_10",
+          "early_flips_total": 17,
+          "early_actions_total": 30,
+          "mid_flips_total": 3,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            8,
+            9
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            2,
+            1
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 10,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 5,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            0,
+            1
+          ],
+          "neutral_bird_moves_blue": 42,
+          "neutral_bird_moves_brown": 16,
+          "move_count_by_player": [
+            132,
+            131
+          ],
+          "think_time_sec_by_player": [
+            2.072090856397858,
+            7.376467939528304
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68605,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 15,
+          "brown_score": 122,
+          "plies": 286,
+          "last_flip_ply": 276,
+          "end_reason": "endphase_10",
+          "early_flips_total": 21,
+          "early_actions_total": 30,
+          "mid_flips_total": 9,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            7,
+            14
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            6,
+            3
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 13,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 62,
+          "neutral_bird_moves_brown": 25,
+          "move_count_by_player": [
+            143,
+            143
+          ],
+          "think_time_sec_by_player": [
+            15.903688413649599,
+            1.7004500150044453
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68605,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 64,
+          "brown_score": 76,
+          "plies": 340,
+          "last_flip_ply": 331,
+          "end_reason": "empty_color",
+          "early_flips_total": 18,
+          "early_actions_total": 30,
+          "mid_flips_total": 12,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            9,
+            9
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            6,
+            6
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 10,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 6,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            3
+          ],
+          "neutral_bird_moves_blue": 8,
+          "neutral_bird_moves_brown": 3,
+          "move_count_by_player": [
+            170,
+            170
+          ],
+          "think_time_sec_by_player": [
+            2.6228042273174816,
+            11.361299985394986
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68606,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 30,
+          "brown_score": 55,
+          "plies": 104,
+          "last_flip_ply": 94,
+          "end_reason": "endphase_10",
+          "early_flips_total": 21,
+          "early_actions_total": 30,
+          "mid_flips_total": 16,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            14,
+            7
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            13,
+            3
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 4,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            0
+          ],
+          "neutral_bird_moves_blue": 2,
+          "neutral_bird_moves_brown": 8,
+          "move_count_by_player": [
+            52,
+            52
+          ],
+          "think_time_sec_by_player": [
+            2.508677832107462,
+            0.4568793821104515
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68606,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 61,
+          "brown_score": 68,
+          "plies": 385,
+          "last_flip_ply": 375,
+          "end_reason": "endphase_10",
+          "early_flips_total": 18,
+          "early_actions_total": 30,
+          "mid_flips_total": 10,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            6,
+            12
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            7,
+            3
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 8,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 6,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            1,
+            2
+          ],
+          "neutral_bird_moves_blue": 117,
+          "neutral_bird_moves_brown": 109,
+          "move_count_by_player": [
+            193,
+            192
+          ],
+          "think_time_sec_by_player": [
+            3.072698197016887,
+            15.584029626848755
+          ]
+        },
+        "scores_at_350": [
+          49,
+          49
+        ],
+        "capped_winner": 0
+      },
+      {
+        "game": {
+          "board_seed": 68607,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 32,
+          "brown_score": 61,
+          "plies": 116,
+          "last_flip_ply": 106,
+          "end_reason": "endphase_10",
+          "early_flips_total": 26,
+          "early_actions_total": 30,
+          "mid_flips_total": 13,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            14
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            6,
+            7
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 5,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            2
+          ],
+          "neutral_bird_moves_blue": 5,
+          "neutral_bird_moves_brown": 4,
+          "move_count_by_player": [
+            58,
+            58
+          ],
+          "think_time_sec_by_player": [
+            2.8389717848135776,
+            0.5116991734044455
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68607,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 40,
+          "brown_score": 46,
+          "plies": 120,
+          "last_flip_ply": 110,
+          "end_reason": "endphase_10",
+          "early_flips_total": 16,
+          "early_actions_total": 30,
+          "mid_flips_total": 12,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            6,
+            10
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            9,
+            3
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 9,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            3,
+            3
+          ],
+          "neutral_bird_moves_blue": 8,
+          "neutral_bird_moves_brown": 8,
+          "move_count_by_player": [
+            60,
+            60
+          ],
+          "think_time_sec_by_player": [
+            0.8743860710001172,
+            2.862810498099135
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68608,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 0,
+          "blue_score": 11,
+          "brown_score": 12,
+          "plies": 190,
+          "last_flip_ply": null,
+          "end_reason": "draw_50",
+          "early_flips_total": 25,
+          "early_actions_total": 30,
+          "mid_flips_total": 7,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            10,
+            15
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            2,
+            5
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 4,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 0,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 69,
+          "neutral_bird_moves_brown": 62,
+          "move_count_by_player": [
+            95,
+            95
+          ],
+          "think_time_sec_by_player": [
+            5.86728936553389,
+            0.8815017005642661
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 0
+      },
+      {
+        "game": {
+          "board_seed": 68608,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 66,
+          "brown_score": 86,
+          "plies": 395,
+          "last_flip_ply": 386,
+          "end_reason": "empty_color",
+          "early_flips_total": 23,
+          "early_actions_total": 30,
+          "mid_flips_total": 10,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            14,
+            9
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            10,
+            0
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 12,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 5,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            2
+          ],
+          "neutral_bird_moves_blue": 13,
+          "neutral_bird_moves_brown": 4,
+          "move_count_by_player": [
+            198,
+            197
+          ],
+          "think_time_sec_by_player": [
+            3.246554486349018,
+            16.914448590185703
+          ]
+        },
+        "scores_at_350": [
+          51,
+          69
+        ],
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68609,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 34,
+          "brown_score": 31,
+          "plies": 92,
+          "last_flip_ply": 82,
+          "end_reason": "endphase_10",
+          "early_flips_total": 25,
+          "early_actions_total": 30,
+          "mid_flips_total": 17,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            14
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            10,
+            7
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 2,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            3
+          ],
+          "neutral_bird_moves_blue": 0,
+          "neutral_bird_moves_brown": 0,
+          "move_count_by_player": [
+            46,
+            46
+          ],
+          "think_time_sec_by_player": [
+            2.1998404090492842,
+            0.3948050884991972
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68609,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": 1,
+          "blue_score": 84,
+          "brown_score": 14,
+          "plies": 683,
+          "last_flip_ply": 673,
+          "end_reason": "endphase_10",
+          "early_flips_total": 28,
+          "early_actions_total": 30,
+          "mid_flips_total": 11,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            14,
+            14
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            5,
+            6
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 0,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 7,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 0,
+          "bear_exit_dists_at_endphase": [
+            1,
+            2
+          ],
+          "neutral_bird_moves_blue": 53,
+          "neutral_bird_moves_brown": 130,
+          "move_count_by_player": [
+            342,
+            341
+          ],
+          "think_time_sec_by_player": [
+            4.868726320849495,
+            107.52734323517193
+          ]
+        },
+        "scores_at_350": [
+          46,
+          7
+        ],
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68610,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 42,
+          "brown_score": 29,
+          "plies": 614,
+          "last_flip_ply": 604,
+          "end_reason": "endphase_10",
+          "early_flips_total": 21,
+          "early_actions_total": 30,
+          "mid_flips_total": 1,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            10
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            1,
+            0
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 6,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 2,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            3,
+            3
+          ],
+          "neutral_bird_moves_blue": 259,
+          "neutral_bird_moves_brown": 265,
+          "move_count_by_player": [
+            307,
+            307
+          ],
+          "think_time_sec_by_player": [
+            140.17434653067738,
+            9.660491341991712
+          ]
+        },
+        "scores_at_350": [
+          14,
+          2
+        ],
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68610,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": 1,
+          "blue_score": 81,
+          "brown_score": 28,
+          "plies": 261,
+          "last_flip_ply": 251,
+          "end_reason": "endphase_10",
+          "early_flips_total": 15,
+          "early_actions_total": 30,
+          "mid_flips_total": 11,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            2,
+            13
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            5,
+            6
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 4,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 7,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            1
+          ],
+          "neutral_bird_moves_blue": 43,
+          "neutral_bird_moves_brown": 6,
+          "move_count_by_player": [
+            131,
+            130
+          ],
+          "think_time_sec_by_player": [
+            2.060313199397971,
+            7.300359318111298
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68611,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 59,
+          "brown_score": 49,
+          "plies": 233,
+          "last_flip_ply": 223,
+          "end_reason": "endphase_10",
+          "early_flips_total": 20,
+          "early_actions_total": 30,
+          "mid_flips_total": 9,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            9
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            7,
+            2
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 9,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 5,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 0,
+          "bear_exit_dists_at_endphase": [
+            0,
+            2
+          ],
+          "neutral_bird_moves_blue": 8,
+          "neutral_bird_moves_brown": 12,
+          "move_count_by_player": [
+            117,
+            116
+          ],
+          "think_time_sec_by_player": [
+            9.181412163734585,
+            1.1078759508338965
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68611,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 66,
+          "brown_score": 80,
+          "plies": 329,
+          "last_flip_ply": 319,
+          "end_reason": "endphase_10",
+          "early_flips_total": 19,
+          "early_actions_total": 30,
+          "mid_flips_total": 3,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            8
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            1,
+            2
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 9,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 5,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            1
+          ],
+          "neutral_bird_moves_blue": 8,
+          "neutral_bird_moves_brown": 3,
+          "move_count_by_player": [
+            165,
+            164
+          ],
+          "think_time_sec_by_player": [
+            2.5358175319836707,
+            10.517994445394306
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68612,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 58,
+          "brown_score": 24,
+          "plies": 283,
+          "last_flip_ply": 273,
+          "end_reason": "endphase_10",
+          "early_flips_total": 23,
+          "early_actions_total": 30,
+          "mid_flips_total": 5,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            12
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            0,
+            5
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 2,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            1
+          ],
+          "neutral_bird_moves_blue": 6,
+          "neutral_bird_moves_brown": 97,
+          "move_count_by_player": [
+            142,
+            141
+          ],
+          "think_time_sec_by_player": [
+            15.520147752149734,
+            1.6502383415038469
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68612,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 52,
+          "brown_score": 65,
+          "plies": 229,
+          "last_flip_ply": 219,
+          "end_reason": "endphase_10",
+          "early_flips_total": 21,
+          "early_actions_total": 30,
+          "mid_flips_total": 6,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            10
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            3,
+            3
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 2,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 5,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            3
+          ],
+          "neutral_bird_moves_blue": 9,
+          "neutral_bird_moves_brown": 6,
+          "move_count_by_player": [
+            115,
+            114
+          ],
+          "think_time_sec_by_player": [
+            1.8005290900140287,
+            6.153877908111599
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68613,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 39,
+          "brown_score": 24,
+          "plies": 93,
+          "last_flip_ply": 83,
+          "end_reason": "endphase_10",
+          "early_flips_total": 23,
+          "early_actions_total": 30,
+          "mid_flips_total": 16,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            11
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            5,
+            11
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 1,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            2,
+            1
+          ],
+          "neutral_bird_moves_blue": 3,
+          "neutral_bird_moves_brown": 5,
+          "move_count_by_player": [
+            47,
+            46
+          ],
+          "think_time_sec_by_player": [
+            2.249634618996463,
+            0.3948050884991972
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68613,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": 1,
+          "blue_score": 68,
+          "brown_score": 55,
+          "plies": 187,
+          "last_flip_ply": 177,
+          "end_reason": "endphase_10",
+          "early_flips_total": 26,
+          "early_actions_total": 30,
+          "mid_flips_total": 5,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            15,
+            11
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            5,
+            0
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 1,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 6,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            0,
+            1
+          ],
+          "neutral_bird_moves_blue": 9,
+          "neutral_bird_moves_brown": 17,
+          "move_count_by_player": [
+            94,
+            93
+          ],
+          "think_time_sec_by_player": [
+            1.4647088712283423,
+            4.737727775255326
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68614,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 66,
+          "brown_score": 62,
+          "plies": 246,
+          "last_flip_ply": 236,
+          "end_reason": "endphase_10",
+          "early_flips_total": 16,
+          "early_actions_total": 30,
+          "mid_flips_total": 8,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            7,
+            9
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            3,
+            5
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 3,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 7,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 3,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 43,
+          "neutral_bird_moves_brown": 52,
+          "move_count_by_player": [
+            123,
+            123
+          ],
+          "think_time_sec_by_player": [
+            10.406393324485343,
+            1.1963733618370145
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68614,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 51,
+          "brown_score": 68,
+          "plies": 186,
+          "last_flip_ply": 176,
+          "end_reason": "endphase_10",
+          "early_flips_total": 19,
+          "early_actions_total": 30,
+          "mid_flips_total": 12,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            15,
+            4
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            12,
+            0
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 10,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 4,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            2,
+            2
+          ],
+          "neutral_bird_moves_blue": 13,
+          "neutral_bird_moves_brown": 14,
+          "move_count_by_player": [
+            93,
+            93
+          ],
+          "think_time_sec_by_player": [
+            1.4477647194283134,
+            4.737727775255326
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68615,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 68,
+          "brown_score": 46,
+          "plies": 175,
+          "last_flip_ply": 165,
+          "end_reason": "endphase_10",
+          "early_flips_total": 23,
+          "early_actions_total": 30,
+          "mid_flips_total": 8,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            8,
+            15
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            2,
+            6
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 4,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 8,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 1,
+          "bear_exit_dists_at_endphase": [
+            0,
+            1
+          ],
+          "neutral_bird_moves_blue": 14,
+          "neutral_bird_moves_brown": 17,
+          "move_count_by_player": [
+            88,
+            87
+          ],
+          "think_time_sec_by_player": [
+            5.01546811453459,
+            0.7857768247588862
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68615,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": 1,
+          "blue_score": 69,
+          "brown_score": 62,
+          "plies": 355,
+          "last_flip_ply": 345,
+          "end_reason": "endphase_10",
+          "early_flips_total": 11,
+          "early_actions_total": 30,
+          "mid_flips_total": 9,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            6,
+            5
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            7,
+            2
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 9,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 6,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            0,
+            2
+          ],
+          "neutral_bird_moves_blue": 63,
+          "neutral_bird_moves_brown": 63,
+          "move_count_by_player": [
+            178,
+            177
+          ],
+          "think_time_sec_by_player": [
+            2.7382922995169956,
+            12.52206744359672
+          ]
+        },
+        "scores_at_350": [
+          54,
+          62
+        ],
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68616,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 29,
+          "brown_score": 58,
+          "plies": 148,
+          "last_flip_ply": 138,
+          "end_reason": "endphase_10",
+          "early_flips_total": 24,
+          "early_actions_total": 30,
+          "mid_flips_total": 13,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            11,
+            13
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            1,
+            12
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 6,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 2,
+          "bear_exit_dists_at_endphase": [
+            0,
+            3
+          ],
+          "neutral_bird_moves_blue": 4,
+          "neutral_bird_moves_brown": 7,
+          "move_count_by_player": [
+            74,
+            74
+          ],
+          "think_time_sec_by_player": [
+            3.868099785930601,
+            0.6574857267333531
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68616,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 22,
+          "brown_score": 41,
+          "plies": 131,
+          "last_flip_ply": 121,
+          "end_reason": "endphase_10",
+          "early_flips_total": 25,
+          "early_actions_total": 30,
+          "mid_flips_total": 9,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            14,
+            11
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            6,
+            3
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 1,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 0,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            1,
+            3
+          ],
+          "neutral_bird_moves_blue": 5,
+          "neutral_bird_moves_brown": 20,
+          "move_count_by_player": [
+            66,
+            65
+          ],
+          "think_time_sec_by_player": [
+            0.9747662458947862,
+            3.1173809633063443
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68617,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 69,
+          "brown_score": 39,
+          "plies": 165,
+          "last_flip_ply": 155,
+          "end_reason": "endphase_10",
+          "early_flips_total": 25,
+          "early_actions_total": 30,
+          "mid_flips_total": 6,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            13
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            3,
+            3
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 7,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 5,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 2,
+          "humans_exited_by_brown": 0,
+          "bear_exit_dists_at_endphase": [
+            0,
+            2
+          ],
+          "neutral_bird_moves_blue": 26,
+          "neutral_bird_moves_brown": 21,
+          "move_count_by_player": [
+            83,
+            82
+          ],
+          "think_time_sec_by_player": [
+            4.568114729535003,
+            0.740831220059135
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68617,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 54,
+          "brown_score": 86,
+          "plies": 494,
+          "last_flip_ply": 484,
+          "end_reason": "endphase_10",
+          "early_flips_total": 23,
+          "early_actions_total": 30,
+          "mid_flips_total": 8,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            9,
+            14
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            3,
+            5
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 13,
+          "bears_shot_by_brown": 2,
+          "humans_eaten_by_blue": 3,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [],
+          "neutral_bird_moves_blue": 39,
+          "neutral_bird_moves_brown": 9,
+          "move_count_by_player": [
+            247,
+            247
+          ],
+          "think_time_sec_by_player": [
+            4.460902016851,
+            36.594412938186494
+          ]
+        },
+        "scores_at_350": [
+          46,
+          52
+        ],
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68618,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 18,
+          "brown_score": 35,
+          "plies": 178,
+          "last_flip_ply": 168,
+          "end_reason": "endphase_10",
+          "early_flips_total": 20,
+          "early_actions_total": 30,
+          "mid_flips_total": 16,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            14,
+            6
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            7,
+            9
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 0,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 0,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            1,
+            1
+          ],
+          "neutral_bird_moves_blue": 30,
+          "neutral_bird_moves_brown": 46,
+          "move_count_by_player": [
+            89,
+            89
+          ],
+          "think_time_sec_by_player": [
+            5.1249409385341576,
+            0.8057696981334627
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68618,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 35,
+          "brown_score": 65,
+          "plies": 293,
+          "last_flip_ply": 283,
+          "end_reason": "endphase_10",
+          "early_flips_total": 22,
+          "early_actions_total": 30,
+          "mid_flips_total": 13,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            10
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            4,
+            9
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 6,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            2
+          ],
+          "neutral_bird_moves_blue": 3,
+          "neutral_bird_moves_brown": 3,
+          "move_count_by_player": [
+            147,
+            146
+          ],
+          "think_time_sec_by_player": [
+            2.281069026305764,
+            8.617589031981684
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68619,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": -1,
+          "blue_score": 11,
+          "brown_score": 96,
+          "plies": 143,
+          "last_flip_ply": 133,
+          "end_reason": "endphase_10",
+          "early_flips_total": 24,
+          "early_actions_total": 30,
+          "mid_flips_total": 12,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            15,
+            9
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            6,
+            6
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 8,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 0,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            2
+          ],
+          "neutral_bird_moves_blue": 23,
+          "neutral_bird_moves_brown": 7,
+          "move_count_by_player": [
+            72,
+            71
+          ],
+          "think_time_sec_by_player": [
+            3.7257890109307468,
+            0.6301426968102519
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68619,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 38,
+          "brown_score": 82,
+          "plies": 306,
+          "last_flip_ply": 296,
+          "end_reason": "endphase_10",
+          "early_flips_total": 19,
+          "early_actions_total": 30,
+          "mid_flips_total": 11,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            5,
+            14
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            9,
+            2
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 6,
+          "bears_shot_by_brown": 1,
+          "humans_eaten_by_blue": 2,
+          "bears_exited_by_blue": 0,
+          "foxes_exited_by_blue": 3,
+          "humans_exited_by_brown": 4,
+          "bear_exit_dists_at_endphase": [
+            2
+          ],
+          "neutral_bird_moves_blue": 28,
+          "neutral_bird_moves_brown": 43,
+          "move_count_by_player": [
+            153,
+            153
+          ],
+          "think_time_sec_by_player": [
+            2.3703646550720796,
+            9.249330436414823
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      },
+      {
+        "game": {
+          "board_seed": 68620,
+          "blue_name": "Large6M-P512",
+          "brown_name": "ExpectiAB-d4",
+          "winner": 1,
+          "blue_score": 54,
+          "brown_score": 53,
+          "plies": 139,
+          "last_flip_ply": 129,
+          "end_reason": "endphase_10",
+          "early_flips_total": 23,
+          "early_actions_total": 30,
+          "mid_flips_total": 13,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            12,
+            11
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            13,
+            0
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 7,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 4,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 1,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            1,
+            3
+          ],
+          "neutral_bird_moves_blue": 4,
+          "neutral_bird_moves_brown": 13,
+          "move_count_by_player": [
+            70,
+            69
+          ],
+          "think_time_sec_by_player": [
+            3.5924744200020657,
+            0.6137325900962021
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": 1
+      },
+      {
+        "game": {
+          "board_seed": 68620,
+          "blue_name": "ExpectiAB-d4",
+          "brown_name": "Large6M-P512",
+          "winner": -1,
+          "blue_score": 35,
+          "brown_score": 48,
+          "plies": 123,
+          "last_flip_ply": 113,
+          "end_reason": "endphase_10",
+          "early_flips_total": 22,
+          "early_actions_total": 30,
+          "mid_flips_total": 8,
+          "mid_actions_total": 30,
+          "early_flips_by_player": [
+            15,
+            7
+          ],
+          "early_actions_by_player": [
+            15,
+            15
+          ],
+          "mid_flips_by_player": [
+            8,
+            0
+          ],
+          "mid_actions_by_player": [
+            15,
+            15
+          ],
+          "trees_chopped_by_brown": 4,
+          "bears_shot_by_brown": 0,
+          "humans_eaten_by_blue": 1,
+          "bears_exited_by_blue": 1,
+          "foxes_exited_by_blue": 0,
+          "humans_exited_by_brown": 3,
+          "bear_exit_dists_at_endphase": [
+            2,
+            0
+          ],
+          "neutral_bird_moves_blue": 3,
+          "neutral_bird_moves_brown": 11,
+          "move_count_by_player": [
+            62,
+            61
+          ],
+          "think_time_sec_by_player": [
+            0.9081325928948085,
+            2.9116088493620698
+          ]
+        },
+        "scores_at_350": null,
+        "capped_winner": -1
+      }
+    ]
+  }
+}
