@@ -17,7 +17,7 @@ class _ForwardGraph:
         self.input = torch.zeros_like(obs)
         self.graph = torch.cuda.CUDAGraph()
         origin = torch.cuda.current_stream()
-        side = torch.cuda.Stream()
+        self.side = side = torch.cuda.Stream()
         side.wait_stream(origin)
         with torch.cuda.stream(side):
             # Initialize kernels and workspaces outside capture. Avoid references
@@ -69,14 +69,12 @@ class _GraphModel(torch.nn.Module):
             graph = self.cache.get(key)
             if graph is None:
                 if len(self.cache) >= self.max_graphs:
-                    self.cache.popitem(last=False)
+                    return self.model(obs)
                 with torch.cuda.device(obs.device):
                     graph = _ForwardGraph(self.model, obs)
                 self.cache[key] = graph
                 print(f"[CUDA graph] {self.label} batch={len(obs)} verified, "
                       f"cached={len(self.cache)}", flush=True)
-            else:
-                self.cache.move_to_end(key)
             return graph(obs)
         except Exception as exc:
             # One failed capture, validation or replay disables this network
@@ -90,11 +88,11 @@ class _GraphModel(torch.nn.Module):
         return self.model(obs)
 
 
-def wrap_models(models, max_graphs=96):
-    """Wrap the frozen checkpoint roster, sharing one bounded LRU graph cache.
+def wrap_models(models, max_graphs=256):
+    """Wrap the frozen checkpoint roster, sharing one bounded graph cache.
 
     With ten duplicate boards, eight checkpoints need at most 80 batch shapes
-    in the round robin. Larger headline and self-play batches evict old shapes.
+    in the round robin. Additional shapes use eager execution once the cache is full.
     Build the ensemble from these wrappers, leaving its averaging code eager.
     """
     if max_graphs < 1:

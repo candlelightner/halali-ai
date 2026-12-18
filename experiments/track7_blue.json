@@ -1,0 +1,1159 @@
+{
+  "run_name": "track7_blue",
+  "arch": "hybrid_attn_se_large",
+  "algorithm": "pfsp_puct",
+  "total_games": 2304,
+  "history": [
+    {
+      "iter": 1,
+      "elapsed_s": 1355.0,
+      "total_games": 384,
+      "replay_len": 64417,
+      "sp_sec": 1336.8,
+      "tr_sec": 18.3,
+      "lr": 3.8e-05,
+      "games": 384,
+      "samples": 64417,
+      "avg_plies": 215.5,
+      "blue_wr": 0.408,
+      "brown_wr": 0.564,
+      "draw_r": 0.028,
+      "lg_opp": "Track6",
+      "lg_games": 173,
+      "lg_blue_n": 112,
+      "lg_blue_wr": 0.464,
+      "lg_brown_n": 61,
+      "lg_brown_wr": 0.582,
+      "lg_draw_r": 0.04,
+      "lg_plies": 220.7,
+      "ply_cap_games": 90,
+      "blue_policy_samples": 14913,
+      "brown_policy_samples": 14571,
+      "pi_loss": 2.0731,
+      "wdl_loss": 0.2847,
+      "val_blend_loss": 0.0825,
+      "score_loss": 0.1168,
+      "fate_loss": 0.5702,
+      "total_loss": 2.5513
+    },
+    {
+      "iter": 2,
+      "elapsed_s": 2618.9,
+      "total_games": 768,
+      "replay_len": 130853,
+      "sp_sec": 1245.4,
+      "tr_sec": 18.4,
+      "lr": 3.3e-05,
+      "games": 384,
+      "samples": 66436,
+      "avg_plies": 219.3,
+      "blue_wr": 0.379,
+      "brown_wr": 0.592,
+      "draw_r": 0.028,
+      "lg_opp": "PFSP-5A",
+      "lg_games": 173,
+      "lg_blue_n": 112,
+      "lg_blue_wr": 0.33,
+      "lg_brown_n": 61,
+      "lg_brown_wr": 0.443,
+      "lg_draw_r": 0.058,
+      "lg_plies": 234.8,
+      "ply_cap_games": 110,
+      "blue_policy_samples": 15051,
+      "brown_policy_samples": 13383,
+      "pi_loss": 2.0871,
+      "wdl_loss": 0.272,
+      "val_blend_loss": 0.0719,
+      "score_loss": 0.1224,
+      "fate_loss": 0.5719,
+      "total_loss": 2.552
+    },
+    {
+      "iter": 3,
+      "elapsed_s": 4026.7,
+      "total_games": 1152,
+      "replay_len": 198217,
+      "sp_sec": 1388.7,
+      "tr_sec": 19.0,
+      "lr": 2.5e-05,
+      "games": 384,
+      "samples": 67364,
+      "avg_plies": 226.5,
+      "blue_wr": 0.37,
+      "brown_wr": 0.602,
+      "draw_r": 0.028,
+      "lg_opp": "Track6",
+      "lg_games": 173,
+      "lg_blue_n": 112,
+      "lg_blue_wr": 0.379,
+      "lg_brown_n": 61,
+      "lg_brown_wr": 0.434,
+      "lg_draw_r": 0.058,
+      "lg_plies": 228.8,
+      "ply_cap_games": 104,
+      "blue_policy_samples": 16658,
+      "brown_policy_samples": 14499,
+      "pi_loss": 2.0863,
+      "wdl_loss": 0.2637,
+      "val_blend_loss": 0.0702,
+      "score_loss": 0.12,
+      "fate_loss": 0.5719,
+      "total_loss": 2.5423
+    },
+    {
+      "iter": 4,
+      "elapsed_s": 5314.4,
+      "total_games": 1536,
+      "replay_len": 263486,
+      "sp_sec": 1268.0,
+      "tr_sec": 19.7,
+      "lr": 1.8e-05,
+      "games": 384,
+      "samples": 65269,
+      "avg_plies": 214.3,
+      "blue_wr": 0.37,
+      "brown_wr": 0.569,
+      "draw_r": 0.062,
+      "lg_opp": "PFSP-5A",
+      "lg_games": 173,
+      "lg_blue_n": 112,
+      "lg_blue_wr": 0.348,
+      "lg_brown_n": 61,
+      "lg_brown_wr": 0.525,
+      "lg_draw_r": 0.046,
+      "lg_plies": 234.1,
+      "ply_cap_games": 115,
+      "blue_policy_samples": 15985,
+      "brown_policy_samples": 12464,
+      "pi_loss": 2.0922,
+      "wdl_loss": 0.2848,
+      "val_blend_loss": 0.0744,
+      "score_loss": 0.1191,
+      "fate_loss": 0.571,
+      "total_loss": 2.567
+    },
+    {
+      "iter": 5,
+      "elapsed_s": 6700.2,
+      "total_games": 1920,
+      "replay_len": 328974,
+      "sp_sec": 1365.2,
+      "tr_sec": 20.5,
+      "lr": 1.2e-05,
+      "games": 384,
+      "samples": 65488,
+      "avg_plies": 218.1,
+      "blue_wr": 0.417,
+      "brown_wr": 0.54,
+      "draw_r": 0.043,
+      "lg_opp": "Track6",
+      "lg_games": 173,
+      "lg_blue_n": 112,
+      "lg_blue_wr": 0.415,
+      "lg_brown_n": 61,
+      "lg_brown_wr": 0.557,
+      "lg_draw_r": 0.04,
+      "lg_plies": 226.6,
+      "ply_cap_games": 95,
+      "blue_policy_samples": 17473,
+      "brown_policy_samples": 14082,
+      "pi_loss": 2.1044,
+      "wdl_loss": 0.3101,
+      "val_blend_loss": 0.0824,
+      "score_loss": 0.1198,
+      "fate_loss": 0.5722,
+      "total_loss": 2.6049
+    },
+    {
+      "iter": 6,
+      "elapsed_s": 7988.9,
+      "total_games": 2304,
+      "replay_len": 394301,
+      "sp_sec": 1267.3,
+      "tr_sec": 21.3,
+      "lr": 1e-05,
+      "games": 384,
+      "samples": 65327,
+      "avg_plies": 209.3,
+      "blue_wr": 0.431,
+      "brown_wr": 0.555,
+      "draw_r": 0.014,
+      "lg_opp": "PFSP-5A",
+      "lg_games": 173,
+      "lg_blue_n": 112,
+      "lg_blue_wr": 0.478,
+      "lg_brown_n": 61,
+      "lg_brown_wr": 0.541,
+      "lg_draw_r": 0.052,
+      "lg_plies": 247.3,
+      "ply_cap_games": 116,
+      "blue_policy_samples": 14301,
+      "brown_policy_samples": 13787,
+      "pi_loss": 2.1051,
+      "wdl_loss": 0.3142,
+      "val_blend_loss": 0.0855,
+      "score_loss": 0.1222,
+      "fate_loss": 0.5729,
+      "total_loss": 2.6121
+    }
+  ],
+  "checkpoint": "checkpoints/track7_blue.pt",
+  "params": {
+    "arch": "hybrid_attn_se_large",
+    "algorithm": "puct",
+    "device": "cuda",
+    "num_parallel_games": 384,
+    "full_sims": 200,
+    "fast_sims": 48,
+    "full_search_prob": 0.45,
+    "c_puct": 1.5,
+    "lr": 4e-05,
+    "eta_min": 1e-05,
+    "weight_decay": 0.0001,
+    "batch_size": 512,
+    "replay_size": 450000,
+    "seed": 70703,
+    "init_checkpoint": "checkpoints/hybrid_large_a100_best.pt",
+    "temp_drop_ply": 12,
+    "temp_early": 0.6,
+    "temp_late": 0.1,
+    "dirichlet_eps": 0.14,
+    "value_blend": 0.25,
+    "fate_loss_weight": 0.25,
+    "policy_prune_eps": 0.015,
+    "draw_contempt": 0.25,
+    "league_specs": [
+      [
+        "Track6",
+        "checkpoints/hybrid_large_a100_best.pt",
+        96
+      ],
+      [
+        "PFSP-5A",
+        "checkpoints/pfsp_league_s5a_best.pt",
+        96
+      ]
+    ],
+    "league_fraction": 0.45,
+    "league_blue_fraction": 0.65,
+    "rand_open_prob": 0.15,
+    "snapshot_every": 0
+  },
+  "sources": {
+    "checkpoints/hybrid_large_a100_best.pt": "6f7d4b002db43b446b89301fd2b133b2e6f0b1905c83f85b7206458b15b2a375",
+    "checkpoints/pfsp_league_s5a_best.pt": "ef416b7d1102cce1329d0471ee0e300fb1edcf511c5b34d7d5f74dfb46b3d1ba"
+  },
+  "candidate_sha256": "c732b470a9b8569112b7402e301a48f744ff3030a022d21a35c20839d6a20fe3",
+  "complete": true,
+  "evaluation": {
+    "direct": {
+      "summary": {
+        "agent_a": "Track7-P128",
+        "agent_b": "Track6-P128",
+        "paired_boards": 100,
+        "games_played": 200,
+        "a_wins": 90,
+        "a_draws": 12,
+        "a_losses": 98,
+        "a_win_rate": 0.48,
+        "a_blue_wins": 41,
+        "a_blue_draws": 8,
+        "a_blue_losses": 51,
+        "a_brown_wins": 49,
+        "a_brown_draws": 4,
+        "a_brown_losses": 47,
+        "pair_a_wins": 22,
+        "pair_draws": 52,
+        "pair_b_wins": 26,
+        "a_mean_score": 44.05,
+        "b_mean_score": 45.6,
+        "a_mean_score_diff": -1.5500000000000043,
+        "a_blue_score_diff": -5.05,
+        "a_brown_score_diff": 1.95,
+        "telemetry": {
+          "games": 200,
+          "blue_wins": 88,
+          "brown_wins": 100,
+          "draws": 12,
+          "blue_win_rate": 0.47,
+          "brown_win_rate": 0.53,
+          "mean_blue_score": 43.075,
+          "mean_brown_score": 46.575,
+          "mean_blue_score_diff": -3.5,
+          "avg_plies": 242.965,
+          "last_flip_ply": 177.29508196721312,
+          "endphase_reached_rate": 0.61,
+          "early_flip_rate": 0.6725,
+          "mid_flip_rate": 0.29633333333333334,
+          "trees_chopped_by_brown": 5.19,
+          "bears_shot_by_brown": 0.685,
+          "humans_eaten_by_blue": 3.27,
+          "bears_exited_by_blue": 0.42,
+          "foxes_exited_by_blue": 1.105,
+          "humans_exited_by_brown": 1.62,
+          "bear_exit_dist_at_endphase": 1.2289156626506024,
+          "bears_alive_at_endphase_avg": 1.360655737704918,
+          "neutral_bird_moves_blue": 40.13,
+          "neutral_bird_moves_brown": 36.665,
+          "end_reason_counts": {
+            "endphase_10": 102,
+            "empty_color": 16,
+            "no_moves": 3,
+            "draw_50": 10,
+            "ply_cap": 69
+          },
+          "blue_avg_move_time_ms": 5.438563589163468,
+          "brown_avg_move_time_ms": 5.406407485090456
+        }
+      },
+      "scores": {
+        "8100001": {
+          "blue": 0.5,
+          "brown": 0.0
+        },
+        "8100002": {
+          "blue": 0.0,
+          "brown": 0.5
+        },
+        "8100003": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100004": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100005": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100006": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100007": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100008": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100009": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100010": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100011": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100012": {
+          "blue": 0.5,
+          "brown": 1.0
+        },
+        "8100013": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100014": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100015": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100016": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100017": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100018": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100019": {
+          "blue": 0.5,
+          "brown": 0.0
+        },
+        "8100020": {
+          "blue": 0.5,
+          "brown": 1.0
+        },
+        "8100021": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100022": {
+          "blue": 0.5,
+          "brown": 1.0
+        },
+        "8100023": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100024": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100025": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100026": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100027": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100028": {
+          "blue": 0.0,
+          "brown": 0.5
+        },
+        "8100029": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100030": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100031": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100032": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100033": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100034": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100035": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100036": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100037": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100038": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100039": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100040": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100041": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100042": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100043": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100044": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100045": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100046": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100047": {
+          "blue": 0.5,
+          "brown": 0.0
+        },
+        "8100048": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100049": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100050": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100051": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100052": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100053": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100054": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100055": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100056": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100057": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100058": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100059": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100060": {
+          "blue": 1.0,
+          "brown": 0.5
+        },
+        "8100061": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100062": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100063": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100064": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100065": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100066": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100067": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100068": {
+          "blue": 0.5,
+          "brown": 0.0
+        },
+        "8100069": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100070": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100071": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100072": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100073": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100074": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100075": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100076": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100077": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100078": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100079": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100080": {
+          "blue": 1.0,
+          "brown": 0.5
+        },
+        "8100081": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100082": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100083": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100084": {
+          "blue": 0.5,
+          "brown": 1.0
+        },
+        "8100085": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100086": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100087": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100088": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100089": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100090": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100091": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100092": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100093": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100094": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100095": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8100096": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8100097": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100098": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8100099": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8100100": {
+          "blue": 0.0,
+          "brown": 1.0
+        }
+      }
+    },
+    "parent_d4": {
+      "summary": {
+        "agent_a": "Track6-P256",
+        "agent_b": "ExpectiAB-d4",
+        "paired_boards": 40,
+        "games_played": 80,
+        "a_wins": 46,
+        "a_draws": 2,
+        "a_losses": 32,
+        "a_win_rate": 0.5875,
+        "a_blue_wins": 20,
+        "a_blue_draws": 1,
+        "a_blue_losses": 19,
+        "a_brown_wins": 26,
+        "a_brown_draws": 1,
+        "a_brown_losses": 13,
+        "pair_a_wins": 12,
+        "pair_draws": 22,
+        "pair_b_wins": 6,
+        "a_mean_score": 44.35,
+        "b_mean_score": 48.6125,
+        "a_mean_score_diff": -4.262499999999996,
+        "a_blue_score_diff": -11.1,
+        "a_brown_score_diff": 2.575,
+        "telemetry": {
+          "games": 80,
+          "blue_wins": 33,
+          "brown_wins": 45,
+          "draws": 2,
+          "blue_win_rate": 0.425,
+          "brown_win_rate": 0.575,
+          "mean_blue_score": 43.0625,
+          "mean_brown_score": 49.9,
+          "mean_blue_score_diff": -6.8375,
+          "avg_plies": 230.05,
+          "last_flip_ply": 177.94827586206895,
+          "endphase_reached_rate": 0.725,
+          "early_flip_rate": 0.64875,
+          "mid_flip_rate": 0.33791666666666664,
+          "trees_chopped_by_brown": 6.3125,
+          "bears_shot_by_brown": 0.5625,
+          "humans_eaten_by_blue": 3.45,
+          "bears_exited_by_blue": 0.3875,
+          "foxes_exited_by_blue": 0.7375,
+          "humans_exited_by_brown": 1.2875,
+          "bear_exit_dist_at_endphase": 1.2650602409638554,
+          "bears_alive_at_endphase_avg": 1.4310344827586208,
+          "neutral_bird_moves_blue": 29.6625,
+          "neutral_bird_moves_brown": 22.2,
+          "end_reason_counts": {
+            "endphase_10": 45,
+            "empty_color": 8,
+            "no_moves": 3,
+            "draw_50": 1,
+            "ply_cap": 23
+          },
+          "blue_avg_move_time_ms": 16.668034086747948,
+          "brown_avg_move_time_ms": 13.628348571336716
+        }
+      },
+      "scores": {
+        "8101001": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101002": {
+          "blue": 0.0,
+          "brown": 0.5
+        },
+        "8101003": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101004": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101005": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101006": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8101007": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101008": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101009": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101010": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101011": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8101012": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101013": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8101014": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8101015": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101016": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101017": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101018": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101019": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101020": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101021": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101022": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101023": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101024": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101025": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101026": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101027": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101028": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101029": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101030": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101031": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101032": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101033": {
+          "blue": 0.5,
+          "brown": 0.0
+        },
+        "8101034": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101035": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101036": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101037": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101038": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101039": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101040": {
+          "blue": 1.0,
+          "brown": 1.0
+        }
+      }
+    },
+    "child_d4": {
+      "summary": {
+        "agent_a": "Track7-P256",
+        "agent_b": "ExpectiAB-d4",
+        "paired_boards": 40,
+        "games_played": 80,
+        "a_wins": 39,
+        "a_draws": 3,
+        "a_losses": 38,
+        "a_win_rate": 0.50625,
+        "a_blue_wins": 17,
+        "a_blue_draws": 2,
+        "a_blue_losses": 21,
+        "a_brown_wins": 22,
+        "a_brown_draws": 1,
+        "a_brown_losses": 17,
+        "pair_a_wins": 8,
+        "pair_draws": 24,
+        "pair_b_wins": 8,
+        "a_mean_score": 42.9,
+        "b_mean_score": 51.3625,
+        "a_mean_score_diff": -8.462499999999999,
+        "a_blue_score_diff": -12.55,
+        "a_brown_score_diff": -4.375,
+        "telemetry": {
+          "games": 80,
+          "blue_wins": 34,
+          "brown_wins": 43,
+          "draws": 3,
+          "blue_win_rate": 0.44375,
+          "brown_win_rate": 0.55625,
+          "mean_blue_score": 45.0875,
+          "mean_brown_score": 49.175,
+          "mean_blue_score_diff": -4.0875,
+          "avg_plies": 235.5,
+          "last_flip_ply": 177.69642857142858,
+          "endphase_reached_rate": 0.7,
+          "early_flip_rate": 0.66,
+          "mid_flip_rate": 0.33458333333333334,
+          "trees_chopped_by_brown": 5.8125,
+          "bears_shot_by_brown": 0.6375,
+          "humans_eaten_by_blue": 3.975,
+          "bears_exited_by_blue": 0.3375,
+          "foxes_exited_by_blue": 0.8,
+          "humans_exited_by_brown": 1.225,
+          "bear_exit_dist_at_endphase": 1.452054794520548,
+          "bears_alive_at_endphase_avg": 1.3035714285714286,
+          "neutral_bird_moves_blue": 31.3125,
+          "neutral_bird_moves_brown": 24.1375,
+          "end_reason_counts": {
+            "endphase_10": 48,
+            "empty_color": 5,
+            "no_moves": 1,
+            "draw_50": 1,
+            "ply_cap": 25
+          },
+          "blue_avg_move_time_ms": 16.16663408155397,
+          "brown_avg_move_time_ms": 13.809282430578802
+        }
+      },
+      "scores": {
+        "8101001": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101002": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101003": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101004": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101005": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101006": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101007": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101008": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101009": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101010": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8101011": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8101012": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101013": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101014": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101015": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101016": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8101017": {
+          "blue": 0.5,
+          "brown": 1.0
+        },
+        "8101018": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101019": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101020": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101021": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101022": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101023": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8101024": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8101025": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101026": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101027": {
+          "blue": 0.0,
+          "brown": 0.0
+        },
+        "8101028": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101029": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101030": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101031": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101032": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101033": {
+          "blue": 0.5,
+          "brown": 0.0
+        },
+        "8101034": {
+          "blue": 1.0,
+          "brown": 0.0
+        },
+        "8101035": {
+          "blue": 0.0,
+          "brown": 0.5
+        },
+        "8101036": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101037": {
+          "blue": 1.0,
+          "brown": 1.0
+        },
+        "8101038": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101039": {
+          "blue": 0.0,
+          "brown": 1.0
+        },
+        "8101040": {
+          "blue": 0.0,
+          "brown": 1.0
+        }
+      }
+    }
+  }
+}

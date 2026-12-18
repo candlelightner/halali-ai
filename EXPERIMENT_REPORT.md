@@ -267,3 +267,17 @@ Pooling both players across the eight Track 6 tests gives 201 Brown wins, 156 Bl
 [Mindbridge’s review](https://mindbridge.org/2016/10/28/game-review-tally-ho/) and a [player comment on Angespielt](https://www.angespielt.de/kritiken/halali) describe an advantage for the hunters. A [Board & Card Games discussion](https://boardgames.stackexchange.com/questions/15322/how-exactly-is-tally-ho-imbalanced) suggests that eight ranged hunters give Brown more opportunities than Blue’s two short-range bears. The [BoardGameGeek description](https://boardgamegeek.com/boardgame/908) describes the sides as balanced. These opinions offer hypotheses, without controlling for skill or opening layout.
 
 For model selection we compare both sides on matched boards. A model can improve Blue relative to its parent without reaching 50% against an equally capable opponent.
+
+## 9. Track 7 — Extra Blue practice
+
+[Training and per-board scores](experiments/track7_blue.json) · [Experiment script](scripts/run_track7_blue.py) · [Candidate weights](checkpoints/track7_blue.pt)
+
+The candidate started from the selected Track 6 weights with a fresh optimizer and replay buffer. It trained for 2,304 additional games at a lower initial learning rate of 0.00004. Each iteration included 211 self-play games and 173 games against a frozen opponent, alternating Track 6 and PFSP-5A. Of the 173, the learner played Blue in 112. Across both kinds of games, Blue supplied 94,381 of 177,167 full-search policy targets (53.3%). Training stopped 630 games at the 320-ply cutoff.
+
+| Entrant | Opponent | PUCT simulations | Boards | W–D–L | Score | Blue | Brown | Mean point margin |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Track 7 | Track 6 | 128 each | 100 | 90–12–98 | 48.0% | 45.0% | 51.0% | −1.55 |
+| Track 6 | Depth-4 | 256 | 40 | 46–2–32 | 58.75% | 51.25% | 66.25% | −4.26 |
+| Track 7 | Depth-4 | 256 | 40 | 39–3–38 | 50.63% | 45.0% | 56.25% | −8.46 |
+
+The two depth-4 matches used identical boards in both colors. The candidate scored lower by 6.25 percentage points as Blue and 10 as Brown. Keep Track 6 as the large-model reference. These games do not establish that Blue practice hurts performance. The run also changed the learning rate, opponents and replay history. The 350-ply cutoff applied to 69 of 200 direct games and 23 and 25 of the 80 games against depth-4 respectively.
