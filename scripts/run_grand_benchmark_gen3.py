@@ -67,6 +67,7 @@ def main():
         ("Gen3-Champ", "checkpoints/champion_gen3_best.pt"),
         ("PFSP-5A", "checkpoints/pfsp_league_s5a_best.pt"),
         ("PFSP-5B", "checkpoints/pfsp_league_s5b_best.pt"),
+        ("Large-6M", "checkpoints/hybrid_large_a100_best.pt"),
     ]
     loaded_models: Dict[str, Any] = {}
     for label, path in ckpt_specs:
@@ -89,11 +90,11 @@ def main():
         ExpectiAlphaBetaAgent(depth=3, eval_mode=1),
         ExpectiAlphaBetaAgent(depth=4),
     ]
-    for label in ["Gen1-Champ", "Gen2-Champ", "Hybrid-AttnSE", "Tabula-Rasa", "Gen3-Champ", "PFSP-5A", "PFSP-5B"]:
+    for label in ["Gen1-Champ", "Gen2-Champ", "Hybrid-AttnSE", "Tabula-Rasa", "Gen3-Champ", "PFSP-5A", "PFSP-5B", "Large-6M"]:
         if label in loaded_models:
             m, _, _ = loaded_models[label]
             contenders.append(NeuralMCTSAgent(f"{label}-P64", m, device, mode="puct", num_sims=64))
-            if label in ("Gen2-Champ", "Hybrid-AttnSE", "Gen3-Champ", "PFSP-5A", "PFSP-5B"):
+            if label in ("Gen2-Champ", "Hybrid-AttnSE", "Gen3-Champ", "PFSP-5A", "PFSP-5B", "Large-6M"):
                 contenders.append(NeuralMCTSAgent(f"{label}-P128", m, device, mode="puct", num_sims=128))
 
     names = [a.name for a in contenders]
@@ -208,7 +209,9 @@ def main():
         if "Gen2-Champ" in loaded_models and "Hybrid-AttnSE" in loaded_models:
             se_m, _, _ = loaded_models["Gen2-Champ"]
             hy_m, _, _ = loaded_models["Hybrid-AttnSE"]
-            if "PFSP-5A" in loaded_models:
+            if "Large-6M" in loaded_models:
+                hy_m, _, _ = loaded_models["Large-6M"]
+            elif "PFSP-5A" in loaded_models:
                 hy_m, _, _ = loaded_models["PFSP-5A"]
             elif "Gen3-Champ" in loaded_models:
                 g3_m, g3_meta, _ = loaded_models["Gen3-Champ"]
@@ -244,7 +247,7 @@ def main():
         ("ExpectiAB-d3", ExpectiAlphaBetaAgent(depth=3)),
         ("ExpectiAB-d4", ExpectiAlphaBetaAgent(depth=4)),
     ]
-    for label in ["Gen1-Champ", "Gen2-Champ", "Hybrid-AttnSE", "Tabula-Rasa", "Gen3-Champ", "PFSP-5A", "PFSP-5B"]:
+    for label in ["Gen1-Champ", "Gen2-Champ", "Hybrid-AttnSE", "Tabula-Rasa", "Gen3-Champ", "PFSP-5A", "PFSP-5B", "Large-6M"]:
         if label in loaded_models:
             m, _, _ = loaded_models[label]
             em_agents.append((f"{label}-P64", NeuralMCTSAgent(f"{label}-P64", m, device, mode="puct", num_sims=64)))
