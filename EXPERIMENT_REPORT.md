@@ -351,3 +351,54 @@ Each cell uses its own layouts. The ensemble’s extra inference cost and mixed 
 ### Self-play behavior
 
 Eight P64 neural players and two classical players played 40 games each. Track 6 scored 37.5% as Blue (13–4–23). Its Brown side moved neutral birds 43.33 times per game versus 28.07 for Blue. Blue performed 92.6% of last flips in games where the board was fully revealed. Comparing the cost of revealing the final tile with waiting is a useful follow-up. The current counts describe behavior and do not establish which choice was better.
+
+## 13. Track 8 — Training past the cutoff
+
+[Capped history](experiments/track8_capped.json) · [Full history](experiments/track8_full.json) · [Paired evaluation](experiments/track8_eval.json)
+
+Two runs started from Track 6 and used the same six sets of 384 starting boards, optimizer schedule and frozen opponents. Both played 519 league games on each side. Each run reset its optimizer and replay at the start. The experimental change was whether games still live at ply 320 stopped for score adjudication or continued under the game rules. The trajectories can diverge even on matching layouts.
+
+| Training run | Games live at 320 | Stopped early | Training samples | Game generation | Weight updates |
+|---|---:|---:|---:|---:|---:|
+| Capped | 566 | 566 | 379,170 | 28.4 min | 2.0 min |
+| Full | 569 | 0 | 485,410 | 72.2 min | 2.0 min |
+
+In the full run 56 of 569 live games changed outcome after ply 320. A longer game also supplies more late positions. The experiment measures both effects together. The full run exceeded the 450,000-position replay capacity, so it displaced some early examples.
+
+### Held-out games played to completion
+
+Each direct match used the same 100 boards, both colors, PUCT-128. The depth-4 matches used 40 other boards, both colors, PUCT-256. The 95% score intervals use 10,000 bootstrap resamples of whole boards. These intervals reflect board sampling, with one training seed per condition.
+
+| Match | W–D–L | Score | 95% interval | Blue | Brown | Mean margin |
+|---|---:|---:|---:|---:|---:|---:|
+| Full vs capped | 97–15–88 | 52.25% | 46.75–57.75% | 43.5% | 61.0% | +0.55 |
+| Full vs Track 6 | 104–8–88 | 54.0% | 48.25–59.75% | 45.5% | 62.5% | +3.02 |
+| Capped vs Track 6 | 86–18–96 | 47.5% | 41.75–53.0% | 36.5% | 58.5% | −1.49 |
+| Full vs depth-4 | 47–2–31 | 60.0% | 48.75–70.63% | 58.75% | 61.25% | −0.06 |
+| Capped vs depth-4 | 40–5–35 | 53.13% | 43.75–61.88% | 38.75% | 67.5% | −7.01 |
+| Track 6 vs depth-4 | 46–3–31 | 59.38% | 51.25–68.13% | 40.0% | 78.75% | −4.53 |
+
+Full training was the more promising continuation. Its mean point margin against Track 6 improved by 4.51 relative to capped training (paired 95% interval +0.38 to +8.73). Its match score improved by 6.5 percentage points (−1.5 to +14.5). The direct result remains too close to declare a clear winner. A useful next test would concentrate extra search on long games or evaluate a fixed compute budget per run.
+
+### Efficiency on the A100
+
+The capped run generated 2,304 games in 1,701 seconds, compared with 7,871 seconds on Track 7. Both ran 240 updates per iteration. The new path reuses exact-size CUDA graphs and pinned buffers, packs policy and value into one return transfer and refreshes frozen weights between iterations. The comparison also changes the league color mix, game trajectories and GPU load. A [repeatable search check](tests/check_search_replay.py) compares policies and values before and after a weight change. A separate 64-simulation timing sample with the tournament running reached 288, 467, 577 and 571 positions per second at batch sizes 86, 211, 422 and 844, respectively.
+
+## 14. Can 64 simulations replace 512?
+
+[Distillation history](experiments/track9_distill.json) · [Paired evaluation](experiments/track9_eval.json) · [Training script](scripts/run_track9_distill.py)
+
+The teacher was Track 6 with 512 simulations. We sampled 39,932 public positions from 400 self-play games at 64 simulations and reanalyzed each with the teacher. We trained only the policy head on 35,944 positions, leaving the rest of the model frozen. The other 3,988 positions came from 40 separate games. The lowest validation cross-entropy occurred at epoch 10 (2.024 versus 2.041 initially). Top-move agreement dipped from 68.9% to 67.9%.
+
+All three direct matches used the same 80 new boards in both colors. All three depth-4 matches used another 40 shared boards. We played to completion and resampled whole boards to estimate uncertainty.
+
+| Entrant | Opponent | W–D–L | Score | 95% interval | Mean margin |
+|---|---|---:|---:|---:|---:|
+| Original P64 | Original P512 | 35–12–113 | 25.63% | 20.0–31.3% | −10.64 |
+| Student P64 | Original P512 | 40–5–115 | 26.56% | 20.9–32.2% | −11.40 |
+| Student P64 | Original P64 | 72–13–75 | 49.06% | 42.2–55.9% | +1.31 |
+| Original P64 | Depth-4 | 46–1–33 | 58.13% | 49.4–66.9% | −3.33 |
+| Original P512 | Depth-4 | 59–1–20 | 74.38% | 65.6–82.5% | +6.11 |
+| Student P64 | Depth-4 | 38–4–38 | 50.0% | 40.6–59.4% | −5.89 |
+
+Increasing search improved Track 6’s depth-4 score by 16.25 percentage points (paired 95% interval +4.38 to +27.5). Tuning the policy head improved the score against the teacher by only 0.94 points (−6.88 to +8.75). Keep the original weights for 64-simulation play. This pilot does not rule out learning a better position evaluation or adapting the entire network.

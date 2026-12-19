@@ -1,0 +1,130 @@
+{
+  "config": {
+    "version": 1,
+    "seed": 90903,
+    "smoke": false,
+    "parent": "hybrid_large_a100_best.pt",
+    "parent_sha256": "6f7d4b002db43b446b89301fd2b133b2e6f0b1905c83f85b7206458b15b2a375",
+    "chance_mode": "baseline",
+    "games": 400,
+    "validation_games": 40,
+    "position_cap": 100,
+    "collect_plies": 350,
+    "selfplay_sims": 64,
+    "teacher_sims": 512,
+    "teacher_batch": 400,
+    "batches_per_shard": 4,
+    "epochs": 10,
+    "batch_size": 256,
+    "lr": 0.0003,
+    "trainable": "heads.policy_head",
+    "selection": "minimum held-out PUCT-512 policy cross-entropy, including epoch zero"
+  },
+  "positions": 39932,
+  "labelled": 39932,
+  "train_positions": 35944,
+  "validation_positions": 3988,
+  "archive_sha256": "9d79b9bcd8c827167805f19e78072574af40cf2decbb983337b9a22601255e78",
+  "history": [
+    {
+      "epoch": 0,
+      "val_ce": 2.040537123455327,
+      "val_kl": 0.3059662844735378,
+      "top1_agreement": 0.6885656970912738,
+      "teacher_mass_at_top1": 0.37334611255641925
+    },
+    {
+      "epoch": 1,
+      "train_ce": 2.0281144596807095,
+      "lr": 0.0003,
+      "val_ce": 2.0288101165679655,
+      "val_kl": 0.2942392775861764,
+      "top1_agreement": 0.6787863590772317,
+      "teacher_mass_at_top1": 0.37212565430667
+    },
+    {
+      "epoch": 2,
+      "train_ce": 2.0236625870113087,
+      "lr": 0.0002931479122813215,
+      "val_ce": 2.0262734232360167,
+      "val_kl": 0.29170258425422757,
+      "top1_agreement": 0.6792878635907723,
+      "teacher_mass_at_top1": 0.37285587230441325
+    },
+    {
+      "epoch": 3,
+      "train_ce": 2.0216962228287256,
+      "lr": 0.00027326237921249265,
+      "val_ce": 2.0269366448956245,
+      "val_kl": 0.29236580591383543,
+      "top1_agreement": 0.6795386158475426,
+      "teacher_mass_at_top1": 0.3730243464769308
+    },
+    {
+      "epoch": 4,
+      "train_ce": 2.02120694141995,
+      "lr": 0.00024228993532094626,
+      "val_ce": 2.026634950934346,
+      "val_kl": 0.2920641119525569,
+      "top1_agreement": 0.6780341023069207,
+      "teacher_mass_at_top1": 0.3732011464079739
+    },
+    {
+      "epoch": 5,
+      "train_ce": 2.020770012390473,
+      "lr": 0.00020326237921249266,
+      "val_ce": 2.0256337172528327,
+      "val_kl": 0.2910628782710436,
+      "top1_agreement": 0.6767803410230692,
+      "teacher_mass_at_top1": 0.3732976272567703
+    },
+    {
+      "epoch": 6,
+      "train_ce": 2.0199517336131576,
+      "lr": 0.00016,
+      "val_ce": 2.024845563301232,
+      "val_kl": 0.2902747243194428,
+      "top1_agreement": 0.678284854563691,
+      "teacher_mass_at_top1": 0.3737873777582748
+    },
+    {
+      "epoch": 7,
+      "train_ce": 2.0196707170152357,
+      "lr": 0.00011673762078750738,
+      "val_ce": 2.0250883265029462,
+      "val_kl": 0.29051748752115714,
+      "top1_agreement": 0.6792878635907723,
+      "teacher_mass_at_top1": 0.3730581392615346
+    },
+    {
+      "epoch": 8,
+      "train_ce": 2.0196130944869046,
+      "lr": 7.771006467905379e-05,
+      "val_ce": 2.0245697495930175,
+      "val_kl": 0.2899989106112284,
+      "top1_agreement": 0.6772818455366099,
+      "teacher_mass_at_top1": 0.3725884685305918
+    },
+    {
+      "epoch": 9,
+      "train_ce": 2.0182765485076684,
+      "lr": 4.673762078750739e-05,
+      "val_ce": 2.0245131834100936,
+      "val_kl": 0.28994234442830447,
+      "top1_agreement": 0.6785356068204614,
+      "teacher_mass_at_top1": 0.3729611686622367
+    },
+    {
+      "epoch": 10,
+      "train_ce": 2.018498401187614,
+      "lr": 2.6852087718678512e-05,
+      "val_ce": 2.0242039136207453,
+      "val_kl": 0.28963307463895616,
+      "top1_agreement": 0.6787863590772317,
+      "teacher_mass_at_top1": 0.37328048598921765
+    }
+  ],
+  "best_epoch": 10,
+  "candidate_sha256": "6aa1b92f842fdd33f668b5f9225f82fe062a60444bdc6ee2830ac96896bc46a9",
+  "complete": true
+}

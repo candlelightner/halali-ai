@@ -123,15 +123,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true",
                         help="Use Track 6 for all slots, two boards, PUCT-4 and depth 1")
+    parser.add_argument("--extended", action="store_true", help="Compare iterations 12 and 6 on new boards")
     args = parser.parse_args()
+    roster = CHECKPOINTS
     target = ROOT / ("logs/track8_eval_smoke.json" if args.smoke else "experiments/track8_eval.json")
     target.parent.mkdir(exist_ok=True)
     seed = 8_399_001 if args.smoke else 8_300_001
+    if args.extended:
+        roster = {"extended": "track8_extended.pt", "full": CHECKPOINTS["full"],
+                  "track6": CHECKPOINTS["track6"]}
+        seed += 200_000
+        target = target.with_name(target.name.replace("track8", "track10"))
     direct = dict(seed=seed, pairs=2 if args.smoke else 100, sims=4 if args.smoke else 128)
     verifier = dict(seed=seed + 1000, pairs=2 if args.smoke else 40, sims=4 if args.smoke else 256)
     depth = 1 if args.smoke else 4
     paths = {name: ROOT / "checkpoints" / (CHECKPOINTS["track6"] if args.smoke else filename)
-             for name, filename in CHECKPOINTS.items()}
+             for name, filename in roster.items()}
     config = dict(
         version=1, smoke=args.smoke, direct=direct, verifier=verifier, depth=depth,
         max_plies_safety=SAFETY_LIMIT, chance_mode=os.getenv("HALALI_CHANCE_MODE", "baseline"),
