@@ -10,6 +10,8 @@ See [the report](EXPERIMENT_REPORT.md) for paired-board comparisons, color split
 
 ## Latest paired tests
 
+[Track 11](experiments/track11_eval.json) predicts a distribution over final margins. It scored 49.75% against Track 6 at the same search budget. [Combining forecasts](experiments/track11_calibration.json) improved prediction accuracy slightly on 256 new boards. Large losses remained just as frequent against shared opponents. See section 16 of the [report](EXPERIMENT_REPORT.md) for all 1,500 games, calibration results and reproduction commands.
+
 [Deeper search](experiments/track9_eval.json) improved Track 6 against depth-4 from 58.1% to 74.4% on the same 40 paired boards when increasing the budget from 64 to 512 simulations. The [full-game continuation](experiments/track10_eval.json) scored 59% against its immediate predecessor but 50.25% against Track 6. The original Track 6 remains the large-model reference. Sections 13–15 of the report describe the training, validation and uncertainty.
 
 ## Original experiments

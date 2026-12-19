@@ -5,6 +5,7 @@ All models consume the exact structured public Markov state tensor of shape
   - "policy_logits": (B, 1421) logits over the (29, 7, 7) canonical action space
   - "wdl_logits":    (B, 3) logits for [Loss, Draw, Win] from current player's view
   - "score_diff":    (B,) predicted normalized final score diff (my - opp) / 30.0
+  - "margin_logits" (optional): exact final score margins from -168 to +168
   - "value":         (B,) scalar expected outcome P(Win) - P(Loss) in [-1, 1]
 """
 
@@ -20,6 +21,11 @@ from halali.constants import (
     OBS_CHANNELS,
     TOTAL_ACTION_PLANES,
 )
+
+
+# All 48 tiles together are worth 168 points. Each can score at most once.
+MAX_MARGIN = 168
+MARGIN_BINS = 2 * MAX_MARGIN + 1
 
 
 def value_from_wdl(wdl_logits: torch.Tensor) -> torch.Tensor:
@@ -92,6 +98,7 @@ class SpatialPolicyValueHeads(nn.Module):
         )
         self.wdl_out = nn.Linear(value_hidden, 3)
         self.score_out = nn.Linear(value_hidden, 1)
+        self.margin_head = None
 
     def forward(self, feat: torch.Tensor, cls_tok: Optional[torch.Tensor] = None) -> Dict[str, torch.Tensor]:
         b = feat.shape[0]
@@ -111,12 +118,16 @@ class SpatialPolicyValueHeads(nn.Module):
         wdl_logits = self.wdl_out(v_h)
         score_diff = self.score_out(v_h).squeeze(-1)
         val = value_from_wdl(wdl_logits)
-        return {
+        result = {
             "policy_logits": p,
             "wdl_logits": wdl_logits,
             "score_diff": score_diff,
             "value": val,
         }
+
+        if self.margin_head is not None:
+            result["margin_logits"] = self.margin_head(v_h)
+        return result
 
 
 class HalaliSEResNet(nn.Module):
@@ -391,6 +402,14 @@ def build_model(arch: str = "se_resnet_small", **kwargs) -> nn.Module:
             channels=176, pre_se_blocks=4, attn_layers=3, post_se_blocks=5, num_heads=4, policy_hidden=80, value_hidden=192, **kwargs
         ),
     }
+    if arch == "hybrid_attn_se_large_distribution":
+        model = presets["hybrid_attn_se_large"]()
+        model.heads.margin_head = nn.Sequential(
+            nn.Linear(model.heads.score_out.in_features, 256), nn.SiLU(),
+            nn.Linear(256, MARGIN_BINS),
+        )
+        model.arch_name = arch
+        return model
     if arch not in presets:
         raise ValueError(f"Unknown arch '{arch}'. Available: {sorted(presets.keys())}")
     return presets[arch]()
@@ -430,3 +449,39 @@ class EnsembleModel(nn.Module):
             "wdl_logits": torch.log(wdl_prob.clamp_min(1e-7)),
             "score_diff": score_acc,
         }
+
+
+class DistributionSearch(nn.Module):
+    """Use E[tanh(margin/30)] in the existing search utility, keeping WDL unchanged."""
+
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+        device = next(model.parameters()).device
+        support = torch.arange(-MAX_MARGIN, MAX_MARGIN + 1, device=device, dtype=torch.float32)
+        self.register_buffer("utilities", torch.tanh(support / 30), persistent=False)
+        self.eval()
+
+    def forward(self, obs):
+        out = self.model(obs)
+        probs = out["margin_logits"].float().softmax(-1)
+        utility = (probs * self.utilities).sum(-1)
+        # The existing CPU/GPU search interface applies tanh to score_diff.
+        out["score_diff"] = torch.atanh(utility.clamp(-0.999999, 0.999999))
+        return out
+
+
+def margin_forecast(logits: torch.Tensor) -> Dict[str, torch.Tensor]:
+    """Summarize final material from the side to move. A deficit can coexist with a draw."""
+    if logits.ndim != 2 or logits.shape[1] != MARGIN_BINS:
+        raise ValueError(f"Expected (batch, {MARGIN_BINS}) margin logits")
+    probs = logits.float().softmax(-1)
+    support = torch.arange(-MAX_MARGIN, MAX_MARGIN + 1, device=logits.device)
+    cdf = probs.cumsum(-1)
+    return {
+        "probabilities": probs,
+        "mean_points": (probs * support).sum(-1),
+        "p_behind_20_plus": cdf[:, MAX_MARGIN - 20],
+        "p10_points": (cdf < .10).sum(-1) - MAX_MARGIN,
+        "p90_points": (cdf < .90).sum(-1) - MAX_MARGIN,
+    }

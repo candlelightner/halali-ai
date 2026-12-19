@@ -1,10 +1,11 @@
 # Halali AI experiment handoff
 
-Completed on 19 December 2026. Colab reported **zero active assignments, 0.00 CU/hour and 188.25 CU remaining** after the L4 shutdown. No job or replacement probe is pending.
+Completed on 19 December 2026. Colab reported **zero active assignments, 0.00 CU/hour and 185.07 CU remaining** after the L4 shutdown. No job or replacement probe is pending.
 
 ## Results and saved state
 
-- [Experiment report](EXPERIMENT_REPORT.md) sections 12–15 summarize the tournament, matched full-game study, search distillation and six-iteration extension. Start with PFSP-5A or Track 6 for future comparisons.
+- Track 11 completed on an L4 after two A100 attempts timed out. Both checkpoints, the two datasets, four JSON results and the code matched the remote SHA-256 hashes before shutdown. The local files are `checkpoints/track11_distribution.pt`, `checkpoints/track11_control.pt`, `data/score_holdout.npz` and `data/score_confirm.npz`. No new candidate was promoted. Section 16 of the report gives the run order and the forecast API.
+- [Experiment report](EXPERIMENT_REPORT.md) sections 12–16 summarize the tournament, matched full-game study, search distillation, six-iteration extension and final-margin study. Start with PFSP-5A or Track 6 for future comparisons.
 - All training histories and evaluation summaries are in `experiments/`. The experiment machine retains the candidate weights, restart files and teacher archive. The selected reference models are in the repository.
 - The A100 was reclaimed after the first Track 10 match. The existing JSON was restored on an L4 with the matching checkpoints and all remaining tests completed. The extended training state is `checkpoints/track8_extended_resume.pt`. The corresponding weights are `checkpoints/track8_extended.pt`. Use `scripts/eval_track8_matched.py --extended` for this roster.
 

@@ -420,3 +420,86 @@ All games ran to completion. The direct comparisons used 100 new paired boards a
 Iteration 12 beat its immediate predecessor. Against Track 6 the extended model scored 50.25% and gained 3.55 points per game (95% interval +0.64 to +6.54 points). Against depth-4 its match score changed by only +0.63 percentage points relative to iteration 6, with a large shift from Blue to Brown. The data support a matchup-specific gain. They do not establish an overall improvement or a theoretical ceiling.
 
 **Recommendation.** Keep Track 6 as the large-model reference and PFSP-5A as the smaller tournament leader. Test future candidates against multiple opponents, using paired games played to completion. Prioritize improvements to Blue decision-making and the value estimate. Compare search budgets at matched latency as well as matched simulation counts.
+
+## 16. Can a forecast of the final score margin improve decisions?
+
+[Training](experiments/track11_training.json) · [Initial prediction test](experiments/track11_metrics.json) · [Calibration on fresh games](experiments/track11_calibration.json) · [Paired matches](experiments/track11_eval.json)
+
+### What changed
+
+We fine-tuned two copies of Track 6 on identical batches from the 450,000 positions retained after Track 10. Both saw 2,000 batches of 512 positions, sampled with replacement and transformed by the same board symmetries. Each position has the actual final score from the side to move. The samples come from many turns of the same games. The number of independent outcomes is much smaller than the number of positions.
+
+The control retained the usual policy, outcome, scalar score and piece fate predictions. The second network added 136,017 parameters to forecast a probability for each integer margin from −168 to +168. All 48 tiles together are worth 168 points. The new head learns from both the probability of the exact result and errors in the cumulative probabilities across score thresholds. The training loss adds 0.25 × (negative log likelihood + CRPS / 30). The scalar head remains available in both networks.
+
+During search, 92% of the value still comes from predicted wins minus losses. The remaining 8% uses either the usual scalar score transformed by tanh or the probability-weighted average of tanh(margin / 30) across possible margins. This keeps the same reward for a known score. It does not impose a separate penalty for falling 20 points behind. A no-progress draw can have unequal scores, so winning and finishing ahead are separate targets.
+
+### How accurate were the forecasts?
+
+Frozen Track 6 played itself at 64 simulations per move on 256 new boards. We sampled after moves 12–13, 60–61, 120–121 and 200–201 whenever a game was still live. The pooled figures weight the 1,805 positions equally. We separately sampled 234 positions immediately after the final reveal. Intervals use 10,000 paired resamples of entire games.
+
+| Forecast | Mean absolute error in points | CRPS | Log loss | Brier score for deficit ≥20 | Coverage of 90% interval |
+|---|---:|---:|---:|---:|---:|
+| Original Track 6 scalar | 16.04 | — | — | — | — |
+| Fine-tuned scalar control | 16.22 | — | — | — | — |
+| New network's scalar | 16.44 | — | — | — | — |
+| New margin distribution | 16.47 | 12.24 | 5.92 | 0.1343 | 78.1% |
+| Control plus its training error distribution | 16.22 | 11.94 | 4.55 | 0.1320 | 79.7% |
+| Same training histogram in every position | 22.93 | 16.67 | 4.89 | 0.1914 | 95.3% |
+
+Lower errors are better. CRPS measures how far the predicted cumulative distribution is from the observed result. Log loss penalizes assigning very little probability to the exact result. The Brier score measures squared probability error for the specified event. The two histogram comparisons use 16,384 random training positions. The control comparison adds the same smoothed distribution of training errors to each scalar prediction.
+
+The raw head was too confident. Its CRPS exceeded the control with training errors by 0.30 points (95% interval +0.01 to +0.61). Its average forecast of a deficit of at least 20 was 26.7%, close to the observed 25.5%, yet its Brier score showed no clear advantage (difference +0.0023, interval −0.0035 to +0.0081). The event occurred in 35.2% of Blue positions and 15.7% of Brown positions.
+
+The new head did better than the control with training errors early (CRPS 14.37 vs 15.25 at move 12) and at the last reveal (4.15 vs 4.62). At move 200 its 90% interval covered only 66.2% of outcomes. Later samples include only games that lasted that long.
+
+### Recalibration on independent boards
+
+After seeing the overconfidence, we used those first 256 boards to fit a correction. For each of four counts of hidden tiles (0, 1–9, 10–29, 30–48), we fitted a temperature for each forecast by log loss. We also fitted the weight of the two adjusted forecasts in a mixture by minimizing CRPS. The learned distribution contributed 21–46% depending on the number of hidden tiles. We froze these settings before scoring another 256 independent Track 6 games. The new set provided 1,776 fixed-ply positions and 237 last reveals.
+
+| Forecast on second set | CRPS | Log loss | Brier score for deficit ≥20 | Coverage of 90% interval | Mean width in points |
+|---|---:|---:|---:|---:|---:|
+| Raw margin head | 12.110 | 5.769 | 0.1297 | 80.1% | 57.8 |
+| Adjusted margin head | 12.000 | 4.708 | 0.1310 | 95.8% | 95.3 |
+| Control plus training errors | 11.977 | 4.549 | 0.1361 | 78.4% | 50.1 |
+| Adjusted control plus training errors | 11.576 | 4.439 | 0.1309 | 93.2% | 73.5 |
+| Mixture | 11.490 | 4.449 | 0.1286 | 95.8% | 82.2 |
+
+The mixture reduced CRPS by 0.086 relative to the adjusted control (paired 95% interval 0.020–0.154) and reduced Brier error by 0.0023 (0.0008–0.0040). The improvement was small and came with wider intervals. The mixture forecast a 29.8% average chance of finishing at least 20 behind, above the 25.0% observed. The adjusted control had slightly better log loss. The raw head already did well at the final reveal (CRPS 3.725 vs 3.733 for the mixture). The mixture needs two network evaluations and was tested for forecasts only. All intervals are exploratory and unadjusted for multiple comparisons.
+
+### Did it win more games?
+
+All four neural players searched 64 simulations per move on the same 100 boards, playing both colors to a natural finish. Three of them also played at 128 simulations against depth-4 on another 50 paired boards. All 1,500 games ran on the L4. Draws count for half a point. Intervals resample paired boards. “Distribution” and “Scalar” use the very same new checkpoint with different search utilities. “Control” trained without the new head. Track 6 is the unchanged parent.
+
+| Match | W–D–L | Score | 95% interval | Blue | Brown | Mean margin | Losses by ≥20 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Distribution vs Scalar | 86–26–88 | 49.5% | 45.25–53.75% | 35% | 64% | +1.56 | 35 |
+| Distribution vs Control | 87–32–81 | 51.5% | 46–57.25% | 45% | 58% | −0.09 | 49 |
+| Distribution vs Track 6 | 86–27–87 | 49.75% | 44.25–55.25% | 38% | 61.5% | +0.22 | 39 |
+| Scalar vs Control | 84–27–89 | 48.75% | 42.49–55.25% | 43% | 54.5% | −1.77 | 50 |
+| Scalar vs Track 6 | 85–23–92 | 48.25% | 42.75–54% | 38% | 58.5% | −0.77 | 39 |
+| Control vs Track 6 | 82–19–99 | 45.75% | 39.75–51.75% | 37% | 54.5% | −0.61 | 37 |
+| Distribution vs depth-4 | 61–5–34 | 63.5% | 56–71.5% | 52% | 75% | −1.83 | 24 |
+| Scalar vs depth-4 | 55–5–40 | 57.5% | 48.5–66% | 52% | 63% | −3.29 | 22 |
+| Control vs depth-4 | 51–2–47 | 52% | 42.5–61.5% | 42% | 62% | −7.25 | 29 |
+
+Changing only the search utility shifted match score by +1.5 percentage points against Track 6 (paired 95% interval −3.75 to +6.75), +2.75 against Control (−3 to +8.25) and +6 against depth-4 (−0.5 to +12.5). Against depth-4, Distribution beat Control’s score by 11.5 percentage points (+0.5 to +22.5), an exploratory result specific to that opponent. The difference between the two search modes against depth-4 was entirely on Brown.
+
+In their direct match Distribution lost by 20 or more 35 times and Scalar 45 times. Across the 500 games each played against the same three opponents, those counts were 112 and 111. There is no consistent evidence for fewer large defeats. These are counts of actual defeats, excluding no-progress draws.
+
+**Decision.** Keep Track 6 as the large-model reference. The mixture can help analyze how uncertain a position is. The raw distribution gave no clear advantage in equal-budget play. A follow-up should test a cheaper estimate of uncertainty from a single network and measure Blue separately on unfamiliar opponents.
+
+### Reproducing the study
+
+Run the following on a configured Colab GPU with the C++ libraries built and the local Track 10 restart file restored. Training and scoring use the retained replay and require that file. The paired evaluation resumes from its JSON if the inputs match.
+
+```bash
+python3 -m pytest -q tests/test_score_distribution.py
+python3 scripts/score_holdout.py
+python3 scripts/run_track11_score.py
+python3 scripts/score_metrics.py
+python3 scripts/score_holdout.py --confirm
+python3 scripts/calibrate_track11.py
+python3 scripts/eval_track11_score.py
+```
+
+With the two frozen checkpoints loaded in evaluation mode, `models.networks.margin_forecast(distribution(obs)["margin_logits"])` returns the raw mean, 10th and 90th percentiles, probability of a deficit of at least 20 and all 337 probabilities. For the mixture, pass the parsed calibration JSON to `models.score_forecast.mixed_forecast(obs, distribution, control, calibration)`. It includes the fitted training error distribution so this analysis needs no replay. Both APIs take the perspective of the player to move.
