@@ -8,6 +8,10 @@ In the [20-player tournament](experiments/grand_benchmark_gen3.json), [PFSP-5A](
 
 See [the report](EXPERIMENT_REPORT.md) for paired-board comparisons, color splits and the impact of the 350-ply evaluation cutoff. The [Blue-focused candidate](checkpoints/track7_blue.pt) scored 48% in direct play against Track 6, so we retained the parent.
 
+## Latest paired tests
+
+[Deeper search](experiments/track9_eval.json) improved Track 6 against depth-4 from 58.1% to 74.4% on the same 40 paired boards when increasing the budget from 64 to 512 simulations. The [full-game continuation](experiments/track10_eval.json) scored 59% against its immediate predecessor but 50.25% against Track 6. The original Track 6 remains the large-model reference. Sections 13–15 of the report describe the training, validation and uncertainty.
+
 ## Original experiments
 - **Exact 1:1 Brettspielnetz Halali Engine**: Pure Python reference (`halali/engine.py`) + `-O3` C++17 core (`halali/fast_halali.cpp`, **13,495 rollouts/s**, 550+ random games verified bit-for-bit identical) + exact **D4 dihedral symmetry** (8× equivariance over board, Hunter rifle orientations, and 1,421-action policy planes).
 - **Exact Chance-Node MCTS in C++17** (`halali/fast_mcts.cpp` + `agents/fast_neural_mcts.py`): Exploits Halali's structure as a *Stochastic Perfect-Information Game* via explicit low-discrepancy proportional-deficit Chance Nodes over exact remaining unrevealed tile posteriors (outperforming root-determinized ISMCTS by **+11.3% WR / +13.0 pts/game** at matched 64 simulations).

@@ -1,20 +1,17 @@
-# Halali AI — Overnight Research & Experiment Report
+# Halali AI experiment report
 
-**Date:** 2026-12-16  
-**Local Repository:** `/home/dirigent/halali-ai`  
-**Compute Backend:** Google Colab (`Tesla T4`, 15.64 GB VRAM, 1.32 CU/hr)  
-**Total Compute Spent:** **13.61 Compute Units** (522.20 → 508.59 CU; Colab cleanly shut down at completion, `0.00/hr` active)  
-**Models Trained:** 12 saved checkpoints across 5 RL/training paradigms and 4 neural architectures
+Updated 19 December 2026. All training and gameplay tests ran on Google Colab. Sections 1–6 describe the original T4 experiments. Subsequent runs used L4 and A100 GPUs. Colab reported zero active assignments and 0.00 CU/hour after the final evaluation.
 
----
+**Main finding.** More search gave the most convincing improvement. On the same 40 paired boards against depth-4, the Track 6 model scored 58.13% at 64 simulations and 74.38% at 512. The policy-only student did not recover that gain. Six more iterations of full-game training beat the previous iteration-6 model but tied the original Track 6 model within sampling uncertainty. Sections 12–15 cover the tournament and controlled comparisons.
 
-## 1. Executive Summary
+## 1. Original experiments
+
 
 We built an exact 1:1 headless implementation of the board game **Halali** (*Tally Ho!* / *De beer is los!*, verified against the official [Brettspielnetz.de rules](https://www.brettspielnetz.de/spielregeln/halali.php)), accelerated it with three compiled C++17 libraries (`libfast_halali.so`, `libfast_search.so`, `libfast_mcts.so`), and ran a systematic 6-phase experimental campaign on Google Colab comparing **classical search**, **model-free PPO**, **supervised search distillation**, **from-scratch AlphaZero (PUCT vs Gumbel)**, **RL fine-tuning paradigms**, **neural architectures (`SE-ResNet` vs `Conv-Transformer`)**, and **inference-time search algorithms**.
 
 ### Key Headline Results
 1. **Halali is a *Stochastic Perfect-Information Game*** — there are no private hands; both players share the exact posterior distribution over remaining face-down tiles. Modeling tile flips as **explicit low-discrepancy Chance Nodes** inside C++17 neural MCTS outperformed Root-Determinized ISMCTS by **+11.3% win rate and +13.0 points/game** at matched 64 simulations (`66.3% / +8.55 pts` vs `55.0% / -4.45 pts` against `ExpectiAB-d2`).
-2. **Our Flagship Champion (`checkpoints/halali_champion.pt`)** — a 2.65M-param KataGo-style `HalaliSEResNet` (`8 blocks × 128 ch`, WDL + score-margin heads) warm-started via search distillation and fine-tuned via **Chance-Node AlphaZero (PUCT-80 + Playout Cap Randomization, 1,280 high-level self-play games)**:
+2. **Generation 1 champion (`checkpoints/halali_champion.pt`)** — a 2.65M-param KataGo-style `HalaliSEResNet` (`8 blocks × 128 ch`, WDL + score-margin heads) warm-started via search distillation and fine-tuned via **Chance-Node AlphaZero (PUCT-80 + Playout Cap Randomization, 1,280 high-level self-play games)**:
    - **Crushed its own supervised initialization (`Sup-SEResNet-Med`) 85.0% WR (+18.28 to +18.70 pts)** at matched 64 simulations (31W–6D–3L in ablation; 16W–2D–2L in tournament — ~300 Elo pure RL improvement!).
    - **Defeated `ExpectiAB-d2`** (our strongest 2-ply C++ classical engine) **66.3% WR (+8.55 pts)** at 64 sims, **66.0% WR (+3.62 pts)** at 128 sims, and **66.7% WR (+8.07 pts, 14W–0D–1L as Brown)** at 256 sims — and even reached **47.5% WR with ZERO tree search** using raw policy + 8× D4 Test-Time Augmentation!
    - **Defeated `ExpectiAB-d3`** (depth-3 C++ Expecti-AlphaBeta evaluating ~15,000+ nodes/move) **54.2% WR (13W–0D–11L; 6–6 as Blue, 7–5 as Brown)** using just **256 neural MCTS simulations**!
@@ -402,3 +399,24 @@ All three direct matches used the same 80 new boards in both colors. All three d
 | Student P64 | Depth-4 | 38–4–38 | 50.0% | 40.6–59.4% | −5.89 |
 
 Increasing search improved Track 6’s depth-4 score by 16.25 percentage points (paired 95% interval +4.38 to +27.5). Tuning the policy head improved the score against the teacher by only 0.94 points (−6.88 to +8.75). Keep the original weights for 64-simulation play. This pilot does not rule out learning a better position evaluation or adapting the entire network.
+
+## 15. Does another six iterations improve the full-game model?
+
+[Continuation history](experiments/track8_extended.json) · [Evaluation records](experiments/track10_eval.json) · [Continuation script](scripts/run_track10_extend.py)
+
+We restored the weights, optimizer, random state and 450,000 replay positions from the six-iteration full-game run. Six more iterations added 2,304 games at a fixed learning rate of 0.00001. The resulting 12-iteration run generated 976,195 training samples from 4,608 games. The continuation used the same two frozen league opponents as the first six iterations.
+
+All games ran to completion. The direct comparisons used 100 new paired boards at PUCT-128. The depth-4 comparisons used 40 other paired boards at PUCT-256. The first match finished on the A100 before Colab reclaimed it. After checking the saved files, we resumed on an L4 for the other five matches. Small hardware-dependent changes to numerical results are possible.
+
+| Match | W–D–L | Score | 95% board bootstrap interval | Blue | Brown | Mean margin |
+|---|---:|---:|---:|---:|---:|---:|
+| Iteration 12 vs 6 | 111–14–75 | 59.0% | 53.0–65.0% | 43.5% | 74.5% | +2.41 |
+| Iteration 12 vs Track 6 | 90–21–89 | 50.25% | 44.5–55.75% | 38.5% | 62.0% | +3.55 |
+| Iteration 6 vs Track 6 | 89–18–93 | 49.0% | 43.25–55.0% | 34.0% | 64.0% | +0.55 |
+| Iteration 12 vs depth-4 | 52–0–28 | 65.0% | 56.25–73.75% | 40.0% | 90.0% | −2.34 |
+| Iteration 6 vs depth-4 | 51–1–28 | 64.38% | 56.88–72.5% | 60.0% | 68.75% | −3.78 |
+| Track 6 vs depth-4 | 52–1–27 | 65.63% | 56.25–75.0% | 61.25% | 70.0% | −1.56 |
+
+Iteration 12 beat its immediate predecessor. Against Track 6 the extended model scored 50.25% and gained 3.55 points per game (95% interval +0.64 to +6.54 points). Against depth-4 its match score changed by only +0.63 percentage points relative to iteration 6, with a large shift from Blue to Brown. The data support a matchup-specific gain. They do not establish an overall improvement or a theoretical ceiling.
+
+**Recommendation.** Keep Track 6 as the large-model reference and PFSP-5A as the smaller tournament leader. Test future candidates against multiple opponents, using paired games played to completion. Prioritize improvements to Blue decision-making and the value estimate. Compare search budgets at matched latency as well as matched simulation counts.
