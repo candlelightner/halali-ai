@@ -503,3 +503,89 @@ python3 scripts/eval_track11_score.py
 ```
 
 With the two frozen checkpoints loaded in evaluation mode, `models.networks.margin_forecast(distribution(obs)["margin_logits"])` returns the raw mean, 10th and 90th percentiles, probability of a deficit of at least 20 and all 337 probabilities. For the mixture, pass the parsed calibration JSON to `models.score_forecast.mixed_forecast(obs, distribution, control, calibration)`. It includes the fitted training error distribution so this analysis needs no replay. Both APIs take the perspective of the player to move.
+
+## 17. Which search disagreements cost games?
+
+[First screen and retest](experiments/track12_summary.json) · [Independent repeat](experiments/track12_replication/track12_summary.json) · [Combined estimates and final checks](experiments/track12_evidence.json) · [Final paired games](experiments/track12_verify.json)
+
+Track 9 already established that Track 6 playing at 512 simulations per move beat the same network at 64 simulations, scoring 74.4% on 80 paired boards. Its student learned to imitate the deeper search's visit counts without a clear gain in play. Track 12 asks a narrower question. If we change a **single decision** and then play both continuations with the same P64 policy, how often does the result improve?
+
+### Experimental design
+
+Two sets of 256 new boards were played to completion with frozen Track 6 on an L4. We took up to two uniformly sampled non-forced decisions per side, phase and game. Phases correspond to 30–48, 10–29, 1–9 or zero hidden tiles. This deliberately samples different stages of play. A long game cannot fill the dataset with repeated late moves.
+
+The compiled search recorded its most visited move after 32, 64, 128, 256, 512 and 1,024 simulations of the same tree. A separate 64-simulation run on the first batch of each set checked the snapshot method. P64 reproduced the actual played action at 7,788 of 7,799 positions. Changes in batch size can affect close choices in half precision. Four screened positions differed from the action in the source game. The comparisons use the new P64 and P512 choices from the common tree.
+
+| Sample | First 256 games | Next 256 games |
+|---|---:|---:|
+| Positions | 3,898 | 3,901 |
+| P64 and P512 chose different actions | 791 | 796 |
+| Disagreements tested | 321 | 319 |
+| Paired layouts in the screen | 1,966 | 1,964 |
+| Decisions selected for independent confirmation | 32 | 32 |
+| Paired layouts in confirmation | 1,024 | 1,024 |
+
+For each side we randomly drew 40 disagreements in each phase with tiles still hidden. We also included every sampled disagreement after the final reveal. Starting with public information only, we shuffled the remaining tile counts and sampled hunter orientations uniformly. Both choices faced the same hidden board. Both players used noise-free P64 and saw only public positions on all subsequent turns. We sampled eight layouts per decision, or one when the public state determined the entire layout. No move limit decided the winner.
+
+Each pair measures the change in the original mover's result. Match score gives a win one point and a draw half a point. Outright wins and final material margin are separate measures. We averaged layout differences per decision, then weighted each sampled decision equally. The 95% intervals resample whole source games, preserving related positions. Subgroup comparisons are exploratory. The estimates concern disputed moves under this continuation policy. They cannot detect mistakes that both searches make or establish optimal play.
+
+### Why independent retesting matters
+
+We selected up to one decision per game with a positive screening result and at least ten hidden tiles. We ranked these by apparent score gain, then by margin. This favors unusually lucky outcomes, so each selected move faced 32 new paired layouts. The second set of 256 games repeated the same procedure with new seeds.
+
+| Estimated gain in match score, percentage points | First set | Second set |
+|---|---:|---:|
+| All tested disagreements | +3.37 | +2.68 |
+| Top 32 on their original screen | +27.93 | +29.30 |
+| Same 32 on fresh layouts | +8.06 | +6.15 |
+| Opening subset of those 32 on fresh layouts | −0.22 | −0.20 |
+| Middle subset of those 32 on fresh layouts | +14.50 | +12.50 |
+
+The initial ranking exaggerated the size of the advantage in both sets. The middle-game candidates retained a sizable benefit on fresh layouts. The opening candidates did not. The 1–9 tile phase and fully revealed phase were outside this particular retest. They were sampled independently on the second set of source boards.
+
+### Where does more search help?
+
+Across the 640 sampled disagreements, the P512 alternative improved the average match score by 3.03 percentage points (95% interval +1.44 to +4.64). The outright win rate rose by 3.71 points and the mean material margin rose by 0.67 game points. These are single-decision effects with P64 play afterwards. They cannot be added up across moves to predict a match result.
+
+| Phase | Positions | Paired layouts | Change in match score | 95% interval |
+|---|---:|---:|---:|---:|
+| Opening, 30–48 hidden | 160 | 1,280 | −1.05 pp | −4.13 to +1.94 |
+| Middle, 10–29 hidden | 160 | 1,280 | +3.12 pp | +0.04 to +6.09 |
+| Late, 1–9 hidden | 160 | 1,210 | +5.98 pp | +2.71 to +9.43 |
+| Fully revealed | 160 | 160 | +4.06 pp | +1.55 to +7.01 |
+
+The first sample suggested a larger late benefit than in the opening. The contrast was +9.06 percentage points (interval +2.98 to +15.15). On the second sample the difference was +5.00 (−1.39 to +11.40). The direction repeated, with considerable uncertainty about its size. Once fully revealed, only nine of the 160 disagreements changed the win, draw or loss outcome under the continuation policy.
+
+- **Side.** Blue gained 1.97 percentage points across 339 disagreements (−0.19 to +4.27) and Brown gained 4.22 across 301 (+2.17 to +6.37). These data do not establish that the sides benefit differently.
+- **Type of move.** Switching from one flip to another showed little benefit across 120 cases (−1.35 points, −4.75 to +2.07). Replacing a capture with a quiet move gained 9.66 points in 22 cases (+3.12 to +17.05). Delaying an exit for a move gained 21.88 in 16 cases (+5.56 to +43.33). These small subgroups suggest tactics to examine. They do not justify a general rule against captures or exits.
+- **Search stability.** In 485 screened disagreements, P1024 kept the P512 choice. The mean gain for those was +3.93 points. There were 55 reversions to P64 and 100 other choices. This is correlated evidence from the same tree. Agreement with a larger search is an imperfect training label.
+- **Independent confirmation.** The 64 shortlisted moves gained 7.10 points on 2,048 new paired layouts (+3.20 to +11.11). The 34 middle-game cases gained 13.56 (+7.54 to +19.85). The 30 opening cases gained −0.21 (−3.75 to +3.12). That difference concerns the shortlist, which was deliberately selected for strong initial results.
+
+### Examples worth keeping
+
+We ranked the retested cases by 32-layout score gain, then by margin gain and position ID. The top four from each cohort received another 128 fresh paired layouts apiece. All eight had positive point estimates. Two retained positive lower bounds with conservative simultaneous 95% Hoeffding intervals across all eight. Both involve a neutral duck. This is a reason to test neutral-piece tactics more broadly. Eight deliberately selected examples cannot measure their frequency. Coordinates below use columns A–G from left to right and rows 1–7 from top to bottom.
+
+| Cohort and position | Change from P64 to P512 | Better / worse / unchanged | Match score gain | Simultaneous 95% interval |
+|---|---|---:|---:|---:|
+| First 1139, Brown | Move the duck D6–F6 instead of D6–D7 | 98 / 1 / 29 | +60.94 pp | +30.92 to +90.96 |
+| Repeat 1511, Brown | Move the duck E3–E2 instead of chopping a tree | 64 / 9 / 55 | +39.45 pp | +9.43 to +69.47 |
+| First 1586, Blue | Move the bear E4–E5 instead of taking a lumberjack | 57 / 21 / 50 | +22.27 pp | −7.76 to +52.29 |
+
+In 1139 Brown was 20 points behind. The alternative exposed the duck to immediate capture and increased match score from 1.17% to 62.11%. In 1511 the 1,024-simulation search chose a third move. In 1586 the apparent advantage on 32 layouts was +43.75 points and fell to +22.27 on 128 new ones. The comparison identifies a difference under a specific continuation policy. It does not isolate a unique tactical explanation or prove the best move against every opponent.
+
+### Decision and reproduction
+
+Keep Track 6 as the reference. Reserve the [first review cases](experiments/track12_review.json) and [repeat cases](experiments/track12_replication/track12_review.json) as regression tests. The strongest training candidates are **new** middle and late positions with outcome-sensitive choices, including quiet moves, neutral birds and delayed exits. Generate independent labels with paired rollouts and keep the original boards out of future training. Compare a whole-network fine-tune against random positions matched for phase, side and compute. Track 9 changed only the policy head. These results leave open whether the main limitation is policy, value estimation, search, or their interaction.
+
+Before expensive retraining, compare phase-dependent search against fixed search with equal total inference budgets. The six search snapshots here measured choice agreement. A direct tournament across budgets on color-swapped boards would measure playing strength and diminishing returns. No weights changed during this study.
+
+On a configured Colab L4 with the three C++ libraries compiled, run the following in order. The smoke run uses separate files. The first two full runs restore saved inputs and completed stages, and resume unfinished paired tests from their last saved complete pairs. Resumption can change batch shape and therefore close FP16 decisions. The two full collections and their raw public state bytes remain on the experiment machine. Recollect them on a new machine using the same seeds or restore them alongside the matching result files. Preexisting results require matching input hashes.
+
+```bash
+python3 scripts/run_track12.py --smoke
+python3 scripts/run_track12.py
+python3 scripts/run_track12.py --replicate
+python3 scripts/verify_track12.py
+```
+
+The public snapshots in the review files can be opened via `scripts.track12_states.unpack(case["public_state"])` with the matching engine ABI. The scripts reject private layouts. The study used 7,002 paired continuations, or 14,004 games after the initial decisions, in addition to the 512 source games. Local and remote hashes matched for 23 code and result files before shutdown.

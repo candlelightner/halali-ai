@@ -155,7 +155,12 @@ class FastBatchedChanceMCTS:
         num_sims: int,
         rng: np.random.Generator,
         add_noise: bool = True,
+        *,
+        root_snapshots: Optional[dict] = None,
     ) -> Tuple[List[np.ndarray], List[float]]:
+        """Optionally fill requested simulation counts with copies of root statistics."""
+        if root_snapshots is not None and any(not 1 <= k <= num_sims for k in root_snapshots):
+            raise ValueError("Snapshot budgets must be inside the search")
         # A frozen serial evaluator can lend result buffers until the next call.
         evaluate = getattr(self, "puct_evaluator", None) or self._eval_array
         b = len(states)
@@ -188,7 +193,7 @@ class FastBatchedChanceMCTS:
                 )
 
             null_ip = ctypes.POINTER(ctypes.c_int32)()
-            for _ in range(num_sims):
+            for sim in range(1, num_sims + 1):
                 m = int(self.lib.mcts_batch_select_leaves(handle, null_ip, fp_obs, ip_ids))
                 if m > 0:
                     lp, lv = evaluate(obs_buf[:m])
@@ -197,6 +202,9 @@ class FastBatchedChanceMCTS:
                         lp.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
                         lv.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
                     )
+
+                if root_snapshots is not None and sim in root_snapshots:
+                    root_snapshots[sim] = [self._get_root_stats(handle, i) for i in range(b)]
 
             pol_out = np.empty((b, ACTION_SPACE_SIZE), dtype=np.float32)
             val_out = np.empty(b, dtype=np.float32)

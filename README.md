@@ -10,6 +10,8 @@ See [the report](EXPERIMENT_REPORT.md) for paired-board comparisons, color split
 
 ## Latest paired tests
 
+[Track 12](experiments/track12_evidence.json) tested 640 disputed decisions from 512 games. Playing the deeper search's move once improved match score by 3.03 percentage points on average. In two independent samples, shortlisted middle-game moves retained an advantage on fresh hidden boards while opening moves did not. Section 17 of the [report](EXPERIMENT_REPORT.md) gives examples and limitations.
+
 [Track 11](experiments/track11_eval.json) predicts a distribution over final margins. It scored 49.75% against Track 6 at the same search budget. [Combining forecasts](experiments/track11_calibration.json) improved prediction accuracy slightly on 256 new boards. Large losses remained just as frequent against shared opponents. See section 16 of the [report](EXPERIMENT_REPORT.md) for all 1,500 games, calibration results and reproduction commands.
 
 [Deeper search](experiments/track9_eval.json) improved Track 6 against depth-4 from 58.1% to 74.4% on the same 40 paired boards when increasing the budget from 64 to 512 simulations. The [full-game continuation](experiments/track10_eval.json) scored 59% against its immediate predecessor but 50.25% against Track 6. The original Track 6 remains the large-model reference. Sections 13–15 of the report describe the training, validation and uncertainty.

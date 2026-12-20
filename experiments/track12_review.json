@@ -1,0 +1,2888 @@
+{
+  "cases": [
+    {
+      "id": 70,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b000b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000300206020808070f0000ffffffffff0000000000",
+      "stage": "confirm",
+      "base": {
+        "action": 48,
+        "prior": 0.245089,
+        "visits": 128,
+        "q": -0.121523,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 48,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 42,
+        "prior": 0.239411,
+        "visits": 135,
+        "q": -0.116932,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 42,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "evidence": {
+        "id": 70,
+        "game": 35,
+        "ply": 0,
+        "hidden": 48,
+        "draws": 32,
+        "side": "blue",
+        "phase": "opening",
+        "side_phase": "blue_opening",
+        "kind": "flip_to_flip",
+        "exposure": "unknown_to_unknown",
+        "standing": "tied",
+        "final_choice": "other",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.328125,
+          "deep": 0.453125,
+          "delta": 0.125,
+          "se": 0.11879774082787285,
+          "improved": 12,
+          "worsened": 7,
+          "unchanged": 13,
+          "ci95": [
+            -0.35516139565996035,
+            0.6051613956599604
+          ],
+          "simultaneous_ci95": [
+            -0.5437028187521747,
+            0.7937028187521747
+          ]
+        },
+        "wins": {
+          "base": 0.28125,
+          "deep": 0.40625,
+          "delta": 0.125,
+          "se": 0.11665706565717282
+        },
+        "margin": {
+          "base": -5.46875,
+          "deep": -8.28125,
+          "delta": -2.8125,
+          "se": 7.962922837813244
+        }
+      }
+    },
+    {
+      "id": 104,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b080b0b0b00020a040b0b0b0b0b090a0b0b0b0b0b0a0a0b0b0802020b03000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000240203010706060b0000ffffffffff0302000c00",
+      "stage": "confirm",
+      "base": {
+        "action": 43,
+        "prior": 0.188266,
+        "visits": 98,
+        "q": -0.214991,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 43,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 47,
+        "prior": 0.183726,
+        "visits": 161,
+        "q": -0.187794,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 47,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "evidence": {
+        "id": 104,
+        "game": 52,
+        "ply": 12,
+        "hidden": 36,
+        "draws": 32,
+        "side": "blue",
+        "phase": "opening",
+        "side_phase": "blue_opening",
+        "kind": "flip_to_flip",
+        "exposure": "unknown_to_unknown",
+        "standing": "tied",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.1875,
+          "deep": 0.3125,
+          "delta": 0.125,
+          "se": 0.08695104295503155,
+          "improved": 7,
+          "worsened": 4,
+          "unchanged": 21,
+          "ci95": [
+            -0.35516139565996035,
+            0.6051613956599604
+          ],
+          "simultaneous_ci95": [
+            -0.5437028187521747,
+            0.7937028187521747
+          ]
+        },
+        "wins": {
+          "base": 0.15625,
+          "deep": 0.28125,
+          "delta": 0.125,
+          "se": 0.09786017015735159
+        },
+        "margin": {
+          "base": -17.78125,
+          "deep": -13.8125,
+          "delta": 3.96875,
+          "se": 4.559968779737139
+        }
+      }
+    },
+    {
+      "id": 107,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b040b0b0b0b0b0b000b060b0b0b000b0b040b0b0b0001020b0b0b0b08000a090b0b0b0b0a090a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000106000500220104020505050c0000ff2712200b0203001200",
+      "stage": "confirm",
+      "base": {
+        "action": 25,
+        "prior": 0.190451,
+        "visits": 35,
+        "q": -0.017723,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 25,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 1110,
+        "prior": 0.243115,
+        "visits": 167,
+        "q": 0.103134,
+        "kind": "move",
+        "piece": "bear",
+        "target": "empty",
+        "src": 32,
+        "dst": 31,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "evidence": {
+        "id": 107,
+        "game": 53,
+        "ply": 18,
+        "hidden": 34,
+        "draws": 32,
+        "side": "blue",
+        "phase": "opening",
+        "side_phase": "blue_opening",
+        "kind": "flip_to_move",
+        "exposure": "unknown_to_safe",
+        "standing": "ahead",
+        "final_choice": "other",
+        "confidence": "under_25",
+        "score": {
+          "base": 0.375,
+          "deep": 0.40625,
+          "delta": 0.03125,
+          "se": 0.10515325796802646,
+          "improved": 7,
+          "worsened": 7,
+          "unchanged": 18,
+          "ci95": [
+            -0.44891139565996035,
+            0.5114113956599604
+          ],
+          "simultaneous_ci95": [
+            -0.6374528187521747,
+            0.6999528187521747
+          ]
+        },
+        "wins": {
+          "base": 0.3125,
+          "deep": 0.40625,
+          "delta": 0.09375,
+          "se": 0.10394802322438876
+        },
+        "margin": {
+          "base": -4.15625,
+          "deep": -6.125,
+          "delta": -1.96875,
+          "se": 5.696717428987136
+        }
+      }
+    },
+    {
+      "id": 110,
+      "public_state": "0b0b0b0b0b0a050b0b0b0b0b020a0b0b0b0b0306000b0b0b000b080a0b0b0b0b0b02050b0b0b0b0b000a0b0b0b0b00000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010800020020020401050506090001ff281421130204001600",
+      "stage": "confirm",
+      "base": {
+        "action": 82,
+        "prior": 0.331182,
+        "visits": 100,
+        "q": -0.037816,
+        "kind": "capture",
+        "piece": "fox",
+        "target": "pheasant",
+        "src": 33,
+        "dst": 26,
+        "legal": true,
+        "points": 3,
+        "neutral_bird": false,
+        "safe": false,
+        "max_reply_points": 5
+      },
+      "deep": {
+        "action": 11,
+        "prior": 0.289427,
+        "visits": 143,
+        "q": 0.003038,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 11,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "evidence": {
+        "id": 110,
+        "game": 55,
+        "ply": 22,
+        "hidden": 32,
+        "draws": 32,
+        "side": "blue",
+        "phase": "opening",
+        "side_phase": "blue_opening",
+        "kind": "capture_to_flip",
+        "exposure": "exposed_to_unknown",
+        "standing": "ahead",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.53125,
+          "deep": 0.515625,
+          "delta": -0.015625,
+          "se": 0.1040616069660412,
+          "improved": 6,
+          "worsened": 7,
+          "unchanged": 19,
+          "ci95": [
+            -0.49578639565996035,
+            0.46453639565996035
+          ],
+          "simultaneous_ci95": [
+            -0.6843278187521747,
+            0.6530778187521747
+          ]
+        },
+        "wins": {
+          "base": 0.5,
+          "deep": 0.5,
+          "delta": 0.0,
+          "se": 0.10998533626601496
+        },
+        "margin": {
+          "base": 4.625,
+          "deep": 0.125,
+          "delta": -4.5,
+          "se": 4.019107588315049
+        }
+      }
+    },
+    {
+      "id": 306,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b000b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000300206020808070f0000ffffffffff0000000000",
+      "stage": "confirm",
+      "base": {
+        "action": 48,
+        "prior": 0.245089,
+        "visits": 128,
+        "q": -0.121523,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 48,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 42,
+        "prior": 0.239411,
+        "visits": 135,
+        "q": -0.116932,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 42,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "evidence": {
+        "id": 306,
+        "game": 153,
+        "ply": 0,
+        "hidden": 48,
+        "draws": 32,
+        "side": "blue",
+        "phase": "opening",
+        "side_phase": "blue_opening",
+        "kind": "flip_to_flip",
+        "exposure": "unknown_to_unknown",
+        "standing": "tied",
+        "final_choice": "other",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.4375,
+          "deep": 0.390625,
+          "delta": -0.046875,
+          "se": 0.10130045288167401,
+          "improved": 6,
+          "worsened": 8,
+          "unchanged": 18,
+          "ci95": [
+            -0.5270363956599604,
+            0.43328639565996035
+          ],
+          "simultaneous_ci95": [
+            -0.7155778187521747,
+            0.6218278187521747
+          ]
+        },
+        "wins": {
+          "base": 0.375,
+          "deep": 0.375,
+          "delta": 0.0,
+          "se": 0.10040241611281235
+        },
+        "margin": {
+          "base": -8.0625,
+          "deep": -4.09375,
+          "delta": 3.96875,
+          "se": 5.766715600804718
+        }
+      }
+    },
+    {
+      "id": 533,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0b030a0b0b0b0b090a020b0b0b000a04020b0b0b0b0a04000b0b0b020a0a0b0b0b0b0b0a020a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000001020000001f020201060805070000ffffffffff0403001300",
+      "stage": "confirm",
+      "base": {
+        "action": 425,
+        "prior": 0.232689,
+        "visits": 74,
+        "q": 0.44091,
+        "kind": "move",
+        "piece": "hunter_n",
+        "target": "empty",
+        "src": 33,
+        "dst": 34,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "deep": {
+        "action": 747,
+        "prior": 0.266779,
+        "visits": 225,
+        "q": 0.507655,
+        "kind": "capture",
+        "piece": "lumberjack",
+        "target": "tree",
+        "src": 12,
+        "dst": 19,
+        "legal": true,
+        "points": 2,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "evidence": {
+        "id": 533,
+        "game": 10,
+        "ply": 19,
+        "hidden": 31,
+        "draws": 32,
+        "side": "brown",
+        "phase": "opening",
+        "side_phase": "brown_opening",
+        "kind": "move_to_capture",
+        "exposure": "safe_to_safe",
+        "standing": "behind",
+        "final_choice": "other",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.875,
+          "deep": 0.875,
+          "delta": 0.0,
+          "se": 0.07446042464765881,
+          "improved": 4,
+          "worsened": 3,
+          "unchanged": 25,
+          "ci95": [
+            -0.48016139565996035,
+            0.48016139565996035
+          ],
+          "simultaneous_ci95": [
+            -0.6687028187521747,
+            0.6687028187521747
+          ]
+        },
+        "wins": {
+          "base": 0.84375,
+          "deep": 0.875,
+          "delta": 0.03125,
+          "se": 0.08381497239022508
+        },
+        "margin": {
+          "base": 22.15625,
+          "deep": 25.25,
+          "delta": 3.09375,
+          "se": 3.988228489173462
+        }
+      }
+    },
+    {
+      "id": 538,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0008020a0b0b0b080b000a0b0b090b090a090b0b0b02030609000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000102000000220204010706020c0000ff21ff1aff0202000f00",
+      "stage": "confirm",
+      "base": {
+        "action": 20,
+        "prior": 0.312453,
+        "visits": 91,
+        "q": -0.107849,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 20,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 1103,
+        "prior": 0.262855,
+        "visits": 97,
+        "q": -0.083104,
+        "kind": "move",
+        "piece": "pheasant",
+        "target": "empty",
+        "src": 25,
+        "dst": 24,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": true,
+        "safe": false,
+        "max_reply_points": 3
+      },
+      "evidence": {
+        "id": 538,
+        "game": 13,
+        "ply": 15,
+        "hidden": 34,
+        "draws": 32,
+        "side": "brown",
+        "phase": "opening",
+        "side_phase": "brown_opening",
+        "kind": "flip_to_move",
+        "exposure": "unknown_to_exposed",
+        "standing": "behind",
+        "final_choice": "other",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.5,
+          "deep": 0.328125,
+          "delta": -0.171875,
+          "se": 0.1113728820261308,
+          "improved": 5,
+          "worsened": 12,
+          "unchanged": 15,
+          "ci95": [
+            -0.6520363956599604,
+            0.30828639565996035
+          ],
+          "simultaneous_ci95": [
+            -0.8405778187521747,
+            0.49682781875217474
+          ]
+        },
+        "wins": {
+          "base": 0.4375,
+          "deep": 0.28125,
+          "delta": -0.15625,
+          "se": 0.11972225080873512
+        },
+        "margin": {
+          "base": -1.15625,
+          "deep": -8.4375,
+          "delta": -7.28125,
+          "se": 5.374715741733277
+        }
+      }
+    },
+    {
+      "id": 634,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b02000b0b0b0b0b0b020002050b0b080a0a010a0b0b0b0a080a09000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000103000000220103020705060a0000ff20ff21ff0401000f00",
+      "stage": "confirm",
+      "base": {
+        "action": 29,
+        "prior": 0.45856,
+        "visits": 161,
+        "q": -0.508786,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 29,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 17,
+        "prior": 0.233752,
+        "visits": 182,
+        "q": -0.455854,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 17,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "evidence": {
+        "id": 634,
+        "game": 61,
+        "ply": 15,
+        "hidden": 34,
+        "draws": 32,
+        "side": "brown",
+        "phase": "opening",
+        "side_phase": "brown_opening",
+        "kind": "flip_to_flip",
+        "exposure": "unknown_to_unknown",
+        "standing": "behind",
+        "final_choice": "base",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.4375,
+          "deep": 0.4375,
+          "delta": 0.0,
+          "se": 0.10040241611281235,
+          "improved": 6,
+          "worsened": 7,
+          "unchanged": 19,
+          "ci95": [
+            -0.48016139565996035,
+            0.48016139565996035
+          ],
+          "simultaneous_ci95": [
+            -0.6687028187521747,
+            0.6687028187521747
+          ]
+        },
+        "wins": {
+          "base": 0.40625,
+          "deep": 0.40625,
+          "delta": 0.0,
+          "se": 0.10040241611281235
+        },
+        "margin": {
+          "base": -4.03125,
+          "deep": -5.125,
+          "delta": -1.09375,
+          "se": 4.008649764380487
+        }
+      }
+    },
+    {
+      "id": 741,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b080b0b02000b0b010b0b0a0b080a090b020b0a0b0a000b0a0707000a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000010a0005001f01030105060609000122ffffffff0302001d00",
+      "stage": "confirm",
+      "base": {
+        "action": 18,
+        "prior": 0.188642,
+        "visits": 128,
+        "q": -0.103864,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 18,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 17,
+        "prior": 0.099286,
+        "visits": 141,
+        "q": -0.080484,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 17,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "evidence": {
+        "id": 741,
+        "game": 114,
+        "ply": 29,
+        "hidden": 31,
+        "draws": 32,
+        "side": "brown",
+        "phase": "opening",
+        "side_phase": "brown_opening",
+        "kind": "flip_to_flip",
+        "exposure": "unknown_to_unknown",
+        "standing": "behind",
+        "final_choice": "base",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.40625,
+          "deep": 0.453125,
+          "delta": 0.046875,
+          "se": 0.09619624336689675,
+          "improved": 11,
+          "worsened": 8,
+          "unchanged": 13,
+          "ci95": [
+            -0.43328639565996035,
+            0.5270363956599604
+          ],
+          "simultaneous_ci95": [
+            -0.6218278187521747,
+            0.7155778187521747
+          ]
+        },
+        "wins": {
+          "base": 0.28125,
+          "deep": 0.375,
+          "delta": 0.09375,
+          "se": 0.10394802322438876
+        },
+        "margin": {
+          "base": -7.8125,
+          "deep": -5.46875,
+          "delta": 2.34375,
+          "se": 4.459858908290131
+        }
+      }
+    },
+    {
+      "id": 742,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b01080b0b0b0b000a0a020b0b090a090b0b0b0b0b0a0a000b0009080100000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000010f0000001e0004020605030a0005ff2fff30ff0400002100",
+      "stage": "confirm",
+      "base": {
+        "action": 16,
+        "prior": 0.134122,
+        "visits": 48,
+        "q": -0.5296,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 16,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 34,
+        "prior": 0.008181,
+        "visits": 156,
+        "q": -0.411482,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 34,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "evidence": {
+        "id": 742,
+        "game": 115,
+        "ply": 33,
+        "hidden": 30,
+        "draws": 32,
+        "side": "brown",
+        "phase": "opening",
+        "side_phase": "brown_opening",
+        "kind": "flip_to_flip",
+        "exposure": "unknown_to_unknown",
+        "standing": "behind",
+        "final_choice": "deep",
+        "confidence": "under_25",
+        "score": {
+          "base": 0.359375,
+          "deep": 0.296875,
+          "delta": -0.0625,
+          "se": 0.10226763591106772,
+          "improved": 6,
+          "worsened": 9,
+          "unchanged": 17,
+          "ci95": [
+            -0.5426613956599604,
+            0.41766139565996035
+          ],
+          "simultaneous_ci95": [
+            -0.7312028187521747,
+            0.6062028187521747
+          ]
+        },
+        "wins": {
+          "base": 0.28125,
+          "deep": 0.28125,
+          "delta": 0.0,
+          "se": 0.10998533626601496
+        },
+        "margin": {
+          "base": -10.15625,
+          "deep": -14.96875,
+          "delta": -4.8125,
+          "se": 4.986359923055902
+        }
+      }
+    },
+    {
+      "id": 814,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b080b0b0b0b0b0b010b0b000b020a000007000b0b020a0a00080b0b00000b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000010f000a001f0104010603060a0000ff2cff25ff0301002100",
+      "stage": "confirm",
+      "base": {
+        "action": 139,
+        "prior": 0.110614,
+        "visits": 96,
+        "q": 0.3712,
+        "kind": "move",
+        "piece": "pheasant",
+        "target": "empty",
+        "src": 41,
+        "dst": 27,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": true,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "deep": {
+        "action": 21,
+        "prior": 0.118267,
+        "visits": 158,
+        "q": 0.383166,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 21,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "evidence": {
+        "id": 814,
+        "game": 151,
+        "ply": 33,
+        "hidden": 31,
+        "draws": 32,
+        "side": "brown",
+        "phase": "opening",
+        "side_phase": "brown_opening",
+        "kind": "move_to_flip",
+        "exposure": "safe_to_unknown",
+        "standing": "behind",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.484375,
+          "deep": 0.5625,
+          "delta": 0.078125,
+          "se": 0.10314943503277488,
+          "improved": 10,
+          "worsened": 6,
+          "unchanged": 16,
+          "ci95": [
+            -0.40203639565996035,
+            0.5582863956599604
+          ],
+          "simultaneous_ci95": [
+            -0.5905778187521747,
+            0.7468278187521747
+          ]
+        },
+        "wins": {
+          "base": 0.40625,
+          "deep": 0.53125,
+          "delta": 0.125,
+          "se": 0.10766959615176361
+        },
+        "margin": {
+          "base": -0.625,
+          "deep": 1.625,
+          "delta": 2.25,
+          "se": 3.923409889533634
+        }
+      }
+    },
+    {
+      "id": 852,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b000b0b0b0b0b0a0b0b0b0b0b0b0a0a070b090b0b0b01080709000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000100000000270106020607050c000029ffffffff0102000900",
+      "stage": "confirm",
+      "base": {
+        "action": 31,
+        "prior": 0.362604,
+        "visits": 159,
+        "q": 0.427117,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 31,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 36,
+        "prior": 0.190706,
+        "visits": 180,
+        "q": 0.467211,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 36,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "evidence": {
+        "id": 852,
+        "game": 170,
+        "ply": 9,
+        "hidden": 39,
+        "draws": 32,
+        "side": "brown",
+        "phase": "opening",
+        "side_phase": "brown_opening",
+        "kind": "flip_to_flip",
+        "exposure": "unknown_to_unknown",
+        "standing": "tied",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.8125,
+          "deep": 0.546875,
+          "delta": -0.265625,
+          "se": 0.08089835505624604,
+          "improved": 1,
+          "worsened": 10,
+          "unchanged": 21,
+          "ci95": [
+            -0.7457863956599604,
+            0.21453639565996035
+          ],
+          "simultaneous_ci95": [
+            -0.9343278187521747,
+            0.40307781875217474
+          ]
+        },
+        "wins": {
+          "base": 0.78125,
+          "deep": 0.5,
+          "delta": -0.28125,
+          "se": 0.08075219711382271
+        },
+        "margin": {
+          "base": 22.09375,
+          "deep": 6.03125,
+          "delta": -16.0625,
+          "se": 5.839060888229511
+        }
+      }
+    },
+    {
+      "id": 972,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b000b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000001000000002f0206020708070f0000ffffffffff0001000100",
+      "stage": "confirm",
+      "base": {
+        "action": 21,
+        "prior": 0.231165,
+        "visits": 126,
+        "q": 0.029684,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 21,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 45,
+        "prior": 0.263999,
+        "visits": 148,
+        "q": 0.031032,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 45,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "evidence": {
+        "id": 972,
+        "game": 230,
+        "ply": 1,
+        "hidden": 47,
+        "draws": 32,
+        "side": "brown",
+        "phase": "opening",
+        "side_phase": "brown_opening",
+        "kind": "flip_to_flip",
+        "exposure": "unknown_to_unknown",
+        "standing": "tied",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.359375,
+          "deep": 0.421875,
+          "delta": 0.0625,
+          "se": 0.09721422138097736,
+          "improved": 7,
+          "worsened": 7,
+          "unchanged": 18,
+          "ci95": [
+            -0.41766139565996035,
+            0.5426613956599604
+          ],
+          "simultaneous_ci95": [
+            -0.6062028187521747,
+            0.7312028187521747
+          ]
+        },
+        "wins": {
+          "base": 0.3125,
+          "deep": 0.375,
+          "delta": 0.0625,
+          "se": 0.10941099638076722
+        },
+        "margin": {
+          "base": -5.5625,
+          "deep": -3.53125,
+          "delta": 2.03125,
+          "se": 5.0757337732286105
+        }
+      }
+    },
+    {
+      "id": 992,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b000b0b0b0b0b0b0b0b0b0b0b0b0b0b0b090a0b0b03030a0a08000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000100000000290206000807060c0000ffffffffff0002000700",
+      "stage": "confirm",
+      "base": {
+        "action": 38,
+        "prior": 0.324552,
+        "visits": 131,
+        "q": 0.166872,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 38,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 437,
+        "prior": 0.203099,
+        "visits": 230,
+        "q": 0.219331,
+        "kind": "capture",
+        "piece": "lumberjack",
+        "target": "tree",
+        "src": 45,
+        "dst": 46,
+        "legal": true,
+        "points": 2,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "evidence": {
+        "id": 992,
+        "game": 240,
+        "ply": 7,
+        "hidden": 41,
+        "draws": 32,
+        "side": "brown",
+        "phase": "opening",
+        "side_phase": "brown_opening",
+        "kind": "flip_to_capture",
+        "exposure": "unknown_to_safe",
+        "standing": "tied",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.4375,
+          "deep": 0.5,
+          "delta": 0.0625,
+          "se": 0.10708283649104434,
+          "improved": 10,
+          "worsened": 6,
+          "unchanged": 16,
+          "ci95": [
+            -0.41766139565996035,
+            0.5426613956599604
+          ],
+          "simultaneous_ci95": [
+            -0.6062028187521747,
+            0.7312028187521747
+          ]
+        },
+        "wins": {
+          "base": 0.375,
+          "deep": 0.46875,
+          "delta": 0.09375,
+          "se": 0.12180907025658719
+        },
+        "margin": {
+          "base": -2.15625,
+          "deep": -3.0625,
+          "delta": -0.90625,
+          "se": 6.282232911379725
+        }
+      }
+    },
+    {
+      "id": 1132,
+      "public_state": "0b0b0b020a02000b0b030b0a000a0b0b000b0a00050b0000070001000800000008050000030b0b0009080000020600000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000114001f000c00020003020203000720ffffffff0406005f00",
+      "stage": "confirm",
+      "base": {
+        "action": 425,
+        "prior": 0.318195,
+        "visits": 65,
+        "q": 0.369022,
+        "kind": "move",
+        "piece": "hunter_e",
+        "target": "empty",
+        "src": 33,
+        "dst": 34,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "deep": {
+        "action": 775,
+        "prior": 0.015117,
+        "visits": 117,
+        "q": 0.541936,
+        "kind": "move",
+        "piece": "duck",
+        "target": "empty",
+        "src": 40,
+        "dst": 47,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": true,
+        "safe": true,
+        "max_reply_points": 5
+      },
+      "evidence": {
+        "id": 1132,
+        "game": 134,
+        "ply": 95,
+        "hidden": 12,
+        "draws": 32,
+        "side": "brown",
+        "phase": "middle",
+        "side_phase": "brown_middle",
+        "kind": "move_to_move",
+        "exposure": "safe_to_safe",
+        "standing": "ahead",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.65625,
+          "deep": 0.625,
+          "delta": -0.03125,
+          "se": 0.10272864937896246,
+          "improved": 6,
+          "worsened": 6,
+          "unchanged": 20,
+          "ci95": [
+            -0.5114113956599604,
+            0.44891139565996035
+          ],
+          "simultaneous_ci95": [
+            -0.6999528187521747,
+            0.6374528187521747
+          ]
+        },
+        "wins": {
+          "base": 0.625,
+          "deep": 0.625,
+          "delta": 0.0,
+          "se": 0.10998533626601496
+        },
+        "margin": {
+          "base": 7.375,
+          "deep": 5.125,
+          "delta": -2.25,
+          "se": 3.0844955670621093
+        }
+      }
+    },
+    {
+      "id": 1139,
+      "public_state": "0a0b0b020b0b0b08090b09000b0b070a000200000b08080a000200000a0a020a01000b0a0a0a090000020a00000000000700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000011f000b000a010101040002010000ff27ff20ff060200bf00",
+      "stage": "confirm",
+      "base": {
+        "action": 773,
+        "prior": 0.101153,
+        "visits": 50,
+        "q": -0.894098,
+        "kind": "move",
+        "piece": "duck",
+        "target": "empty",
+        "src": 38,
+        "dst": 45,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": true,
+        "safe": true,
+        "max_reply_points": 2
+      },
+      "deep": {
+        "action": 479,
+        "prior": 0.095094,
+        "visits": 68,
+        "q": -0.873909,
+        "kind": "move",
+        "piece": "duck",
+        "target": "empty",
+        "src": 38,
+        "dst": 40,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": true,
+        "safe": false,
+        "max_reply_points": 2
+      },
+      "evidence": {
+        "id": 1139,
+        "game": 175,
+        "ply": 191,
+        "hidden": 10,
+        "draws": 32,
+        "side": "brown",
+        "phase": "middle",
+        "side_phase": "brown_middle",
+        "kind": "move_to_move",
+        "exposure": "safe_to_exposed",
+        "standing": "behind",
+        "final_choice": "deep",
+        "confidence": "under_25",
+        "score": {
+          "base": 0.078125,
+          "deep": 0.515625,
+          "delta": 0.4375,
+          "se": 0.07360942041745436,
+          "improved": 21,
+          "worsened": 1,
+          "unchanged": 10,
+          "ci95": [
+            -0.042661395659960355,
+            0.9176613956599604
+          ],
+          "simultaneous_ci95": [
+            -0.23120281875217474,
+            1.0
+          ]
+        },
+        "wins": {
+          "base": 0.0625,
+          "deep": 0.3125,
+          "delta": 0.25,
+          "se": 0.07777137710478188
+        },
+        "margin": {
+          "base": -23.0,
+          "deep": 2.6875,
+          "delta": 25.6875,
+          "se": 3.3927809687058934
+        }
+      }
+    },
+    {
+      "id": 1140,
+      "public_state": "0b0b0b020a08080b0b0b0b0b080509080b0b0b090900000b000b060a0a01080008030b0b00000400000b0b0b0b0b020a0a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000010a000a001401040103020405000220ff28ff260304008d00",
+      "stage": "confirm",
+      "base": {
+        "action": 34,
+        "prior": 0.090263,
+        "visits": 88,
+        "q": -0.186875,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 34,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 430,
+        "prior": 0.164084,
+        "visits": 105,
+        "q": -0.200605,
+        "kind": "move",
+        "piece": "hunter_n",
+        "target": "empty",
+        "src": 38,
+        "dst": 39,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "evidence": {
+        "id": 1140,
+        "game": 178,
+        "ply": 141,
+        "hidden": 20,
+        "draws": 32,
+        "side": "brown",
+        "phase": "middle",
+        "side_phase": "brown_middle",
+        "kind": "flip_to_move",
+        "exposure": "unknown_to_safe",
+        "standing": "tied",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.46875,
+          "deep": 0.421875,
+          "delta": -0.046875,
+          "se": 0.11526480513330752,
+          "improved": 6,
+          "worsened": 8,
+          "unchanged": 18,
+          "ci95": [
+            -0.5270363956599604,
+            0.43328639565996035
+          ],
+          "simultaneous_ci95": [
+            -0.7155778187521747,
+            0.6218278187521747
+          ]
+        },
+        "wins": {
+          "base": 0.4375,
+          "deep": 0.40625,
+          "delta": -0.03125,
+          "se": 0.11433869289767302
+        },
+        "margin": {
+          "base": -2.5,
+          "deep": -1.90625,
+          "delta": 0.59375,
+          "se": 5.263971305127876
+        }
+      }
+    },
+    {
+      "id": 1157,
+      "public_state": "0b0a0b0b0b0b0b0b040b090b0b0b0900070a0a0b00050307090500000b0b0a0a0a0a020b00000a0b00000b00010201000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000111000e0011000301010402060006ff250f2c160406004500",
+      "stage": "confirm",
+      "base": {
+        "action": 29,
+        "prior": 0.332938,
+        "visits": 98,
+        "q": 0.580372,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 29,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 1143,
+        "prior": 0.104355,
+        "visits": 218,
+        "q": 0.683412,
+        "kind": "capture",
+        "piece": "hunter_w",
+        "target": "duck",
+        "src": 16,
+        "dst": 14,
+        "legal": true,
+        "points": 2,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "evidence": {
+        "id": 1157,
+        "game": 244,
+        "ply": 69,
+        "hidden": 17,
+        "draws": 32,
+        "side": "brown",
+        "phase": "middle",
+        "side_phase": "brown_middle",
+        "kind": "flip_to_capture",
+        "exposure": "unknown_to_safe",
+        "standing": "behind",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.546875,
+          "deep": 0.9375,
+          "delta": 0.390625,
+          "se": 0.08320197139704587,
+          "improved": 14,
+          "worsened": 0,
+          "unchanged": 18,
+          "ci95": [
+            -0.08953639565996035,
+            0.8707863956599604
+          ],
+          "simultaneous_ci95": [
+            -0.27807781875217474,
+            1.0
+          ]
+        },
+        "wins": {
+          "base": 0.5,
+          "deep": 0.9375,
+          "delta": 0.4375,
+          "se": 0.08909830562090465
+        },
+        "margin": {
+          "base": 6.75,
+          "deep": 24.03125,
+          "delta": 17.28125,
+          "se": 3.9887023859634247
+        }
+      }
+    },
+    {
+      "id": 1218,
+      "public_state": "0b00020a00000b0b030a0100000005060a02000b0b09040a0002020a0b0b02020600000b0b000100000a0b0b0000000307000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000119000f000b000000010403030000ffff01ff080807004600",
+      "stage": "confirm",
+      "base": {
+        "action": 19,
+        "prior": 0.208441,
+        "visits": 82,
+        "q": 0.735516,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 19,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 6,
+        "prior": 0.155506,
+        "visits": 100,
+        "q": 0.769027,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 6,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "evidence": {
+        "id": 1218,
+        "game": 218,
+        "ply": 70,
+        "hidden": 11,
+        "draws": 32,
+        "side": "blue",
+        "phase": "middle",
+        "side_phase": "blue_middle",
+        "kind": "flip_to_flip",
+        "exposure": "unknown_to_unknown",
+        "standing": "ahead",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.328125,
+          "deep": 0.34375,
+          "delta": 0.015625,
+          "se": 0.10645586081761471,
+          "improved": 6,
+          "worsened": 6,
+          "unchanged": 20,
+          "ci95": [
+            -0.46453639565996035,
+            0.49578639565996035
+          ],
+          "simultaneous_ci95": [
+            -0.6530778187521747,
+            0.6843278187521747
+          ]
+        },
+        "wins": {
+          "base": 0.3125,
+          "deep": 0.34375,
+          "delta": 0.03125,
+          "se": 0.10515325796802646
+        },
+        "margin": {
+          "base": -2.125,
+          "deep": -0.65625,
+          "delta": 1.46875,
+          "se": 2.559763241556254
+        }
+      }
+    },
+    {
+      "id": 1310,
+      "public_state": "0b0b0a0a0b0b0b0b0b0b040b0b0b0b0b090b080b0b07000b000b010a0b0b020a0000020a0a0a0b0203000a090a0800000700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010b00050015010301050204050000ff212f1a280404003400",
+      "stage": "confirm",
+      "base": {
+        "action": 1112,
+        "prior": 0.436374,
+        "visits": 70,
+        "q": 0.291163,
+        "kind": "move",
+        "piece": "fox",
+        "target": "empty",
+        "src": 34,
+        "dst": 33,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 3
+      },
+      "deep": {
+        "action": 769,
+        "prior": 0.038617,
+        "visits": 306,
+        "q": 0.49105,
+        "kind": "move",
+        "piece": "fox",
+        "target": "empty",
+        "src": 34,
+        "dst": 41,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 3
+      },
+      "evidence": {
+        "id": 1310,
+        "game": 34,
+        "ply": 52,
+        "hidden": 21,
+        "draws": 32,
+        "side": "blue",
+        "phase": "middle",
+        "side_phase": "blue_middle",
+        "kind": "move_to_move",
+        "exposure": "safe_to_safe",
+        "standing": "ahead",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.390625,
+          "deep": 0.734375,
+          "delta": 0.34375,
+          "se": 0.09898043754262269,
+          "improved": 15,
+          "worsened": 3,
+          "unchanged": 14,
+          "ci95": [
+            -0.13641139565996035,
+            0.8239113956599604
+          ],
+          "simultaneous_ci95": [
+            -0.32495281875217474,
+            1.0
+          ]
+        },
+        "wins": {
+          "base": 0.375,
+          "deep": 0.625,
+          "delta": 0.25,
+          "se": 0.10998533626601496
+        },
+        "margin": {
+          "base": -6.03125,
+          "deep": 12.90625,
+          "delta": 18.9375,
+          "se": 4.076866656376066
+        }
+      }
+    },
+    {
+      "id": 1315,
+      "public_state": "0b0b0b0b0b0b0a0b0b0b0b0b090b0b0b0b0b0a030b0b0b0b070a040a0b0b0b060200000b0001000a05000b0b020a0b0a030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001030006001b010400040704070003ff2426251f0306001e00",
+      "stage": "confirm",
+      "base": {
+        "action": 30,
+        "prior": 0.47997,
+        "visits": 40,
+        "q": -0.348407,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 30,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 429,
+        "prior": 0.027038,
+        "visits": 432,
+        "q": 0.048792,
+        "kind": "move",
+        "piece": "bear",
+        "target": "empty",
+        "src": 37,
+        "dst": 38,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 2
+      },
+      "evidence": {
+        "id": 1315,
+        "game": 50,
+        "ply": 30,
+        "hidden": 27,
+        "draws": 32,
+        "side": "blue",
+        "phase": "middle",
+        "side_phase": "blue_middle",
+        "kind": "flip_to_move",
+        "exposure": "unknown_to_safe",
+        "standing": "behind",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.265625,
+          "deep": 0.59375,
+          "delta": 0.328125,
+          "se": 0.11581011772265618,
+          "improved": 15,
+          "worsened": 4,
+          "unchanged": 13,
+          "ci95": [
+            -0.15203639565996035,
+            0.8082863956599604
+          ],
+          "simultaneous_ci95": [
+            -0.34057781875217474,
+            0.9968278187521747
+          ]
+        },
+        "wins": {
+          "base": 0.25,
+          "deep": 0.5625,
+          "delta": 0.3125,
+          "se": 0.11392467092408602
+        },
+        "margin": {
+          "base": -21.71875,
+          "deep": 3.53125,
+          "delta": 25.25,
+          "se": 5.808954433708636
+        }
+      }
+    },
+    {
+      "id": 1322,
+      "public_state": "0a08080a0a00000b060b0a0007000b00010a02020a0a0b00080b03000b0b0b020000000b0b0b0000060a0b0b0b0000000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000117000f000e010201040103020000ffff21ff1a0404004c00",
+      "stage": "confirm",
+      "base": {
+        "action": 80,
+        "prior": 0.330762,
+        "visits": 124,
+        "q": 0.037232,
+        "kind": "capture",
+        "piece": "fox",
+        "target": "pheasant",
+        "src": 31,
+        "dst": 24,
+        "legal": true,
+        "points": 3,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "deep": {
+        "action": 9,
+        "prior": 0.286251,
+        "visits": 329,
+        "q": 0.102019,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 9,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "evidence": {
+        "id": 1322,
+        "game": 83,
+        "ply": 76,
+        "hidden": 14,
+        "draws": 32,
+        "side": "blue",
+        "phase": "middle",
+        "side_phase": "blue_middle",
+        "kind": "capture_to_flip",
+        "exposure": "safe_to_unknown",
+        "standing": "ahead",
+        "final_choice": "deep",
+        "confidence": "50_to_under_75",
+        "score": {
+          "base": 0.46875,
+          "deep": 0.59375,
+          "delta": 0.125,
+          "se": 0.08980265101338744,
+          "improved": 9,
+          "worsened": 4,
+          "unchanged": 19,
+          "ci95": [
+            -0.35516139565996035,
+            0.6051613956599604
+          ],
+          "simultaneous_ci95": [
+            -0.5437028187521747,
+            0.7937028187521747
+          ]
+        },
+        "wins": {
+          "base": 0.4375,
+          "deep": 0.53125,
+          "delta": 0.09375,
+          "se": 0.10394802322438876
+        },
+        "margin": {
+          "base": 0.8125,
+          "deep": 4.21875,
+          "delta": 3.40625,
+          "se": 2.8394042476996537
+        }
+      }
+    },
+    {
+      "id": 1353,
+      "public_state": "0b0b0a0b0b0b0b0000000a0b0b0b0a0b020a000000070a0702000205070200000000000a0005000000000b000302030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000112001d000b020000030202020004ff241e1d250507005c00",
+      "stage": "confirm",
+      "base": {
+        "action": 421,
+        "prior": 0.390948,
+        "visits": 156,
+        "q": -0.622852,
+        "kind": "move",
+        "piece": "fox",
+        "target": "empty",
+        "src": 29,
+        "dst": 30,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "deep": {
+        "action": 143,
+        "prior": 0.121584,
+        "visits": 294,
+        "q": -0.556587,
+        "kind": "move",
+        "piece": "fox",
+        "target": "empty",
+        "src": 45,
+        "dst": 31,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "evidence": {
+        "id": 1353,
+        "game": 171,
+        "ply": 92,
+        "hidden": 11,
+        "draws": 32,
+        "side": "blue",
+        "phase": "middle",
+        "side_phase": "blue_middle",
+        "kind": "move_to_move",
+        "exposure": "safe_to_safe",
+        "standing": "behind",
+        "final_choice": "deep",
+        "confidence": "50_to_under_75",
+        "score": {
+          "base": 0.078125,
+          "deep": 0.171875,
+          "delta": 0.09375,
+          "se": 0.07253162547157195,
+          "improved": 5,
+          "worsened": 2,
+          "unchanged": 25,
+          "ci95": [
+            -0.38641139565996035,
+            0.5739113956599604
+          ],
+          "simultaneous_ci95": [
+            -0.5749528187521747,
+            0.7624528187521747
+          ]
+        },
+        "wins": {
+          "base": 0.0625,
+          "deep": 0.15625,
+          "delta": 0.09375,
+          "se": 0.0689695906576505
+        },
+        "margin": {
+          "base": -29.3125,
+          "deep": -17.90625,
+          "delta": 11.40625,
+          "se": 4.295501063331336
+        }
+      }
+    },
+    {
+      "id": 1417,
+      "public_state": "0b040b0a0a0b0b0700000a0a0b0b0a0a0a020a020b0b0a0000010b0b00000002090b0b000002010a0a090a0000020b09090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000001160008000d000102050101030001ff18ff19ff070200e100",
+      "stage": "confirm",
+      "base": {
+        "action": 27,
+        "prior": 0.077684,
+        "visits": 35,
+        "q": -0.468792,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 27,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 399,
+        "prior": 0.104881,
+        "visits": 90,
+        "q": -0.432024,
+        "kind": "move",
+        "piece": "hunter_w",
+        "target": "empty",
+        "src": 7,
+        "dst": 8,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 2
+      },
+      "evidence": {
+        "id": 1417,
+        "game": 177,
+        "ply": 225,
+        "hidden": 13,
+        "draws": 32,
+        "side": "brown",
+        "phase": "middle",
+        "side_phase": "brown_middle",
+        "kind": "flip_to_move",
+        "exposure": "unknown_to_safe",
+        "standing": "behind",
+        "final_choice": "deep",
+        "confidence": "under_25",
+        "score": {
+          "base": 0.140625,
+          "deep": 0.140625,
+          "delta": 0.0,
+          "se": 0.08695104295503155,
+          "improved": 5,
+          "worsened": 4,
+          "unchanged": 23,
+          "ci95": [
+            -0.48016139565996035,
+            0.48016139565996035
+          ],
+          "simultaneous_ci95": [
+            -0.6687028187521747,
+            0.6687028187521747
+          ]
+        },
+        "wins": {
+          "base": 0.125,
+          "deep": 0.09375,
+          "delta": -0.03125,
+          "se": 0.08381497239022508
+        },
+        "margin": {
+          "base": -16.65625,
+          "deep": -12.75,
+          "delta": 3.90625,
+          "se": 3.507296362182332
+        }
+      }
+    },
+    {
+      "id": 1458,
+      "public_state": "0000000000000a0002010a00000b00020b0a00070a0b020b040a000b0b0b0a0400000a0b0b0b000a04080b0b0b0a0a0a0a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001190016000d010101020302030047ff070c0813040400da00",
+      "stage": "confirm",
+      "base": {
+        "action": 57,
+        "prior": 0.63395,
+        "visits": 67,
+        "q": -0.136907,
+        "kind": "move",
+        "piece": "fox",
+        "target": "empty",
+        "src": 8,
+        "dst": 1,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "deep": {
+        "action": 21,
+        "prior": 0.020704,
+        "visits": 397,
+        "q": 0.178686,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 21,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "evidence": {
+        "id": 1458,
+        "game": 116,
+        "ply": 218,
+        "hidden": 13,
+        "draws": 32,
+        "side": "blue",
+        "phase": "middle",
+        "side_phase": "blue_middle",
+        "kind": "move_to_flip",
+        "exposure": "safe_to_unknown",
+        "standing": "ahead",
+        "final_choice": "deep",
+        "confidence": "50_to_under_75",
+        "score": {
+          "base": 0.5,
+          "deep": 0.515625,
+          "delta": 0.015625,
+          "se": 0.08834378583673975,
+          "improved": 16,
+          "worsened": 15,
+          "unchanged": 1,
+          "ci95": [
+            -0.46453639565996035,
+            0.49578639565996035
+          ],
+          "simultaneous_ci95": [
+            -0.6530778187521747,
+            0.6843278187521747
+          ]
+        },
+        "wins": {
+          "base": 0.0,
+          "deep": 0.5,
+          "delta": 0.5,
+          "se": 0.08980265101338744
+        },
+        "margin": {
+          "base": 3.0,
+          "deep": -1.09375,
+          "delta": -4.09375,
+          "se": 3.0411689228549452
+        }
+      }
+    },
+    {
+      "id": 1490,
+      "public_state": "0a060a0a080b0b000a00010a0a0b0000000a0200000b0402000b02050b0206020a0b0b0b0b0a060200000b0b03000000050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001170010000c000000020303040000ff132d1a2c0707004400",
+      "stage": "confirm",
+      "base": {
+        "action": 25,
+        "prior": 0.150914,
+        "visits": 16,
+        "q": 0.154948,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 25,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 1088,
+        "prior": 0.02785,
+        "visits": 399,
+        "q": 0.573031,
+        "kind": "move",
+        "piece": "bear",
+        "target": "empty",
+        "src": 10,
+        "dst": 9,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 2
+      },
+      "evidence": {
+        "id": 1490,
+        "game": 250,
+        "ply": 68,
+        "hidden": 12,
+        "draws": 32,
+        "side": "blue",
+        "phase": "middle",
+        "side_phase": "blue_middle",
+        "kind": "flip_to_move",
+        "exposure": "unknown_to_safe",
+        "standing": "ahead",
+        "final_choice": "deep",
+        "confidence": "under_25",
+        "score": {
+          "base": 0.53125,
+          "deep": 0.921875,
+          "delta": 0.390625,
+          "se": 0.1046653051821422,
+          "improved": 15,
+          "worsened": 3,
+          "unchanged": 14,
+          "ci95": [
+            -0.08953639565996035,
+            0.8707863956599604
+          ],
+          "simultaneous_ci95": [
+            -0.27807781875217474,
+            1.0
+          ]
+        },
+        "wins": {
+          "base": 0.5,
+          "deep": 0.90625,
+          "delta": 0.40625,
+          "se": 0.10868880369378943
+        },
+        "margin": {
+          "base": 5.6875,
+          "deep": 14.21875,
+          "delta": 8.53125,
+          "se": 3.628678438172951
+        }
+      }
+    },
+    {
+      "id": 1502,
+      "public_state": "000602000a0b0b00000b0a0b0b0b0900030b0b0b0b07090500000b0b0a060000030b0b0b000b020105000b0b0b00000a0500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000010700190013010200020602060001ff2e0f27100308004700",
+      "stage": "confirm",
+      "base": {
+        "action": 1110,
+        "prior": 0.339534,
+        "visits": 97,
+        "q": 0.715,
+        "kind": "move",
+        "piece": "lumberjack",
+        "target": "empty",
+        "src": 32,
+        "dst": 31,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 5
+      },
+      "deep": {
+        "action": 834,
+        "prior": 0.065182,
+        "visits": 132,
+        "q": 0.827137,
+        "kind": "capture",
+        "piece": "hunter_s",
+        "target": "duck",
+        "src": 1,
+        "dst": 22,
+        "legal": true,
+        "points": 2,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 5
+      },
+      "evidence": {
+        "id": 1502,
+        "game": 78,
+        "ply": 71,
+        "hidden": 19,
+        "draws": 32,
+        "side": "brown",
+        "phase": "middle",
+        "side_phase": "brown_middle",
+        "kind": "move_to_capture",
+        "exposure": "safe_to_safe",
+        "standing": "ahead",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.9375,
+          "deep": 1.0,
+          "delta": 0.0625,
+          "se": 0.04347552147751577,
+          "improved": 2,
+          "worsened": 0,
+          "unchanged": 30,
+          "ci95": [
+            -0.41766139565996035,
+            0.5426613956599604
+          ],
+          "simultaneous_ci95": [
+            -0.6062028187521747,
+            0.7312028187521747
+          ]
+        },
+        "wins": {
+          "base": 0.9375,
+          "deep": 1.0,
+          "delta": 0.0625,
+          "se": 0.04347552147751577
+        },
+        "margin": {
+          "base": 23.90625,
+          "deep": 34.4375,
+          "delta": 10.53125,
+          "se": 5.383289626953141
+        }
+      }
+    },
+    {
+      "id": 1586,
+      "public_state": "0b0b0b0b0b0a000b0b0b0b0b0b000b0b0b0b0b09010b0b0b030100090407000000090a0b0b0b0b0002050b0b0b0b070a0a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001080010001b0003010305040b0003ff1a20192e0305002000",
+      "stage": "confirm",
+      "base": {
+        "action": 1103,
+        "prior": 0.579929,
+        "visits": 160,
+        "q": -0.157114,
+        "kind": "capture",
+        "piece": "bear",
+        "target": "lumberjack",
+        "src": 25,
+        "dst": 24,
+        "legal": true,
+        "points": 5,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "deep": {
+        "action": 760,
+        "prior": 0.175835,
+        "visits": 319,
+        "q": -0.052835,
+        "kind": "move",
+        "piece": "bear",
+        "target": "empty",
+        "src": 25,
+        "dst": 32,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "evidence": {
+        "id": 1586,
+        "game": 118,
+        "ply": 32,
+        "hidden": 27,
+        "draws": 32,
+        "side": "blue",
+        "phase": "middle",
+        "side_phase": "blue_middle",
+        "kind": "capture_to_move",
+        "exposure": "safe_to_safe",
+        "standing": "behind",
+        "final_choice": "deep",
+        "confidence": "50_to_under_75",
+        "score": {
+          "base": 0.3125,
+          "deep": 0.75,
+          "delta": 0.4375,
+          "se": 0.08909830562090465,
+          "improved": 16,
+          "worsened": 1,
+          "unchanged": 15,
+          "ci95": [
+            -0.042661395659960355,
+            0.9176613956599604
+          ],
+          "simultaneous_ci95": [
+            -0.23120281875217474,
+            1.0
+          ]
+        },
+        "wins": {
+          "base": 0.25,
+          "deep": 0.71875,
+          "delta": 0.46875,
+          "se": 0.10024541458421572
+        },
+        "margin": {
+          "base": -6.9375,
+          "deep": 8.375,
+          "delta": 15.3125,
+          "se": 3.803234377982899
+        }
+      }
+    },
+    {
+      "id": 1649,
+      "public_state": "0b0b0b0b0b0b0a0b0b0b05000a0a0b0b0b02010b0b0b080b0508090b0b0a0202060109000a000200000b060b000a0a000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000010d00090014000202020205070001ff28ff21ff0604003500",
+      "stage": "confirm",
+      "base": {
+        "action": 767,
+        "prior": 0.629842,
+        "visits": 170,
+        "q": -0.413416,
+        "kind": "move",
+        "piece": "hunter_s",
+        "target": "empty",
+        "src": 32,
+        "dst": 39,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "deep": {
+        "action": 91,
+        "prior": 0.028387,
+        "visits": 192,
+        "q": -0.295695,
+        "kind": "move",
+        "piece": "hunter_s",
+        "target": "empty",
+        "src": 42,
+        "dst": 35,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 5
+      },
+      "evidence": {
+        "id": 1649,
+        "game": 168,
+        "ply": 53,
+        "hidden": 20,
+        "draws": 32,
+        "side": "brown",
+        "phase": "middle",
+        "side_phase": "brown_middle",
+        "kind": "move_to_move",
+        "exposure": "safe_to_safe",
+        "standing": "behind",
+        "final_choice": "deep",
+        "confidence": "75_plus",
+        "score": {
+          "base": 0.0,
+          "deep": 0.09375,
+          "delta": 0.09375,
+          "se": 0.04729316171669314,
+          "improved": 4,
+          "worsened": 0,
+          "unchanged": 28,
+          "ci95": [
+            -0.38641139565996035,
+            0.5739113956599604
+          ],
+          "simultaneous_ci95": [
+            -0.5749528187521747,
+            0.7624528187521747
+          ]
+        },
+        "wins": {
+          "base": 0.0,
+          "deep": 0.0625,
+          "delta": 0.0625,
+          "se": 0.04347552147751577
+        },
+        "margin": {
+          "base": -23.84375,
+          "deep": -22.5625,
+          "delta": 1.28125,
+          "se": 3.4557205888651428
+        }
+      }
+    },
+    {
+      "id": 1848,
+      "public_state": "0b0b0a010a0b0a0b0b000a0200000b0a04050000000a020200070b040b030a010a0a000b0b000a0a0a000b0a00020a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000113000f000b000001040401010000ffffffffff0605004700",
+      "stage": "confirm",
+      "base": {
+        "action": 8,
+        "prior": 0.06333,
+        "visits": 45,
+        "q": 0.471002,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 8,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 65,
+        "prior": 0.064682,
+        "visits": 103,
+        "q": 0.569684,
+        "kind": "move",
+        "piece": "hunter_n",
+        "target": "empty",
+        "src": 16,
+        "dst": 9,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "evidence": {
+        "id": 1848,
+        "game": 68,
+        "ply": 71,
+        "hidden": 11,
+        "draws": 32,
+        "side": "brown",
+        "phase": "middle",
+        "side_phase": "brown_middle",
+        "kind": "flip_to_move",
+        "exposure": "unknown_to_safe",
+        "standing": "behind",
+        "final_choice": "deep",
+        "confidence": "under_25",
+        "score": {
+          "base": 0.546875,
+          "deep": 0.3125,
+          "delta": -0.234375,
+          "se": 0.0952087450874605,
+          "improved": 4,
+          "worsened": 12,
+          "unchanged": 16,
+          "ci95": [
+            -0.7145363956599604,
+            0.24578639565996035
+          ],
+          "simultaneous_ci95": [
+            -0.9030778187521747,
+            0.43432781875217474
+          ]
+        },
+        "wins": {
+          "base": 0.5,
+          "deep": 0.25,
+          "delta": -0.25,
+          "se": 0.10998533626601496
+        },
+        "margin": {
+          "base": 2.65625,
+          "deep": -1.15625,
+          "delta": -3.8125,
+          "se": 1.961544353309402
+        }
+      }
+    },
+    {
+      "id": 1888,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0a02040b0b0b00060a020b0b0b030002030b0b0b090002000b0b0b0b00010a0b0b0b0b000a0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010a0004001c0101000507050900001fffffffff0604002400",
+      "stage": "confirm",
+      "base": {
+        "action": 5,
+        "prior": 0.34926,
+        "visits": 83,
+        "q": -0.524377,
+        "kind": "flip",
+        "piece": null,
+        "target": "face_down",
+        "src": null,
+        "dst": 5,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": null,
+        "max_reply_points": null
+      },
+      "deep": {
+        "action": 1160,
+        "prior": 0.211837,
+        "visits": 396,
+        "q": -0.39188,
+        "kind": "capture",
+        "piece": "fox",
+        "target": "duck",
+        "src": 33,
+        "dst": 31,
+        "legal": true,
+        "points": 2,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "evidence": {
+        "id": 1888,
+        "game": 132,
+        "ply": 36,
+        "hidden": 28,
+        "draws": 32,
+        "side": "blue",
+        "phase": "middle",
+        "side_phase": "blue_middle",
+        "kind": "flip_to_capture",
+        "exposure": "unknown_to_safe",
+        "standing": "ahead",
+        "final_choice": "deep",
+        "confidence": "50_to_under_75",
+        "score": {
+          "base": 0.578125,
+          "deep": 0.65625,
+          "delta": 0.078125,
+          "se": 0.11023566900860261,
+          "improved": 9,
+          "worsened": 7,
+          "unchanged": 16,
+          "ci95": [
+            -0.40203639565996035,
+            0.5582863956599604
+          ],
+          "simultaneous_ci95": [
+            -0.5905778187521747,
+            0.7468278187521747
+          ]
+        },
+        "wins": {
+          "base": 0.53125,
+          "deep": 0.625,
+          "delta": 0.09375,
+          "se": 0.11323127025921825
+        },
+        "margin": {
+          "base": 6.0625,
+          "deep": 4.96875,
+          "delta": -1.09375,
+          "se": 4.979263324634316
+        }
+      }
+    },
+    {
+      "id": 1963,
+      "public_state": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0a080b010202060a090900000000020a0a0a0a0a000a090a0a04000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000010b000e0016000302050502050001ff1fff18ff0402003f00",
+      "stage": "confirm",
+      "base": {
+        "action": 438,
+        "prior": 0.052205,
+        "visits": 38,
+        "q": -0.393156,
+        "kind": "move",
+        "piece": "hunter_n",
+        "target": "empty",
+        "src": 46,
+        "dst": 47,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "deep": {
+        "action": 422,
+        "prior": 0.11204,
+        "visits": 101,
+        "q": -0.381279,
+        "kind": "move",
+        "piece": "duck",
+        "target": "empty",
+        "src": 30,
+        "dst": 31,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": true,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "evidence": {
+        "id": 1963,
+        "game": 182,
+        "ply": 63,
+        "hidden": 22,
+        "draws": 32,
+        "side": "brown",
+        "phase": "middle",
+        "side_phase": "brown_middle",
+        "kind": "move_to_move",
+        "exposure": "safe_to_safe",
+        "standing": "ahead",
+        "final_choice": "other",
+        "confidence": "under_25",
+        "score": {
+          "base": 0.671875,
+          "deep": 0.78125,
+          "delta": 0.109375,
+          "se": 0.10704605722274634,
+          "improved": 9,
+          "worsened": 5,
+          "unchanged": 18,
+          "ci95": [
+            -0.37078639565996035,
+            0.5895363956599604
+          ],
+          "simultaneous_ci95": [
+            -0.5593278187521747,
+            0.7780778187521747
+          ]
+        },
+        "wins": {
+          "base": 0.65625,
+          "deep": 0.75,
+          "delta": 0.09375,
+          "se": 0.11323127025921825
+        },
+        "margin": {
+          "base": 11.375,
+          "deep": 12.875,
+          "delta": 1.5,
+          "se": 5.800618710047648
+        }
+      }
+    },
+    {
+      "id": 2247,
+      "public_state": "000000000208080000000a080a0a000000000000090000000000000a000000000903050000000a0a090a0008060a02030200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000013100320000000000000000000600ff02ff04ff0304006300",
+      "stage": "screen",
+      "base": {
+        "action": 191,
+        "prior": 0.345158,
+        "visits": 48,
+        "q": -0.279128,
+        "kind": "move",
+        "piece": "hunter_s",
+        "target": "empty",
+        "src": 44,
+        "dst": 23,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 3
+      },
+      "deep": {
+        "action": 82,
+        "prior": 0.212023,
+        "visits": 437,
+        "q": 0.066854,
+        "kind": "move",
+        "piece": "lumberjack",
+        "target": "empty",
+        "src": 33,
+        "dst": 26,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 3
+      },
+      "evidence": {
+        "id": 2247,
+        "game": 211,
+        "ply": 99,
+        "hidden": 0,
+        "draws": 1,
+        "side": "brown",
+        "phase": "revealed",
+        "side_phase": "brown_revealed",
+        "kind": "move_to_move",
+        "exposure": "safe_to_safe",
+        "standing": "ahead",
+        "final_choice": "deep",
+        "confidence": "50_to_under_75",
+        "score": {
+          "base": 0.0,
+          "deep": 0.5,
+          "delta": 0.5,
+          "se": null,
+          "improved": 1,
+          "worsened": 0,
+          "unchanged": 0
+        },
+        "wins": {
+          "base": 0.0,
+          "deep": 0.0,
+          "delta": 0.0,
+          "se": null
+        },
+        "margin": {
+          "base": -2.0,
+          "deep": 0.0,
+          "delta": 2.0,
+          "se": null
+        }
+      }
+    },
+    {
+      "id": 2465,
+      "public_state": "020000050000080a00000000000a00000a010000000a070a000a00000000000200000a020a00000000070300020006000300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000012b002e0000000000000000000500ff18ff11ff0506007800",
+      "stage": "screen",
+      "base": {
+        "action": 864,
+        "prior": 0.677982,
+        "visits": 39,
+        "q": -0.230754,
+        "kind": "exit",
+        "piece": "fox",
+        "target": null,
+        "src": 31,
+        "dst": null,
+        "legal": true,
+        "points": 5,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 5
+      },
+      "deep": {
+        "action": 66,
+        "prior": 0.170419,
+        "visits": 470,
+        "q": 0.788932,
+        "kind": "move",
+        "piece": "bear",
+        "target": "empty",
+        "src": 17,
+        "dst": 10,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 5
+      },
+      "evidence": {
+        "id": 2465,
+        "game": 45,
+        "ply": 120,
+        "hidden": 0,
+        "draws": 1,
+        "side": "blue",
+        "phase": "revealed",
+        "side_phase": "blue_revealed",
+        "kind": "exit_to_move",
+        "exposure": "safe_to_safe",
+        "standing": "behind",
+        "final_choice": "deep",
+        "confidence": "50_to_under_75",
+        "score": {
+          "base": 0.0,
+          "deep": 1.0,
+          "delta": 1.0,
+          "se": null,
+          "improved": 1,
+          "worsened": 0,
+          "unchanged": 0
+        },
+        "wins": {
+          "base": 0.0,
+          "deep": 1.0,
+          "delta": 1.0,
+          "se": null
+        },
+        "margin": {
+          "base": -3.0,
+          "deep": 2.0,
+          "delta": 5.0,
+          "se": null
+        }
+      }
+    },
+    {
+      "id": 2872,
+      "public_state": "0a0000000a0a00080a0000000a000a000205000a09000000000000000a0003000000000a0a03000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000013f003c0000000000000000000400ffff1fff1e010300b100",
+      "stage": "screen",
+      "base": {
+        "action": 948,
+        "prior": 0.516748,
+        "visits": 117,
+        "q": -0.618701,
+        "kind": "exit",
+        "piece": "hunter_e",
+        "target": null,
+        "src": 17,
+        "dst": null,
+        "legal": true,
+        "points": 5,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "deep": {
+        "action": 79,
+        "prior": 0.011163,
+        "visits": 207,
+        "q": 0.81529,
+        "kind": "move",
+        "piece": "lumberjack",
+        "target": "empty",
+        "src": 30,
+        "dst": 23,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": false,
+        "safe": true,
+        "max_reply_points": 0
+      },
+      "evidence": {
+        "id": 2872,
+        "game": 242,
+        "ply": 177,
+        "hidden": 0,
+        "draws": 1,
+        "side": "brown",
+        "phase": "revealed",
+        "side_phase": "brown_revealed",
+        "kind": "exit_to_move",
+        "exposure": "safe_to_safe",
+        "standing": "behind",
+        "final_choice": "deep",
+        "confidence": "25_to_under_50",
+        "score": {
+          "base": 0.0,
+          "deep": 1.0,
+          "delta": 1.0,
+          "se": null,
+          "improved": 1,
+          "worsened": 0,
+          "unchanged": 0
+        },
+        "wins": {
+          "base": 0.0,
+          "deep": 1.0,
+          "delta": 1.0,
+          "se": null
+        },
+        "margin": {
+          "base": -1.0,
+          "deep": 2.0,
+          "delta": 3.0,
+          "se": null
+        }
+      }
+    },
+    {
+      "id": 3012,
+      "public_state": "010a01020007000a0800000000000a00060200000000000a000000000005060a000200000a000a00000000070a00000300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000126002e0000000000000000000700ff13ff11ff050600cc00",
+      "stage": "screen",
+      "base": {
+        "action": 449,
+        "prior": 0.096828,
+        "visits": 76,
+        "q": -0.415463,
+        "kind": "move",
+        "piece": "pheasant",
+        "target": "empty",
+        "src": 8,
+        "dst": 10,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": true,
+        "safe": true,
+        "max_reply_points": 5
+      },
+      "deep": {
+        "action": 792,
+        "prior": 0.070979,
+        "visits": 223,
+        "q": -0.384741,
+        "kind": "move",
+        "piece": "pheasant",
+        "target": "empty",
+        "src": 8,
+        "dst": 22,
+        "legal": true,
+        "points": 0,
+        "neutral_bird": true,
+        "safe": true,
+        "max_reply_points": 5
+      },
+      "evidence": {
+        "id": 3012,
+        "game": 124,
+        "ply": 204,
+        "hidden": 0,
+        "draws": 1,
+        "side": "blue",
+        "phase": "revealed",
+        "side_phase": "blue_revealed",
+        "kind": "move_to_move",
+        "exposure": "safe_to_safe",
+        "standing": "behind",
+        "final_choice": "deep",
+        "confidence": "75_plus",
+        "score": {
+          "base": 0.0,
+          "deep": 1.0,
+          "delta": 1.0,
+          "se": null,
+          "improved": 1,
+          "worsened": 0,
+          "unchanged": 0
+        },
+        "wins": {
+          "base": 0.0,
+          "deep": 1.0,
+          "delta": 1.0,
+          "se": null
+        },
+        "margin": {
+          "base": -10.0,
+          "deep": 7.0,
+          "delta": 17.0,
+          "se": null
+        }
+      }
+    }
+  ]
+}
