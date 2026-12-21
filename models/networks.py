@@ -355,6 +355,9 @@ class HalaliHybridAttnSEResNet(nn.Module):
             cls_dim=channels,
         )
         # Auxiliary 4-class per-square Tile-Fate head (B, 4, 7, 7)
+        # Optionally attach a trained forecast to bias flip priors during PUCT.
+        self.flip_forecast = None
+        self.flip_scale = 0.
         self.fate_head = nn.Sequential(
             nn.Conv2d(channels, 48, kernel_size=1, bias=False),
             nn.BatchNorm2d(48),
@@ -380,6 +383,11 @@ class HalaliHybridAttnSEResNet(nn.Module):
         h = self.post_blocks(h + sp_attn)
         out = self.heads(h, cls_tok=cls_out)
         out["fate_logits"] = self.fate_head(h)  # (B, 4, 7, 7)
+        if self.flip_forecast is not None:
+            delta = self.flip_forecast(h, obs)["delta"].clamp(-.25, .25)
+            logits = out["policy_logits"].float()
+            flips = logits[:, :49] + self.flip_scale * delta
+            out["policy_logits"] = torch.cat((flips, logits[:, 49:]), dim=1)
         return out
 
 
@@ -402,6 +410,12 @@ def build_model(arch: str = "se_resnet_small", **kwargs) -> nn.Module:
             channels=176, pre_se_blocks=4, attn_layers=3, post_se_blocks=5, num_heads=4, policy_hidden=80, value_hidden=192, **kwargs
         ),
     }
+    if arch in ("hybrid_attn_se_large_counts", "hybrid_attn_se_large_probabilities"):
+        from models.flip_forecast import PublicInput
+        model = presets["hybrid_attn_se_large"]()
+        model.stem[0] = PublicInput(model.stem[0], arch.rsplit("_", 1)[1])
+        model.arch_name = arch
+        return model
     if arch == "hybrid_attn_se_large_distribution":
         model = presets["hybrid_attn_se_large"]()
         model.heads.margin_head = nn.Sequential(

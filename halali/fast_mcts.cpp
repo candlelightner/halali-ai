@@ -564,11 +564,13 @@ void mcts_batch_expand_roots(
     }
 }
 
-int32_t mcts_batch_select_leaves(
+static int32_t select_leaves_impl(
     mcts::MCTSBatch* batch,
     const int32_t* forced_root_action_idx,
     float* obs_out,
-    int32_t* pending_tree_ids_out
+    int32_t* pending_tree_ids_out,
+    const int32_t* budgets,
+    int32_t simulation
 ) {
     batch->pending_tree_ids.clear();
     const int b = static_cast<int>(batch->trees.size());
@@ -586,6 +588,11 @@ int32_t mcts_batch_select_leaves(
         #pragma omp parallel for schedule(dynamic)
 #endif
         for (int i = 0; i < b; ++i) {
+            if (budgets && simulation > budgets[i]) {
+                // This flag may still be set from the previous round.
+                pending[i] = 0;
+                continue;
+            }
             const int32_t forced = has_forced ? forced_root_action_idx[i] : -1;
             const bool is_pend = mcts::select_leaf_for_tree(
                 batch->trees[i],
@@ -617,6 +624,7 @@ int32_t mcts_batch_select_leaves(
 
     int32_t pending_count = 0;
     for (int i = 0; i < b; ++i) {
+        if (budgets && simulation > budgets[i]) continue;
         const int32_t forced = has_forced ? forced_root_action_idx[i] : -1;
         if (mcts::select_leaf_for_tree(
                 batch->trees[i],
@@ -632,6 +640,27 @@ int32_t mcts_batch_select_leaves(
         }
     }
     return pending_count;
+}
+
+int32_t mcts_batch_select_leaves(
+    mcts::MCTSBatch* batch,
+    const int32_t* forced_root_action_idx,
+    float* obs_out,
+    int32_t* pending_tree_ids_out
+) {
+    return select_leaves_impl(batch, forced_root_action_idx, obs_out, pending_tree_ids_out, nullptr, 0);
+}
+
+// PUCT only. Simulation indices start at one. Keep original tree IDs for
+// backpropagation even as the set of unfinished trees shrinks.
+int32_t mcts_batch_select_leaves_budgeted(
+    mcts::MCTSBatch* batch,
+    const int32_t* budgets,
+    int32_t simulation,
+    float* obs_out,
+    int32_t* pending_tree_ids_out
+) {
+    return select_leaves_impl(batch, nullptr, obs_out, pending_tree_ids_out, budgets, simulation);
 }
 
 void mcts_batch_expand_and_backprop(

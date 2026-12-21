@@ -36,10 +36,14 @@ def _select_batch_for_agent(
     agent,
     belief_states: List[FastHalaliEngine],
     rng: np.random.Generator,
+    game_ids: Optional[Sequence[int]] = None,
 ) -> List[int]:
     """Select actions for a batch of belief states using batched GPU inference when supported."""
     if not belief_states:
         return []
+
+    if game_ids is not None and hasattr(agent, "select_game_batch"):
+        return agent.select_game_batch(belief_states, rng, game_ids)
 
     if isinstance(agent, NeuralMCTSAgent):
         if agent.mode == "policy" and not agent.use_tta:
@@ -167,7 +171,7 @@ def play_batched_duplicate_match(
         if a_games:
             beliefs_a = [envs[g].to_belief_state() for g in a_games]
             t0 = time.perf_counter()
-            acts_a = _select_batch_for_agent(agent_a, beliefs_a, rng_a)
+            acts_a = _select_batch_for_agent(agent_a, beliefs_a, rng_a, a_games)
             dt_per = (time.perf_counter() - t0) / len(a_games)
             for g, a in zip(a_games, acts_a):
                 actions_map[g] = (a, dt_per)
@@ -175,7 +179,7 @@ def play_batched_duplicate_match(
         if b_games:
             beliefs_b = [envs[g].to_belief_state() for g in b_games]
             t0 = time.perf_counter()
-            acts_b = _select_batch_for_agent(agent_b, beliefs_b, rng_b)
+            acts_b = _select_batch_for_agent(agent_b, beliefs_b, rng_b, b_games)
             dt_per = (time.perf_counter() - t0) / len(b_games)
             for g, a in zip(b_games, acts_b):
                 actions_map[g] = (a, dt_per)

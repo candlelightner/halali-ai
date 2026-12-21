@@ -589,3 +589,46 @@ python3 scripts/verify_track12.py
 ```
 
 The public snapshots in the review files can be opened via `scripts.track12_states.unpack(case["public_state"])` with the matching engine ABI. The scripts reject private layouts. The study used 7,002 paired continuations, or 14,004 games after the initial decisions, in addition to the 512 source games. Local and remote hashes matched for 23 code and result files before shutdown.
+
+## 18. How should we spend the search budget?
+
+[Paired games](experiments/track13_eval.json) · [Search snapshots](experiments/track13/track12_search.json) · [Initial screen](experiments/track13_screen.json) · [Independent labels](experiments/track13_labels.json)
+
+Track 13 let frozen Track 6 bank unused opening simulations for later decisions, with a cumulative limit of 64 simulations per move for each player. On 80 boards played from both sides the adaptive policy scored 74 wins, 15 draws and 71 losses against fixed P64. Its score was 50.94% (paired 95% interval 44.38–57.50%). It averaged 63.69 simulations per move. The result gives little reason to change the default. Only the adaptive comparison in the larger match plan ran.
+
+Separately, 256 new games supplied 3,892 positions. We screened 373 middle and late decisions with eight pairs of continuations per decision. The targeted and control groups each selected 128 decisions, with 46 in common. Sixteen fresh paired continuations per distinct decision supplied 3,360 additional pairs. We saved these labels for the targeted training comparison. They did not train Track 15.
+
+## 19. Do explicit reveal odds help a frozen network?
+
+[Forecast results and individual choices](experiments/track14_forecasts.json)
+
+Every hidden square has the same distribution of tile identities given public counts. The consequences of each identity depend on the square. Track 14 fit small prediction heads on frozen Track 6 features to evaluate those consequences. It used 59,048 candidate flips at 2,936 positions and three training seeds. The computed probabilities matched the engine exactly.
+
+On 284 disputed choices from 220 held-out games the estimated change in score compared with a head given counts was −0.11 percentage points for explicit probabilities and +0.18 points for a head weighting conditional forecasts. Both intervals included zero. This test estimated the effect of choosing between two actions using paired continuations. The full-game head comparison remains open.
+
+## 20. Can a fully trainable network with reveal odds beat Track 6?
+
+[Training curve](experiments/track15_training.json) · [Teacher match](experiments/track15_gate.json) · [First self-play rounds](experiments/track15_selfplay.json) · [Extension](experiments/track15_extended.json) · [Fresh evaluation](experiments/track15_extended_eval.json)
+
+**Both candidates beat Track 6 in separate matches.** Each match used 80 previously unused boards with colors swapped, natural game endings and equal searches per move. Scores count a draw as half a win. The intervals resample paired boards. The matches used different boards and different budgets.
+
+| Candidate against Track 6 | Simulations each | W–D–L | Score | 95% interval | Blue score | Brown score | Mean margin |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Distilled, epoch 8 | 512 | 94–2–64 | 59.38% | 51.88–66.25% | 45.00% | 73.75% | +3.59 |
+| After 12 self-play rounds | 128 | 94–3–63 | 59.69% | 52.19–66.88% | 56.25% | 63.13% | +4.16 |
+
+**Distillation.** We copied Track 6 and expanded its first convolution from 36 to 46 inputs. The ten new weights per input location started at zero. The new planes encode reveal probabilities derived from the remaining public counts, including four hunter orientations. No private board is needed. The engine check on 3,892 public states had zero maximum absolute error.
+
+All 6,565,025 parameters were trainable. We used Track 9's P512 visits for 35,944 training positions and 3,988 validation positions split by game. Each teacher batch was paired with an equal number of samples from Track 10's 450,000-position replay. The loss combined teacher policy cross-entropy with half the usual replay loss across policy, outcome, value, score and tile fate. Ten epochs took 1,880 updates. Epoch 8 minimized validation cross-entropy (2.0266 versus 2.0405 initially). Top-move agreement fell from 68.86% to 67.33%. The game result illustrates why move agreement alone is an unreliable selection criterion.
+
+**Self-play.** We required the lower bound of the paired 95% score interval to exceed 50% against the teacher at P512. The distilled checkpoint passed. Four rounds of 192 completed games used 128 simulations for full searches and 32 for fast searches, with 128 updates per round. The two-hour extension started from those weights with a fresh optimizer and replay buffer. Eight more rounds used 512 and 64 simulations respectively, with 160 updates per round. Both phases used full searches on about 45% of turns and trained policy only on full searches. The total was 2,304 games and 1,792 self-play updates. The final match budget was selected by remaining time before results were observed.
+
+**What remains uncertain.** Full-network training, replay and odds changed together. A paired counts-only training control is needed to attribute the gains to explicit odds. A direct match between the distilled and final checkpoints on fresh paired boards at identical search budgets is needed to estimate the benefit of self-play. Check another opponent before promotion. The score margins and color splits describe these matchups only.
+
+### Reproduction and restart
+
+Use the updated C++ search library and the original Track 6 and PFSP-5A reference files. Restore the local Track 9 teacher archive, Track 10 replay checkpoint and Track 13 position collection to the paths in the training report and scripts. Run in a separate working copy to preserve earlier outputs.
+
+- `python3 scripts/train_track15.py` runs distillation, the teacher test and conditional self-play. The smoke mode uses temporary outputs in `logs/`.
+- `python3 scripts/extend_track15.py --until UNIX_TIMESTAMP` reads the passed gate and completed initial self-play, restores a matching extension checkpoint if present and schedules rounds according to time left. Use a fresh evaluation path for any new candidate after a completed match.
+- `scripts/collect_track15.py` is an optional fresh teacher data collector. Only its smoke test ran. After the gate passed we devoted the extension to deeper self-play.

@@ -1,0 +1,209 @@
+{
+  "seed": 15110001,
+  "arch": "hybrid_attn_se_large_probabilities",
+  "epochs": 10,
+  "optimizer_steps": 1880,
+  "batch_per_source": 192,
+  "replay": 450000,
+  "teacher_sims": 512,
+  "train": 35944,
+  "valid": 3988,
+  "params": 6565025,
+  "inputs": {
+    "checkpoints/hybrid_large_a100_best.pt": "6f7d4b002db43b446b89301fd2b133b2e6f0b1905c83f85b7206458b15b2a375",
+    "checkpoints/track8_extended_resume.pt": "3d5da279f08434195988b8c2cd55ef95c599c6f57e6126520b0baf986e494923",
+    "data/track9_distill.npz": "9d79b9bcd8c827167805f19e78072574af40cf2decbb983337b9a22601255e78"
+  },
+  "parent": {
+    "val_ce": 2.0405365571813094,
+    "val_kl": 0.30596571819952034,
+    "top1_agreement": 0.6885656970912738,
+    "teacher_mass_at_top1": 0.37335443831494486
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "val_ce": 2.030855437099874,
+      "val_kl": 0.29628459811808483,
+      "top1_agreement": 0.6765295887662989,
+      "teacher_mass_at_top1": 0.371903307578987,
+      "seconds": 23.0
+    },
+    {
+      "epoch": 2,
+      "val_ce": 2.029325433576119,
+      "val_kl": 0.29475459459432996,
+      "top1_agreement": 0.6762788365095286,
+      "teacher_mass_at_top1": 0.37162904729814444,
+      "seconds": 45.9
+    },
+    {
+      "epoch": 3,
+      "val_ce": 2.0282912106069184,
+      "val_kl": 0.2937203716251293,
+      "top1_agreement": 0.6777833500501504,
+      "teacher_mass_at_top1": 0.3723808143179539,
+      "seconds": 68.8
+    },
+    {
+      "epoch": 4,
+      "val_ce": 2.0280203250131255,
+      "val_kl": 0.29344948603133636,
+      "top1_agreement": 0.6772818455366099,
+      "teacher_mass_at_top1": 0.3732937092527583,
+      "seconds": 91.5
+    },
+    {
+      "epoch": 5,
+      "val_ce": 2.0283862987277264,
+      "val_kl": 0.29381545974593726,
+      "top1_agreement": 0.6720160481444333,
+      "teacher_mass_at_top1": 0.3720561097354564,
+      "seconds": 114.3
+    },
+    {
+      "epoch": 6,
+      "val_ce": 2.0270937094119272,
+      "val_kl": 0.29252287043013814,
+      "top1_agreement": 0.6762788365095286,
+      "teacher_mass_at_top1": 0.3727946534917252,
+      "seconds": 136.7
+    },
+    {
+      "epoch": 7,
+      "val_ce": 2.026960979373668,
+      "val_kl": 0.2923901403918787,
+      "top1_agreement": 0.6760280842527583,
+      "teacher_mass_at_top1": 0.3728676263164494,
+      "seconds": 159.5
+    },
+    {
+      "epoch": 8,
+      "val_ce": 2.026630106995792,
+      "val_kl": 0.29205926801400306,
+      "top1_agreement": 0.6732698094282848,
+      "teacher_mass_at_top1": 0.3729567609077232,
+      "seconds": 182.4
+    },
+    {
+      "epoch": 9,
+      "val_ce": 2.026817153425609,
+      "val_kl": 0.2922463144438199,
+      "top1_agreement": 0.6745235707121364,
+      "teacher_mass_at_top1": 0.3731653946213641,
+      "seconds": 205.2
+    },
+    {
+      "epoch": 10,
+      "val_ce": 2.027367097324689,
+      "val_kl": 0.2927962583429,
+      "top1_agreement": 0.671765295887663,
+      "teacher_mass_at_top1": 0.37230735174272817,
+      "seconds": 227.4
+    }
+  ],
+  "complete": true,
+  "selection": "minimum validation policy cross entropy over trained epochs",
+  "gate": "Lower endpoint of board-paired 95% interval > 0.5 at equal P512",
+  "selected_epoch": 8,
+  "candidate_sha256": "42498e01bcc60e606160005a6324d8229922496edb2511927f12ce6c572621bf",
+  "input_norm": 0.20841437578201294,
+  "validation": {
+    "sources": "8b73a0c6ccec844cf43113696f08777a313c55b74d5deef59f2b9d183918bf89",
+    "games": 256,
+    "positions": 3892,
+    "max_odds_error": 0.0,
+    "all": {
+      "outcome_nll": {
+        "means": {
+          "parent": 0.5907325744628906,
+          "probabilities": 0.5961639285087585
+        },
+        "difference": 0.005431394092738628,
+        "ci95": [
+          -0.015900079193724968,
+          0.025790461563492028
+        ]
+      },
+      "score_mse": {
+        "means": {
+          "parent": 0.11788947135210037,
+          "probabilities": 0.1184939369559288
+        },
+        "difference": 0.0006044687470421195,
+        "ci95": [
+          -0.0034168495792963327,
+          0.004584789578883095
+        ]
+      },
+      "parent_move_nll": {
+        "means": {
+          "parent": 1.2399954795837402,
+          "probabilities": 1.2190794944763184
+        },
+        "difference": -0.02091602236032486,
+        "ci95": [
+          -0.025619390041262013,
+          -0.016103096725820797
+        ]
+      },
+      "parent_move_agreement": {
+        "means": {
+          "parent": 0.8332476615905762,
+          "probabilities": 0.8026721477508545
+        },
+        "difference": -0.03057553991675377,
+        "ci95": [
+          -0.0397875248159376,
+          -0.021384577065309534
+        ]
+      }
+    },
+    "hidden": {
+      "outcome_nll": {
+        "means": {
+          "parent": 0.7420015931129456,
+          "probabilities": 0.7471919655799866
+        },
+        "difference": 0.005190415773540735,
+        "ci95": [
+          -0.022234548388551947,
+          0.031202450153340455
+        ]
+      },
+      "score_mse": {
+        "means": {
+          "parent": 0.14914649724960327,
+          "probabilities": 0.14946375787258148
+        },
+        "difference": 0.00031727831810712814,
+        "ci95": [
+          -0.004747784297248724,
+          0.005253373671700663
+        ]
+      },
+      "parent_move_nll": {
+        "means": {
+          "parent": 1.2492902278900146,
+          "probabilities": 1.2360730171203613
+        },
+        "difference": -0.013217293657362461,
+        "ci95": [
+          -0.018779760093318474,
+          -0.007652425282049881
+        ]
+      },
+      "parent_move_agreement": {
+        "means": {
+          "parent": 0.8100671172142029,
+          "probabilities": 0.7805368900299072
+        },
+        "difference": -0.029530201107263565,
+        "ci95": [
+          -0.04019103487001988,
+          -0.019126875775950493
+        ]
+      }
+    }
+  }
+}

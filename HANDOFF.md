@@ -1,11 +1,14 @@
 # Halali AI experiment handoff
 
-Completed on 20 December 2026. Colab reported **zero active assignments, 0.00 CU/hour and 177.96 CU remaining** after the L4 shutdown. No job or replacement probe is pending.
+Completed on 21 December 2026. All 41 study files matched SHA-256 checks before L4 release. Colab reported **zero active assignments, 0.00 CU/hour and 165.85 CU remaining**. No job or replacement probe is pending.
 
 ## Results and saved state
 
+- Track 15 passed the predeclared teacher test with 59.38% at equal P512. After 2,304 self-play games the final candidate scored 59.69% on a new set of boards at equal P128 against Track 6. See section 20. Keep both candidates and the reference. Next, play the candidates directly on fresh paired boards at the same budget, then test a second opponent. A counts-only control is still needed to isolate the odds contribution.
+- Local candidate files are `checkpoints/track15_distilled.pt`, `checkpoints/track15_selfplay.pt` and `checkpoints/track15_extended.pt`. The last has a matching `checkpoints/track15_extended_resume.pt` with optimizer state and replay. The extension completed eight rounds following four initial rounds. Do not mix a completed evaluation file with new model weights. Code and JSON reports are in Git. Private training archives and new checkpoints stay local.
+- Track 13 finished the adaptive P64 comparison and label generation. Its local source file is `data/track13/track12_positions.json`. Track 14 finished the frozen-head forecast comparison. The targeted fine-tunes and full-game head tests were deferred in favor of Track 15. See sections 18 and 19.
+
 - Track 12 finished on an L4 using 7.11 CU. Section 17 of the report covers the two independent 256-board cohorts and 7,002 paired continuations. All 23 code and result files matched SHA-256 checks before release. Local collections are `data/track12_positions.json` and `data/track12_replication/track12_positions.json`. The two cohorts' review cases and final verification are under `experiments/`. No training or reference promotion occurred.
-- Recommended next test is a comparison of phase-dependent and fixed search at the same compute budget. For later training, collect new middle and late decisions and use the review cases for regression tests.
 
 - Track 11 completed on an L4 after two A100 attempts timed out. Both checkpoints, the two datasets, four JSON results and the code matched the remote SHA-256 hashes before shutdown. The local files are `checkpoints/track11_distribution.pt`, `checkpoints/track11_control.pt`, `data/score_holdout.npz` and `data/score_confirm.npz`. No new candidate was promoted. Section 16 of the report gives the run order and the forecast API.
 - [Experiment report](EXPERIMENT_REPORT.md) sections 12–17 summarize the tournament, matched full-game study, search distillation, six-iteration extension, final-margin study and search decision audit. Start with PFSP-5A or Track 6 for future comparisons.

@@ -10,7 +10,7 @@ from __future__ import annotations
 import ctypes
 import math
 import os
-from typing import List, Optional, Tuple
+from typing import Callable, List, Optional, Tuple
 import numpy as np
 import torch
 
@@ -57,6 +57,9 @@ def load_fast_mcts_lib(so_path: str = _DEFAULT_MCTS_SO) -> ctypes.CDLL:
 
     lib.mcts_batch_select_leaves.argtypes = [vp, ip, fp, ip]
     lib.mcts_batch_select_leaves.restype = ctypes.c_int32
+    if hasattr(lib, "mcts_batch_select_leaves_budgeted"):
+        lib.mcts_batch_select_leaves_budgeted.argtypes = [vp, ip, ctypes.c_int32, fp, ip]
+        lib.mcts_batch_select_leaves_budgeted.restype = ctypes.c_int32
 
     lib.mcts_batch_expand_and_backprop.argtypes = [vp, fp, fp]
     lib.mcts_batch_expand_and_backprop.restype = None
@@ -157,13 +160,47 @@ class FastBatchedChanceMCTS:
         add_noise: bool = True,
         *,
         root_snapshots: Optional[dict] = None,
+        input_counts: Optional[np.ndarray] = None,
+        tree_budgets: Optional[np.ndarray] = None,
+        budget_step: Optional[int] = None,
+        budget_callback: Optional[Callable[[np.ndarray], np.ndarray]] = None,
     ) -> Tuple[List[np.ndarray], List[float]]:
-        """Optionally fill requested simulation counts with copies of root statistics."""
+        """Search up to num_sims, optionally stopping individual trees earlier.
+
+        For mixed budgets num_sims is the largest budget. Later snapshots retain
+        stopped trees at their final statistics. Neural input counts include roots.
+        Alternatively, budget_callback receives the batch of root visit policies
+        after budget_step and returns final limits in [budget_step, num_sims].
+        """
         if root_snapshots is not None and any(not 1 <= k <= num_sims for k in root_snapshots):
             raise ValueError("Snapshot budgets must be inside the search")
         # A frozen serial evaluator can lend result buffers until the next call.
         evaluate = getattr(self, "puct_evaluator", None) or self._eval_array
         b = len(states)
+        ip_budgets = None
+        if budget_callback is not None or budget_step is not None:
+            if (not callable(budget_callback) or tree_budgets is not None
+                    or not isinstance(budget_step, (int, np.integer))
+                    or not 1 <= budget_step <= num_sims <= np.iinfo(np.int32).max):
+                raise ValueError("Provide a callback and valid budget step instead of fixed tree budgets")
+            if not hasattr(self.lib, "mcts_batch_select_leaves_budgeted"):
+                raise RuntimeError("Recompile halali/libfast_mcts.so for per-tree simulation budgets")
+        if tree_budgets is not None:
+            budgets = np.asarray(tree_budgets)
+            if budgets.shape != (b,) or (b and (
+                budgets.dtype.kind not in "iu" or not 1 <= num_sims <= np.iinfo(np.int32).max
+                or budgets.min() < 1 or budgets.max() != num_sims
+            )):
+                raise ValueError("Expected one positive int32 budget per tree with max equal to num_sims")
+            if not hasattr(self.lib, "mcts_batch_select_leaves_budgeted"):
+                raise RuntimeError("Recompile halali/libfast_mcts.so for per-tree simulation budgets")
+            # Private aligned storage also isolates the limits from writable output buffers.
+            limits = np.array(budgets, dtype=np.int32, order="C", copy=True)
+            ip_budgets = limits.ctypes.data_as(ctypes.POINTER(ctypes.c_int32))
+        if input_counts is not None:
+            if input_counts.shape != (b,) or input_counts.dtype != np.int64:
+                raise ValueError("Expected an int64 input counter per tree")
+            input_counts.fill(0)
         if b == 0:
             return [], []
         c_states = self._pack_states(states)
@@ -178,6 +215,8 @@ class FastBatchedChanceMCTS:
 
             n_active = int(self.lib.mcts_batch_get_root_obs(handle, fp_obs, ip_ids))
             if n_active > 0:
+                if input_counts is not None:
+                    input_counts[ids_buf[:n_active]] += 1
                 p_log, vals = evaluate(obs_buf[:n_active])
                 seed = int(rng.integers(1, 2**62))
                 self.lib.mcts_batch_expand_roots(
@@ -193,9 +232,17 @@ class FastBatchedChanceMCTS:
                 )
 
             null_ip = ctypes.POINTER(ctypes.c_int32)()
+            last_sim = num_sims
             for sim in range(1, num_sims + 1):
-                m = int(self.lib.mcts_batch_select_leaves(handle, null_ip, fp_obs, ip_ids))
+                if ip_budgets is None:
+                    m = int(self.lib.mcts_batch_select_leaves(handle, null_ip, fp_obs, ip_ids))
+                else:
+                    m = int(self.lib.mcts_batch_select_leaves_budgeted(
+                        handle, ip_budgets, sim, fp_obs, ip_ids
+                    ))
                 if m > 0:
+                    if input_counts is not None:
+                        input_counts[ids_buf[:m]] += 1
                     lp, lv = evaluate(obs_buf[:m])
                     self.lib.mcts_batch_expand_and_backprop(
                         handle,
@@ -205,6 +252,28 @@ class FastBatchedChanceMCTS:
 
                 if root_snapshots is not None and sim in root_snapshots:
                     root_snapshots[sim] = [self._get_root_stats(handle, i) for i in range(b)]
+
+                if sim == budget_step:
+                    interim = np.empty((b, ACTION_SPACE_SIZE), dtype=np.float32)
+                    interim_values = np.empty(b, dtype=np.float32)
+                    self.lib.mcts_batch_get_results(
+                        handle,
+                        interim.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                        interim_values.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                    )
+                    updated = np.asarray(budget_callback(interim))
+                    if (updated.shape != (b,) or updated.dtype.kind not in "iu"
+                            or updated.min() < sim or updated.max() > num_sims):
+                        raise ValueError("Callback must return one integer limit per tree within remaining bounds")
+                    limits = np.array(updated, dtype=np.int32, order="C", copy=True)
+                    ip_budgets = limits.ctypes.data_as(ctypes.POINTER(ctypes.c_int32))
+                    last_sim = int(limits.max())
+                if sim == last_sim:
+                    if root_snapshots is not None:
+                        for k in root_snapshots:
+                            if k > sim:
+                                root_snapshots[k] = [self._get_root_stats(handle, i) for i in range(b)]
+                    break
 
             pol_out = np.empty((b, ACTION_SPACE_SIZE), dtype=np.float32)
             val_out = np.empty(b, dtype=np.float32)
