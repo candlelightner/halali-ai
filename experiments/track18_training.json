@@ -1,0 +1,1443 @@
+{
+  "config": {
+    "version": 1,
+    "smoke": false,
+    "seed": 18600001,
+    "steps": 512,
+    "batch": 256,
+    "lr": 4e-05,
+    "arms": [
+      "base",
+      "surprise",
+      "td",
+      "reset",
+      "carry",
+      "refresh",
+      "counts",
+      "odds"
+    ],
+    "inputs": {
+      "track15_extended.pt": "7b16e28c91fe1d2e728ec5a52ebc2cdcce2c82f881bb1a113fbcb7542bd6172c",
+      "hybrid_large_a100_best.pt": "6f7d4b002db43b446b89301fd2b133b2e6f0b1905c83f85b7206458b15b2a375",
+      "track18_fresh_0.npz": "8603a5c2806f4a47b461abaedc49c46c17e15315b43e2928752d69dca44380f1",
+      "track18_fresh_1.npz": "c49ca467853a5eef900f2ec13c7225405449d480ed9dc73a20de33fb55dc996f",
+      "track18_fresh_2.npz": "eadc21d2a41b96db6ab8f2d886b92adf7448c3a6aa53b5f150815f2efc5486fb",
+      "track18_reanalysis.npz": "c76f0e55cda26533ae76ac8e467c9a2a855b05af5748dbdac1ebe9f6fed6d68f"
+    },
+    "selection": "Fixed final update. Tuning metrics every quarter, frozen test games.",
+    "value": "Huber on .75 final + .25 root utility vs TD(.7). WDL draw penalty .25 for both.",
+    "surprise": "Half uniform, half KL(target || frozen clean prior) per retained game, policy only.",
+    "replay": "First half of train games then all (carry) or only second (reset).",
+    "refresh": "Replace first-half rows with disjoint P128 historical samples. Equal learner steps.",
+    "inputs_test": "Track 6 with zero-initialized expansion. Same Track 15 teacher targets for both."
+  },
+  "replicas": {
+    "0": {
+      "seed": 18400001,
+      "split_game": 320,
+      "refreshed": 10923,
+      "held_out_overlap_removed": 0,
+      "sizes": {
+        "train": 23508,
+        "first": 11894,
+        "second": 11614,
+        "mixed": 23508,
+        "tune": 3983,
+        "test": 3908
+      },
+      "parent": {
+        "policy_ce": 1.780748963356018,
+        "agreement": 0.833418607711792,
+        "brier": 0.3030487895011902,
+        "outcome_ce": 0.49772197008132935,
+        "margin_mae_points": 14.23906135559082,
+        "root_mse": 0.027493981644511223
+      },
+      "track6": {
+        "policy_ce": 1.8508127927780151,
+        "agreement": 0.7612589597702026,
+        "brier": 0.31367602944374084,
+        "outcome_ce": 0.536158561706543,
+        "margin_mae_points": 15.245345115661621,
+        "root_mse": 0.07637565582990646
+      },
+      "surprise": {
+        "mean_kl": 0.1664558287161386,
+        "max_weight": 7.48166570869928,
+        "ess_fraction": 0.8385710936354693
+      },
+      "surprise_seconds": 1.8723601299998336
+    },
+    "1": {
+      "seed": 18410001,
+      "split_game": 320,
+      "refreshed": 10923,
+      "held_out_overlap_removed": 0,
+      "sizes": {
+        "train": 24131,
+        "first": 12053,
+        "second": 12078,
+        "mixed": 24131,
+        "tune": 4025,
+        "test": 4006
+      },
+      "parent": {
+        "policy_ce": 1.751938819885254,
+        "agreement": 0.8504742980003357,
+        "brier": 0.38361674547195435,
+        "outcome_ce": 0.7492671608924866,
+        "margin_mae_points": 14.66218376159668,
+        "root_mse": 0.026090174913406372
+      },
+      "track6": {
+        "policy_ce": 1.8217132091522217,
+        "agreement": 0.7670993804931641,
+        "brier": 0.39187711477279663,
+        "outcome_ce": 0.7614113688468933,
+        "margin_mae_points": 15.082295417785645,
+        "root_mse": 0.0680350810289383
+      },
+      "surprise": {
+        "mean_kl": 0.16307638240203146,
+        "max_weight": 7.111818673358814,
+        "ess_fraction": 0.8425312135407101
+      },
+      "surprise_seconds": 1.919840977000149
+    },
+    "2": {
+      "seed": 18420001,
+      "split_game": 320,
+      "refreshed": 10922,
+      "held_out_overlap_removed": 0,
+      "sizes": {
+        "train": 23888,
+        "first": 11899,
+        "second": 11989,
+        "mixed": 23888,
+        "tune": 3970,
+        "test": 3984
+      },
+      "parent": {
+        "policy_ce": 1.8327689170837402,
+        "agreement": 0.8551706671714783,
+        "brier": 0.24754200875759125,
+        "outcome_ce": 0.47590911388397217,
+        "margin_mae_points": 14.45521068572998,
+        "root_mse": 0.023068426176905632
+      },
+      "track6": {
+        "policy_ce": 1.8993679285049438,
+        "agreement": 0.7625501751899719,
+        "brier": 0.264703631401062,
+        "outcome_ce": 0.47868239879608154,
+        "margin_mae_points": 14.89566421508789,
+        "root_mse": 0.05689771845936775
+      },
+      "surprise": {
+        "mean_kl": 0.17327369931271985,
+        "max_weight": 8.309863646630841,
+        "ess_fraction": 0.8354222124357911
+      },
+      "surprise_seconds": 1.912891758999649
+    }
+  },
+  "fits": {
+    "base_0": {
+      "arm": "base",
+      "rep": 0,
+      "seed": 18600001,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7450647354125977,
+          "agreement": 0.8071805238723755,
+          "brier": 0.3306109309196472,
+          "outcome_ce": 0.6118003726005554,
+          "margin_mae_points": 14.019269943237305,
+          "root_mse": 0.053427696228027344
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7398804426193237,
+          "agreement": 0.8079337477684021,
+          "brier": 0.3637784719467163,
+          "outcome_ce": 0.7006442546844482,
+          "margin_mae_points": 14.473491668701172,
+          "root_mse": 0.09843797236680984
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7390331029891968,
+          "agreement": 0.805674135684967,
+          "brier": 0.3860757052898407,
+          "outcome_ce": 0.7730342149734497,
+          "margin_mae_points": 14.757828712463379,
+          "root_mse": 0.12800972163677216
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.738258957862854,
+          "agreement": 0.805925190448761,
+          "brier": 0.3951258361339569,
+          "outcome_ce": 0.8008248209953308,
+          "margin_mae_points": 14.800240516662598,
+          "root_mse": 0.13880164921283722
+        }
+      ],
+      "test": {
+        "policy_ce": 1.753492832183838,
+        "agreement": 0.8004093766212463,
+        "brier": 0.33075425028800964,
+        "outcome_ce": 0.6123310327529907,
+        "margin_mae_points": 14.77020263671875,
+        "root_mse": 0.16418375074863434
+      },
+      "parameters": 6565025,
+      "sha256": "5d1720212a5c7820c63033ba37db0be84531278cd869f4d0418ef44ed8af885c",
+      "seconds": 24.674
+    },
+    "surprise_0": {
+      "arm": "surprise",
+      "rep": 0,
+      "seed": 18600001,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.747870922088623,
+          "agreement": 0.805674135684967,
+          "brier": 0.3295759856700897,
+          "outcome_ce": 0.6089532375335693,
+          "margin_mae_points": 14.023504257202148,
+          "root_mse": 0.05206732824444771
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7426092624664307,
+          "agreement": 0.8054230809211731,
+          "brier": 0.36254891753196716,
+          "outcome_ce": 0.6958350539207458,
+          "margin_mae_points": 14.47890567779541,
+          "root_mse": 0.09627559036016464
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7417011260986328,
+          "agreement": 0.8046698570251465,
+          "brier": 0.3840844929218292,
+          "outcome_ce": 0.7640361785888672,
+          "margin_mae_points": 14.75955867767334,
+          "root_mse": 0.12498331815004349
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7407041788101196,
+          "agreement": 0.8054230809211731,
+          "brier": 0.39251723885536194,
+          "outcome_ce": 0.7901259064674377,
+          "margin_mae_points": 14.789390563964844,
+          "root_mse": 0.13517124950885773
+        }
+      ],
+      "test": {
+        "policy_ce": 1.7565279006958008,
+        "agreement": 0.7960593700408936,
+        "brier": 0.3293892741203308,
+        "outcome_ce": 0.6042730212211609,
+        "margin_mae_points": 14.732595443725586,
+        "root_mse": 0.15922851860523224
+      },
+      "parameters": 6565025,
+      "sha256": "3656104f901c412cc1b89772502cdc4bc56019406550116c9a7ee3a179330ea1",
+      "seconds": 23.228
+    },
+    "td_0": {
+      "arm": "td",
+      "rep": 0,
+      "seed": 18600001,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7432442903518677,
+          "agreement": 0.8079337477684021,
+          "brier": 0.3202371895313263,
+          "outcome_ce": 0.5938244462013245,
+          "margin_mae_points": 13.896748542785645,
+          "root_mse": 0.03807928040623665
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7374050617218018,
+          "agreement": 0.8096912503242493,
+          "brier": 0.33923906087875366,
+          "outcome_ce": 0.6513489484786987,
+          "margin_mae_points": 14.28872013092041,
+          "root_mse": 0.05958085507154465
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7360113859176636,
+          "agreement": 0.8091890811920166,
+          "brier": 0.35262858867645264,
+          "outcome_ce": 0.7008351683616638,
+          "margin_mae_points": 14.540042877197266,
+          "root_mse": 0.07605582475662231
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7350951433181763,
+          "agreement": 0.8091890811920166,
+          "brier": 0.35861629247665405,
+          "outcome_ce": 0.7209336757659912,
+          "margin_mae_points": 14.56099796295166,
+          "root_mse": 0.08247094601392746
+        }
+      ],
+      "test": {
+        "policy_ce": 1.7500245571136475,
+        "agreement": 0.8019447326660156,
+        "brier": 0.30725327134132385,
+        "outcome_ce": 0.5450339317321777,
+        "margin_mae_points": 14.522543907165527,
+        "root_mse": 0.10018844157457352
+      },
+      "parameters": 6565025,
+      "sha256": "10d7832ccf13cdefda061435a728ca0da14ffbe81245ae2ef0272efb091b735a",
+      "seconds": 23.142
+    },
+    "reset_0": {
+      "arm": "reset",
+      "rep": 0,
+      "seed": 18600001,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7473944425582886,
+          "agreement": 0.8001506924629211,
+          "brier": 0.3844730257987976,
+          "outcome_ce": 0.7667450904846191,
+          "margin_mae_points": 14.64968490600586,
+          "root_mse": 0.11936920136213303
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.743958592414856,
+          "agreement": 0.8004017472267151,
+          "brier": 0.4392900764942169,
+          "outcome_ce": 0.972962498664856,
+          "margin_mae_points": 15.233227729797363,
+          "root_mse": 0.2049185186624527
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7434203624725342,
+          "agreement": 0.8019081354141235,
+          "brier": 0.3433111310005188,
+          "outcome_ce": 0.6425647139549255,
+          "margin_mae_points": 14.246810913085938,
+          "root_mse": 0.08157359808683395
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7412821054458618,
+          "agreement": 0.8036656379699707,
+          "brier": 0.3562604486942291,
+          "outcome_ce": 0.6737755537033081,
+          "margin_mae_points": 14.476229667663574,
+          "root_mse": 0.10084450244903564
+        }
+      ],
+      "test": {
+        "policy_ce": 1.7565356492996216,
+        "agreement": 0.8024564981460571,
+        "brier": 0.31004688143730164,
+        "outcome_ce": 0.5194271802902222,
+        "margin_mae_points": 14.553889274597168,
+        "root_mse": 0.1290494054555893
+      },
+      "parameters": 6565025,
+      "sha256": "e9f056f4293426594d08b939c913df66c94aeeeeb2e476fe4febeb508663606a",
+      "seconds": 23.432
+    },
+    "carry_0": {
+      "arm": "carry",
+      "rep": 0,
+      "seed": 18600001,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7473944425582886,
+          "agreement": 0.8001506924629211,
+          "brier": 0.3844730257987976,
+          "outcome_ce": 0.7667450904846191,
+          "margin_mae_points": 14.64968490600586,
+          "root_mse": 0.11936920136213303
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.743958592414856,
+          "agreement": 0.8004017472267151,
+          "brier": 0.4392900764942169,
+          "outcome_ce": 0.972962498664856,
+          "margin_mae_points": 15.233227729797363,
+          "root_mse": 0.2049185186624527
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.741089940071106,
+          "agreement": 0.8066784143447876,
+          "brier": 0.37028050422668457,
+          "outcome_ce": 0.7025869488716125,
+          "margin_mae_points": 14.625100135803223,
+          "root_mse": 0.10574287176132202
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7411220073699951,
+          "agreement": 0.8054230809211731,
+          "brier": 0.37673407793045044,
+          "outcome_ce": 0.7314851880073547,
+          "margin_mae_points": 14.758877754211426,
+          "root_mse": 0.11691606789827347
+        }
+      ],
+      "test": {
+        "policy_ce": 1.756081223487854,
+        "agreement": 0.8022006154060364,
+        "brier": 0.3339347839355469,
+        "outcome_ce": 0.5760297179222107,
+        "margin_mae_points": 14.867795944213867,
+        "root_mse": 0.14229977130889893
+      },
+      "parameters": 6565025,
+      "sha256": "4182575f95c37fbf8a2b3bfef7602e946b4b5c807464a3a66b88de374ad03d1d",
+      "seconds": 23.314
+    },
+    "refresh_0": {
+      "arm": "refresh",
+      "rep": 0,
+      "seed": 18600001,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.740641713142395,
+          "agreement": 0.8104444146156311,
+          "brier": 0.31134533882141113,
+          "outcome_ce": 0.5831353664398193,
+          "margin_mae_points": 13.73514461517334,
+          "root_mse": 0.03933501988649368
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7353909015655518,
+          "agreement": 0.8119508028030396,
+          "brier": 0.32773357629776,
+          "outcome_ce": 0.6182904839515686,
+          "margin_mae_points": 14.098986625671387,
+          "root_mse": 0.06438694894313812
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7344995737075806,
+          "agreement": 0.8127040266990662,
+          "brier": 0.3388558030128479,
+          "outcome_ce": 0.6494455933570862,
+          "margin_mae_points": 14.259708404541016,
+          "root_mse": 0.08362214267253876
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7341747283935547,
+          "agreement": 0.8124529719352722,
+          "brier": 0.3415572941303253,
+          "outcome_ce": 0.657613217830658,
+          "margin_mae_points": 14.268200874328613,
+          "root_mse": 0.08662162721157074
+        }
+      ],
+      "test": {
+        "policy_ce": 1.748688817024231,
+        "agreement": 0.8050153255462646,
+        "brier": 0.3145507574081421,
+        "outcome_ce": 0.5550006628036499,
+        "margin_mae_points": 14.283035278320312,
+        "root_mse": 0.09938616305589676
+      },
+      "parameters": 6565025,
+      "sha256": "d20bbe7d82dc33d01122a7fc1b67237c104583af499953d4a59524787a29a853",
+      "seconds": 23.45
+    },
+    "counts_0": {
+      "arm": "counts",
+      "rep": 0,
+      "seed": 18600001,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.774470567703247,
+          "agreement": 0.7768014669418335,
+          "brier": 0.3365737795829773,
+          "outcome_ce": 0.6212087869644165,
+          "margin_mae_points": 14.23557186126709,
+          "root_mse": 0.07272397726774216
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7635263204574585,
+          "agreement": 0.7825759649276733,
+          "brier": 0.3758252263069153,
+          "outcome_ce": 0.7223544716835022,
+          "margin_mae_points": 14.820497512817383,
+          "root_mse": 0.12502771615982056
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7606054544448853,
+          "agreement": 0.7848355770111084,
+          "brier": 0.3971768319606781,
+          "outcome_ce": 0.7919093370437622,
+          "margin_mae_points": 15.022518157958984,
+          "root_mse": 0.15308839082717896
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7590792179107666,
+          "agreement": 0.7833291888237,
+          "brier": 0.40425974130630493,
+          "outcome_ce": 0.8168493509292603,
+          "margin_mae_points": 15.050907135009766,
+          "root_mse": 0.16282698512077332
+        }
+      ],
+      "test": {
+        "policy_ce": 1.7763988971710205,
+        "agreement": 0.7786591649055481,
+        "brier": 0.33910441398620605,
+        "outcome_ce": 0.6153985261917114,
+        "margin_mae_points": 14.995345115661621,
+        "root_mse": 0.15824361145496368
+      },
+      "parameters": 6565025,
+      "sha256": "331009def3d481f9be3656883518ff4ac9d39178ce95ebba92627804cb8dfe27",
+      "seconds": 23.175
+    },
+    "odds_0": {
+      "arm": "odds",
+      "rep": 0,
+      "seed": 18600001,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7744710445404053,
+          "agreement": 0.7765503525733948,
+          "brier": 0.3355638086795807,
+          "outcome_ce": 0.6188679337501526,
+          "margin_mae_points": 14.230399131774902,
+          "root_mse": 0.07150761783123016
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7631205320358276,
+          "agreement": 0.7810695767402649,
+          "brier": 0.3757025897502899,
+          "outcome_ce": 0.7209022641181946,
+          "margin_mae_points": 14.8234224319458,
+          "root_mse": 0.12465829402208328
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7602356672286987,
+          "agreement": 0.785588800907135,
+          "brier": 0.39714324474334717,
+          "outcome_ce": 0.7920604944229126,
+          "margin_mae_points": 15.03124713897705,
+          "root_mse": 0.15227758884429932
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7587143182754517,
+          "agreement": 0.7853377461433411,
+          "brier": 0.40458202362060547,
+          "outcome_ce": 0.8177600502967834,
+          "margin_mae_points": 15.06155776977539,
+          "root_mse": 0.16257654130458832
+        }
+      ],
+      "test": {
+        "policy_ce": 1.776108741760254,
+        "agreement": 0.7809621095657349,
+        "brier": 0.33910226821899414,
+        "outcome_ce": 0.6146999001502991,
+        "margin_mae_points": 15.003662109375,
+        "root_mse": 0.15777157247066498
+      },
+      "parameters": 6565025,
+      "sha256": "f83225f4e12a43546d93ac313afa6159611197a92c9c08992823132c95737926",
+      "seconds": 23.254
+    },
+    "base_1": {
+      "arm": "base",
+      "rep": 1,
+      "seed": 18600002,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.742020845413208,
+          "agreement": 0.8236024975776672,
+          "brier": 0.3281785249710083,
+          "outcome_ce": 0.6077868938446045,
+          "margin_mae_points": 16.070009231567383,
+          "root_mse": 0.043951112776994705
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7372157573699951,
+          "agreement": 0.8236024975776672,
+          "brier": 0.3610181212425232,
+          "outcome_ce": 0.6964637637138367,
+          "margin_mae_points": 16.279224395751953,
+          "root_mse": 0.08436558395624161
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7367485761642456,
+          "agreement": 0.8221117854118347,
+          "brier": 0.37255871295928955,
+          "outcome_ce": 0.7478650212287903,
+          "margin_mae_points": 16.381942749023438,
+          "root_mse": 0.10453876107931137
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.73573637008667,
+          "agreement": 0.8198757767677307,
+          "brier": 0.37874117493629456,
+          "outcome_ce": 0.7700145840644836,
+          "margin_mae_points": 16.486034393310547,
+          "root_mse": 0.11247295886278152
+        }
+      ],
+      "test": {
+        "policy_ce": 1.718339443206787,
+        "agreement": 0.8200199604034424,
+        "brier": 0.4520498216152191,
+        "outcome_ce": 0.9993560314178467,
+        "margin_mae_points": 15.721221923828125,
+        "root_mse": 0.12052235752344131
+      },
+      "parameters": 6565025,
+      "sha256": "f29aa5269f7eeae62b9068e70ec2c33c07db3f61d76c8bfe0f1100437ad15086",
+      "seconds": 23.286
+    },
+    "surprise_1": {
+      "arm": "surprise",
+      "rep": 1,
+      "seed": 18600002,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7443727254867554,
+          "agreement": 0.8243478536605835,
+          "brier": 0.3280147314071655,
+          "outcome_ce": 0.6049342155456543,
+          "margin_mae_points": 16.060476303100586,
+          "root_mse": 0.04337136819958687
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.739578366279602,
+          "agreement": 0.8208695650100708,
+          "brier": 0.35979512333869934,
+          "outcome_ce": 0.6904416680335999,
+          "margin_mae_points": 16.26064109802246,
+          "root_mse": 0.08153151720762253
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7386215925216675,
+          "agreement": 0.8188819885253906,
+          "brier": 0.3713623285293579,
+          "outcome_ce": 0.7393811941146851,
+          "margin_mae_points": 16.356523513793945,
+          "root_mse": 0.1016518771648407
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7376892566680908,
+          "agreement": 0.8168944120407104,
+          "brier": 0.3772832155227661,
+          "outcome_ce": 0.7605730891227722,
+          "margin_mae_points": 16.467811584472656,
+          "root_mse": 0.1095142588019371
+        }
+      ],
+      "test": {
+        "policy_ce": 1.720503568649292,
+        "agreement": 0.819770336151123,
+        "brier": 0.44850608706474304,
+        "outcome_ce": 0.9765784740447998,
+        "margin_mae_points": 15.684642791748047,
+        "root_mse": 0.1158004105091095
+      },
+      "parameters": 6565025,
+      "sha256": "c4baac3186c69c4cea7da067cd883d58f84c272a67829e2285797a3d8ffdaa00",
+      "seconds": 23.463
+    },
+    "td_1": {
+      "arm": "td",
+      "rep": 1,
+      "seed": 18600002,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7401188611984253,
+          "agreement": 0.8270807266235352,
+          "brier": 0.3174764811992645,
+          "outcome_ce": 0.5817164182662964,
+          "margin_mae_points": 15.981337547302246,
+          "root_mse": 0.030876711010932922
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7347506284713745,
+          "agreement": 0.8245962858200073,
+          "brier": 0.3380686044692993,
+          "outcome_ce": 0.631337583065033,
+          "margin_mae_points": 16.151140213012695,
+          "root_mse": 0.050509124994277954
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7338253259658813,
+          "agreement": 0.8258385062217712,
+          "brier": 0.34827184677124023,
+          "outcome_ce": 0.6641734838485718,
+          "margin_mae_points": 16.235206604003906,
+          "root_mse": 0.0634947195649147
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7329354286193848,
+          "agreement": 0.8233540654182434,
+          "brier": 0.35230210423469543,
+          "outcome_ce": 0.6793665885925293,
+          "margin_mae_points": 16.321298599243164,
+          "root_mse": 0.06898863613605499
+        }
+      ],
+      "test": {
+        "policy_ce": 1.7155734300613403,
+        "agreement": 0.8240140080451965,
+        "brier": 0.4229121506214142,
+        "outcome_ce": 0.886488139629364,
+        "margin_mae_points": 15.438603401184082,
+        "root_mse": 0.07462016493082047
+      },
+      "parameters": 6565025,
+      "sha256": "ea2d9458c2d6643b8eee8ffb9423db7f8c2ed518fe42da5be919ba0811d4bba5",
+      "seconds": 23.306
+    },
+    "reset_1": {
+      "arm": "reset",
+      "rep": 1,
+      "seed": 18600002,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7446342706680298,
+          "agreement": 0.8196273446083069,
+          "brier": 0.36810624599456787,
+          "outcome_ce": 0.7097458839416504,
+          "margin_mae_points": 16.87537956237793,
+          "root_mse": 0.09182935953140259
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7417510747909546,
+          "agreement": 0.8151552677154541,
+          "brier": 0.415142297744751,
+          "outcome_ce": 0.9034295082092285,
+          "margin_mae_points": 17.180986404418945,
+          "root_mse": 0.1650085300207138
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7406424283981323,
+          "agreement": 0.8124223351478577,
+          "brier": 0.36005574464797974,
+          "outcome_ce": 0.6819623708724976,
+          "margin_mae_points": 16.34146499633789,
+          "root_mse": 0.0903225764632225
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.739974021911621,
+          "agreement": 0.8136646151542664,
+          "brier": 0.372438907623291,
+          "outcome_ce": 0.7320843935012817,
+          "margin_mae_points": 16.284669876098633,
+          "root_mse": 0.10934829711914062
+        }
+      ],
+      "test": {
+        "policy_ce": 1.722420573234558,
+        "agreement": 0.8102845549583435,
+        "brier": 0.45435428619384766,
+        "outcome_ce": 0.9552243947982788,
+        "margin_mae_points": 15.404594421386719,
+        "root_mse": 0.12080086767673492
+      },
+      "parameters": 6565025,
+      "sha256": "8e809d3fa7b79c8461693f3226ff7aae9de44ed657c31f9f7c2a1e2e4c2b7b1c",
+      "seconds": 23.288
+    },
+    "carry_1": {
+      "arm": "carry",
+      "rep": 1,
+      "seed": 18600002,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7446342706680298,
+          "agreement": 0.8196273446083069,
+          "brier": 0.36810624599456787,
+          "outcome_ce": 0.7097458839416504,
+          "margin_mae_points": 16.87537956237793,
+          "root_mse": 0.09182935953140259
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7417510747909546,
+          "agreement": 0.8151552677154541,
+          "brier": 0.415142297744751,
+          "outcome_ce": 0.9034295082092285,
+          "margin_mae_points": 17.180986404418945,
+          "root_mse": 0.1650085300207138
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7391083240509033,
+          "agreement": 0.8149068355560303,
+          "brier": 0.37534835934638977,
+          "outcome_ce": 0.7187769412994385,
+          "margin_mae_points": 16.61912727355957,
+          "root_mse": 0.10193896293640137
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7382771968841553,
+          "agreement": 0.8168944120407104,
+          "brier": 0.37804749608039856,
+          "outcome_ce": 0.7347304224967957,
+          "margin_mae_points": 16.577220916748047,
+          "root_mse": 0.1083059161901474
+        }
+      ],
+      "test": {
+        "policy_ce": 1.7213140726089478,
+        "agreement": 0.8122815489768982,
+        "brier": 0.4381228983402252,
+        "outcome_ce": 0.9356328845024109,
+        "margin_mae_points": 15.453003883361816,
+        "root_mse": 0.10723415017127991
+      },
+      "parameters": 6565025,
+      "sha256": "ee3bebcefb5ce75731a9eb3d644bbf9ccc0c10285217607f9ea1e04ed77f2db1",
+      "seconds": 23.102
+    },
+    "refresh_1": {
+      "arm": "refresh",
+      "rep": 1,
+      "seed": 18600002,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7382506132125854,
+          "agreement": 0.8290683031082153,
+          "brier": 0.31492093205451965,
+          "outcome_ce": 0.587468683719635,
+          "margin_mae_points": 15.444879531860352,
+          "root_mse": 0.03717612475156784
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7327741384506226,
+          "agreement": 0.8263354301452637,
+          "brier": 0.3339059054851532,
+          "outcome_ce": 0.6468417644500732,
+          "margin_mae_points": 15.542444229125977,
+          "root_mse": 0.06400848180055618
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7327227592468262,
+          "agreement": 0.8270807266235352,
+          "brier": 0.3410361409187317,
+          "outcome_ce": 0.6731827855110168,
+          "margin_mae_points": 15.504796981811523,
+          "root_mse": 0.07578790932893753
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7315844297409058,
+          "agreement": 0.8265838623046875,
+          "brier": 0.34440746903419495,
+          "outcome_ce": 0.6888035535812378,
+          "margin_mae_points": 15.552494049072266,
+          "root_mse": 0.07912297546863556
+        }
+      ],
+      "test": {
+        "policy_ce": 1.7152702808380127,
+        "agreement": 0.8282576203346252,
+        "brier": 0.4374598562717438,
+        "outcome_ce": 0.8620333075523376,
+        "margin_mae_points": 15.121825218200684,
+        "root_mse": 0.08870348334312439
+      },
+      "parameters": 6565025,
+      "sha256": "e5c3c4322a46c3b31a5289a16c2c1804bb997ce6157a16db6ce950b4f8f62292",
+      "seconds": 23.365
+    },
+    "counts_1": {
+      "arm": "counts",
+      "rep": 1,
+      "seed": 18600002,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.769423246383667,
+          "agreement": 0.7997515797615051,
+          "brier": 0.34403690695762634,
+          "outcome_ce": 0.6347840428352356,
+          "margin_mae_points": 16.20030403137207,
+          "root_mse": 0.08948264271020889
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7597867250442505,
+          "agreement": 0.8034782409667969,
+          "brier": 0.37625911831855774,
+          "outcome_ce": 0.73146653175354,
+          "margin_mae_points": 16.54432487487793,
+          "root_mse": 0.13072948157787323
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.757277011871338,
+          "agreement": 0.8007453680038452,
+          "brier": 0.38908523321151733,
+          "outcome_ce": 0.785443127155304,
+          "margin_mae_points": 16.71131134033203,
+          "root_mse": 0.15020205080509186
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.75551176071167,
+          "agreement": 0.8014906644821167,
+          "brier": 0.39615949988365173,
+          "outcome_ce": 0.814790666103363,
+          "margin_mae_points": 16.758342742919922,
+          "root_mse": 0.16079986095428467
+        }
+      ],
+      "test": {
+        "policy_ce": 1.7376478910446167,
+        "agreement": 0.8027958273887634,
+        "brier": 0.46550047397613525,
+        "outcome_ce": 1.0679413080215454,
+        "margin_mae_points": 15.738547325134277,
+        "root_mse": 0.14442889392375946
+      },
+      "parameters": 6565025,
+      "sha256": "e6698dcab3998904e447d19b3634f9bf9528ed6f75fb54665b8f6f6be692403b",
+      "seconds": 23.132
+    },
+    "odds_1": {
+      "arm": "odds",
+      "rep": 1,
+      "seed": 18600002,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7692042589187622,
+          "agreement": 0.8007453680038452,
+          "brier": 0.3438444435596466,
+          "outcome_ce": 0.6328522562980652,
+          "margin_mae_points": 16.202333450317383,
+          "root_mse": 0.08831223100423813
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.759284496307373,
+          "agreement": 0.804472029209137,
+          "brier": 0.37625670433044434,
+          "outcome_ce": 0.7295922636985779,
+          "margin_mae_points": 16.535737991333008,
+          "root_mse": 0.12951897084712982
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7567451000213623,
+          "agreement": 0.8004968762397766,
+          "brier": 0.38912898302078247,
+          "outcome_ce": 0.7846581339836121,
+          "margin_mae_points": 16.70281410217285,
+          "root_mse": 0.14988116919994354
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7550616264343262,
+          "agreement": 0.8019875884056091,
+          "brier": 0.3964233100414276,
+          "outcome_ce": 0.8148589134216309,
+          "margin_mae_points": 16.753271102905273,
+          "root_mse": 0.16074737906455994
+        }
+      ],
+      "test": {
+        "policy_ce": 1.7372827529907227,
+        "agreement": 0.800798773765564,
+        "brier": 0.4645841419696808,
+        "outcome_ce": 1.0672343969345093,
+        "margin_mae_points": 15.715839385986328,
+        "root_mse": 0.14240509271621704
+      },
+      "parameters": 6565025,
+      "sha256": "c24d3e644dd42a2a4ba0def8cea8d06762b5eb9bf2cf3f282bb43a0b99dbe117",
+      "seconds": 23.321
+    },
+    "base_2": {
+      "arm": "base",
+      "rep": 2,
+      "seed": 18600003,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7604514360427856,
+          "agreement": 0.810075581073761,
+          "brier": 0.3289366662502289,
+          "outcome_ce": 0.5696278214454651,
+          "margin_mae_points": 15.473601341247559,
+          "root_mse": 0.05527995899319649
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7549598217010498,
+          "agreement": 0.8078085780143738,
+          "brier": 0.3524479269981384,
+          "outcome_ce": 0.6200587749481201,
+          "margin_mae_points": 15.556597709655762,
+          "root_mse": 0.09315182268619537
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7538878917694092,
+          "agreement": 0.807556688785553,
+          "brier": 0.37113305926322937,
+          "outcome_ce": 0.663646936416626,
+          "margin_mae_points": 15.692612648010254,
+          "root_mse": 0.11864102631807327
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7535113096237183,
+          "agreement": 0.8047859072685242,
+          "brier": 0.3783377707004547,
+          "outcome_ce": 0.6884632706642151,
+          "margin_mae_points": 15.77674388885498,
+          "root_mse": 0.12885046005249023
+        }
+      ],
+      "test": {
+        "policy_ce": 1.8036881685256958,
+        "agreement": 0.8167670369148254,
+        "brier": 0.2941734194755554,
+        "outcome_ce": 0.5522491931915283,
+        "margin_mae_points": 14.79386043548584,
+        "root_mse": 0.09110025316476822
+      },
+      "parameters": 6565025,
+      "sha256": "26a1c6c3ce4bbb0e326f7ed558232e08d0a2cd5c04f3c4c93298bb39f42c99d4",
+      "seconds": 23.31
+    },
+    "surprise_2": {
+      "arm": "surprise",
+      "rep": 2,
+      "seed": 18600003,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7632243633270264,
+          "agreement": 0.8083123564720154,
+          "brier": 0.3280821144580841,
+          "outcome_ce": 0.5670285820960999,
+          "margin_mae_points": 15.477935791015625,
+          "root_mse": 0.05306551977992058
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7577153444290161,
+          "agreement": 0.8068010210990906,
+          "brier": 0.34977415204048157,
+          "outcome_ce": 0.612165093421936,
+          "margin_mae_points": 15.545280456542969,
+          "root_mse": 0.08956456929445267
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7566614151000977,
+          "agreement": 0.8030226826667786,
+          "brier": 0.3669307827949524,
+          "outcome_ce": 0.6504912376403809,
+          "margin_mae_points": 15.659957885742188,
+          "root_mse": 0.11249341815710068
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7562291622161865,
+          "agreement": 0.8020151257514954,
+          "brier": 0.3739582300186157,
+          "outcome_ce": 0.6736226677894592,
+          "margin_mae_points": 15.752537727355957,
+          "root_mse": 0.12198927998542786
+        }
+      ],
+      "test": {
+        "policy_ce": 1.8064508438110352,
+        "agreement": 0.814257025718689,
+        "brier": 0.29124051332473755,
+        "outcome_ce": 0.5430880188941956,
+        "margin_mae_points": 14.766565322875977,
+        "root_mse": 0.08635062724351883
+      },
+      "parameters": 6565025,
+      "sha256": "d311c917e1b05da7f4b72aa61e597c0d83eba067d886253d364d769e6c064fa4",
+      "seconds": 23.139
+    },
+    "td_2": {
+      "arm": "td",
+      "rep": 2,
+      "seed": 18600003,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7590796947479248,
+          "agreement": 0.8115869164466858,
+          "brier": 0.3231334090232849,
+          "outcome_ce": 0.5592560768127441,
+          "margin_mae_points": 15.37391185760498,
+          "root_mse": 0.04036485031247139
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7529481649398804,
+          "agreement": 0.8098236918449402,
+          "brier": 0.3335670530796051,
+          "outcome_ce": 0.5833463668823242,
+          "margin_mae_points": 15.379120826721191,
+          "root_mse": 0.05618417635560036
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.751518726348877,
+          "agreement": 0.807556688785553,
+          "brier": 0.34259140491485596,
+          "outcome_ce": 0.6073915362358093,
+          "margin_mae_points": 15.466267585754395,
+          "root_mse": 0.06600106507539749
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.75104820728302,
+          "agreement": 0.8080604672431946,
+          "brier": 0.34759166836738586,
+          "outcome_ce": 0.6236206293106079,
+          "margin_mae_points": 15.535470008850098,
+          "root_mse": 0.07217645645141602
+        }
+      ],
+      "test": {
+        "policy_ce": 1.8008402585983276,
+        "agreement": 0.8212851285934448,
+        "brier": 0.2716924250125885,
+        "outcome_ce": 0.5038948655128479,
+        "margin_mae_points": 14.575636863708496,
+        "root_mse": 0.054778847843408585
+      },
+      "parameters": 6565025,
+      "sha256": "c4b19d155fc1590086fc80b740de5ddaea095643c828c0d84d7e2b00a496b1c3",
+      "seconds": 23.097
+    },
+    "reset_2": {
+      "arm": "reset",
+      "rep": 2,
+      "seed": 18600003,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7635931968688965,
+          "agreement": 0.8060453534126282,
+          "brier": 0.36979708075523376,
+          "outcome_ce": 0.6605938673019409,
+          "margin_mae_points": 15.549358367919922,
+          "root_mse": 0.10823944211006165
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7599530220031738,
+          "agreement": 0.8027707934379578,
+          "brier": 0.41676366329193115,
+          "outcome_ce": 0.8313446044921875,
+          "margin_mae_points": 15.940690994262695,
+          "root_mse": 0.200831338763237
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7540329694747925,
+          "agreement": 0.8136020302772522,
+          "brier": 0.35323718190193176,
+          "outcome_ce": 0.6297975182533264,
+          "margin_mae_points": 15.74652099609375,
+          "root_mse": 0.06713490933179855
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7531929016113281,
+          "agreement": 0.8120906949043274,
+          "brier": 0.3635480999946594,
+          "outcome_ce": 0.6561444997787476,
+          "margin_mae_points": 15.762252807617188,
+          "root_mse": 0.08482230454683304
+        }
+      ],
+      "test": {
+        "policy_ce": 1.8033689260482788,
+        "agreement": 0.8247991800308228,
+        "brier": 0.2806817889213562,
+        "outcome_ce": 0.5168864727020264,
+        "margin_mae_points": 14.609508514404297,
+        "root_mse": 0.06855479627847672
+      },
+      "parameters": 6565025,
+      "sha256": "21e00c1a059f3d7858a20452359da3d96606f6080653226d02fba54814b9a1b1",
+      "seconds": 23.183
+    },
+    "carry_2": {
+      "arm": "carry",
+      "rep": 2,
+      "seed": 18600003,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7635931968688965,
+          "agreement": 0.8060453534126282,
+          "brier": 0.36979708075523376,
+          "outcome_ce": 0.6605938673019409,
+          "margin_mae_points": 15.549358367919922,
+          "root_mse": 0.10823944211006165
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7599530220031738,
+          "agreement": 0.8027707934379578,
+          "brier": 0.41676366329193115,
+          "outcome_ce": 0.8313446044921875,
+          "margin_mae_points": 15.940690994262695,
+          "root_mse": 0.200831338763237
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7558001279830933,
+          "agreement": 0.811335027217865,
+          "brier": 0.3724217116832733,
+          "outcome_ce": 0.6672720909118652,
+          "margin_mae_points": 15.6926851272583,
+          "root_mse": 0.10482455790042877
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7546870708465576,
+          "agreement": 0.8090680241584778,
+          "brier": 0.375232458114624,
+          "outcome_ce": 0.6758732795715332,
+          "margin_mae_points": 15.751938819885254,
+          "root_mse": 0.11316971480846405
+        }
+      ],
+      "test": {
+        "policy_ce": 1.8048244714736938,
+        "agreement": 0.8205320835113525,
+        "brier": 0.2915040850639343,
+        "outcome_ce": 0.5311863422393799,
+        "margin_mae_points": 14.573238372802734,
+        "root_mse": 0.09385602176189423
+      },
+      "parameters": 6565025,
+      "sha256": "faa3981296b57ef64807be9a043a58e27d165956edfd1831343b0f9669beaae5",
+      "seconds": 23.216
+    },
+    "refresh_2": {
+      "arm": "refresh",
+      "rep": 2,
+      "seed": 18600003,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.755239486694336,
+          "agreement": 0.815113365650177,
+          "brier": 0.3408288061618805,
+          "outcome_ce": 0.6169042587280273,
+          "margin_mae_points": 15.143598556518555,
+          "root_mse": 0.05129818990826607
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7508989572525024,
+          "agreement": 0.8171284794807434,
+          "brier": 0.34807252883911133,
+          "outcome_ce": 0.6394837498664856,
+          "margin_mae_points": 15.129605293273926,
+          "root_mse": 0.07971566170454025
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7492785453796387,
+          "agreement": 0.8120906949043274,
+          "brier": 0.36044150590896606,
+          "outcome_ce": 0.6740666031837463,
+          "margin_mae_points": 15.273866653442383,
+          "root_mse": 0.08866511285305023
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7488386631011963,
+          "agreement": 0.8133501410484314,
+          "brier": 0.36396458745002747,
+          "outcome_ce": 0.6870390176773071,
+          "margin_mae_points": 15.289173126220703,
+          "root_mse": 0.09553342312574387
+        }
+      ],
+      "test": {
+        "policy_ce": 1.7984846830368042,
+        "agreement": 0.8263052105903625,
+        "brier": 0.2637101113796234,
+        "outcome_ce": 0.48773300647735596,
+        "margin_mae_points": 14.6372652053833,
+        "root_mse": 0.06732578575611115
+      },
+      "parameters": 6565025,
+      "sha256": "79b075e6fcb83047555c975332a3c2bb4fb0abaf1aaee93f69f906d53495e531",
+      "seconds": 23.151
+    },
+    "counts_2": {
+      "arm": "counts",
+      "rep": 2,
+      "seed": 18600003,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.786844253540039,
+          "agreement": 0.7841309905052185,
+          "brier": 0.3455772399902344,
+          "outcome_ce": 0.5934315323829651,
+          "margin_mae_points": 15.404963493347168,
+          "root_mse": 0.06839056313037872
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.776828646659851,
+          "agreement": 0.7911838889122009,
+          "brier": 0.3695177435874939,
+          "outcome_ce": 0.6466590762138367,
+          "margin_mae_points": 15.463204383850098,
+          "root_mse": 0.11983281373977661
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.774696946144104,
+          "agreement": 0.7906801104545593,
+          "brier": 0.38844791054725647,
+          "outcome_ce": 0.6995333433151245,
+          "margin_mae_points": 15.597945213317871,
+          "root_mse": 0.14376404881477356
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.773469090461731,
+          "agreement": 0.7911838889122009,
+          "brier": 0.39603644609451294,
+          "outcome_ce": 0.7251867055892944,
+          "margin_mae_points": 15.681844711303711,
+          "root_mse": 0.1518983393907547
+        }
+      ],
+      "test": {
+        "policy_ce": 1.8237342834472656,
+        "agreement": 0.8024598360061646,
+        "brier": 0.2976161539554596,
+        "outcome_ce": 0.549561619758606,
+        "margin_mae_points": 15.030921936035156,
+        "root_mse": 0.10435710102319717
+      },
+      "parameters": 6565025,
+      "sha256": "57c5865ab972c807c125ed7d188a94d5cf367c580cecbb174d8d2ffa8906c75e",
+      "seconds": 23.03
+    },
+    "odds_2": {
+      "arm": "odds",
+      "rep": 2,
+      "seed": 18600003,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7867909669876099,
+          "agreement": 0.7846347689628601,
+          "brier": 0.34486818313598633,
+          "outcome_ce": 0.5931169390678406,
+          "margin_mae_points": 15.397223472595215,
+          "root_mse": 0.06851066648960114
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7765940427780151,
+          "agreement": 0.7904282212257385,
+          "brier": 0.36848968267440796,
+          "outcome_ce": 0.644952118396759,
+          "margin_mae_points": 15.469884872436523,
+          "root_mse": 0.11941171437501907
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.774401068687439,
+          "agreement": 0.7889168858528137,
+          "brier": 0.3876376748085022,
+          "outcome_ce": 0.6978929042816162,
+          "margin_mae_points": 15.602568626403809,
+          "root_mse": 0.14335978031158447
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7731952667236328,
+          "agreement": 0.7904282212257385,
+          "brier": 0.39507466554641724,
+          "outcome_ce": 0.7233803868293762,
+          "margin_mae_points": 15.689995765686035,
+          "root_mse": 0.15166273713111877
+        }
+      ],
+      "test": {
+        "policy_ce": 1.8237090110778809,
+        "agreement": 0.8052208423614502,
+        "brier": 0.297853946685791,
+        "outcome_ce": 0.550236165523529,
+        "margin_mae_points": 15.02507209777832,
+        "root_mse": 0.10500468313694
+      },
+      "parameters": 6565025,
+      "sha256": "292fdef7d70cd99c529d9b593736dcbdd392efb11ceee4368f87b3d72fcc228a",
+      "seconds": 23.216
+    }
+  },
+  "complete": true
+}

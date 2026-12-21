@@ -1,0 +1,63 @@
+{
+  "config": {
+    "version": 1,
+    "seed": 18050001,
+    "smoke": false,
+    "positions": 32768,
+    "batch": 320,
+    "teacher_sims": 128,
+    "chance_mode": "baseline",
+    "add_noise": false,
+    "source": "3d5da279f08434195988b8c2cd55ef95c599c6f57e6126520b0baf986e494923",
+    "parent": "7b16e28c91fe1d2e728ec5a52ebc2cdcce2c82f881bb1a113fbcb7542bd6172c",
+    "exclude": "22eec4dbdf54c8b7f735a9991eec1e25749b46bfdfa45b59b7810af5abe5ebf7",
+    "sampling": "Uniform without replacement over distinct FP16 observations excluding Track 17 D4 orbits",
+    "ply": "Not encoded. Absolute ply set to zero. Baseline chance mode and game rules ignore it."
+  },
+  "complete": true,
+  "coverage": {
+    "source_rows": 450000,
+    "track17_rows": 32768,
+    "excluded_replay_rows": 2,
+    "unique_eligible": 446194,
+    "duplicate_eligible_rows": 3804,
+    "selected": 32768,
+    "selected_track17_symmetry_overlap": 0,
+    "blue": 15955,
+    "full_search": 14933,
+    "forced": 4,
+    "opening": 3337,
+    "middle": 19605,
+    "late": 8757,
+    "revealed": 1069,
+    "roundtrip_obs_and_mask_checked": 32768
+  },
+  "sha256": "c76f0e55cda26533ae76ac8e467c9a2a855b05af5748dbdac1ebe9f6fed6d68f",
+  "gpu": "NVIDIA L4",
+  "resumed_rows": 0,
+  "setup_seconds": 25.048570493999932,
+  "search_seconds": 182.36846834899893,
+  "positions_per_search_second": 179.68018428104472,
+  "drift": {
+    "all": {
+      "n": 32768,
+      "mean_total_variation": 0.20092599093914032,
+      "top_move_changed": 0.287139892578125,
+      "new_mass_on_old_zeros": 0.05660653114318848
+    },
+    "historical_full": {
+      "n": 14933,
+      "mean_total_variation": 0.21697190403938293,
+      "top_move_changed": 0.3085113506997924,
+      "new_mass_on_old_zeros": 0.029819652438163757
+    },
+    "historical_fast": {
+      "n": 17835,
+      "mean_total_variation": 0.18749098479747772,
+      "top_move_changed": 0.26924586487244184,
+      "new_mass_on_old_zeros": 0.07903481274843216
+    }
+  },
+  "interpretation": "Descriptive only. Historical full policies were noisy and pruned. Fast turns had different budgets. Teacher weights also changed. A changed action does not establish a gain. Outcome and margin labels retain historical play. Top ties use the first legal action ID.",
+  "invocation_seconds": 227.43006416700018
+}

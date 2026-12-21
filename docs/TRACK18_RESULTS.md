@@ -35,3 +35,26 @@ Each fit runs 512 AdamW updates of 256 positions. All fits use the last update, 
 The utility uses 92% win minus loss and 8% smooth margin, switching perspective after each ply. Only the WDL loss applies the 0.25 draw penalty. The auxiliary utility is zero-sum. Track 15 previously sampled the historical replay pool. The refresh comparison also changes the position mix and retains historical outcomes. It measures the effect of substituting replay at equal learner steps. Report generation costs separately. The input comparison uses a teacher that already has the odds feature.
 
 The direct matches use three disjoint board ranges starting at 18,800,001 with stride 10,000, shared within each replica. Each pair swaps colors and plays to natural termination. The three seeds together give 384 pairs per comparison. All six comparisons are screening tests. Hold fresh boards for confirmation.
+
+## Data collection and held-out predictions
+
+The [fresh collection](../experiments/track18_fresh.json) retained 95,403 positions from 1,536 finished games. The [refresh](../experiments/track18_reanalysis.json) re-searched 32,768 historical positions from 446,194 distinct eligible observations. All sampled states round-tripped with identical encoded features and legal moves. The most visited action changed on 28.71% of positions. The old searches also differed in noise, pruning and budget. This percentage measures label drift.
+
+Collection took 1,567 seconds including archive writes, about 61 retained rows per second. Refresh took 227 seconds including setup and writes, about 144 rows per second. At the observed 2.73 CU/hour these times correspond to approximately 1.19 CU and 0.17 CU respectively. Fresh games had some overlap with smoke tests. Refresh uses historical outcomes and does not provide new trajectories. The 24 fits took 559 seconds in total inside the fitting function, about 0.42 CU. These estimates omit time between stages and do not replace the billed balance.
+
+The [training report](../experiments/track18_training.json) includes the three separate test sets, learning curves and checkpoint hashes. Each row below is an equal average over three replicas, with 64 held-out games each. Agreement allows any tied P128 maximum. The Brier score sums squared errors over the three win/draw/loss probabilities. Lower is better for every column except agreement.
+
+| Model | Policy cross-entropy | Agreement | Brier | Root utility MSE | Margin MAE in points |
+|---|---:|---:|---:|---:|---:|
+| Track 15 extended | 1.7885 | 84.64% | 0.3114 | 0.0256 | 14.45 |
+| Ordinary retraining | 1.7585 | 81.24% | 0.3590 | 0.1253 | 15.10 |
+| Surprise | 1.7612 | 81.00% | 0.3564 | 0.1205 | 15.06 |
+| TD | 1.7555 | 81.57% | 0.3340 | 0.0765 | 14.85 |
+| Reset | 1.7608 | 81.25% | 0.3484 | 0.1061 | 14.86 |
+| Carry | 1.7607 | 81.17% | 0.3545 | 0.1145 | 14.96 |
+| Refresh | 1.7541 | 81.99% | 0.3386 | 0.0851 | 14.68 |
+| Track 6 | 1.8573 | 76.36% | 0.3234 | 0.0671 | 15.07 |
+| Counts from Track 6 | 1.7793 | 79.46% | 0.3674 | 0.1357 | 15.25 |
+| Odds from Track 6 | 1.7790 | 79.57% | 0.3672 | 0.1351 | 15.25 |
+
+Ordinary retraining improved policy cross-entropy while agreement and outcome prediction deteriorated. TD and refresh each reduced Brier error relative to ordinary retraining in all three replicas. Both remained worse than the frozen parent on all three. Root utility and agreement use the incumbent's own search as a reference and favor imitation. The Brier score uses game outcomes. The matched odds comparison shows little predictive separation. Playing strength remains an independent question.
