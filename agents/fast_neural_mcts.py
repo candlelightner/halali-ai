@@ -164,6 +164,7 @@ class FastBatchedChanceMCTS:
         tree_budgets: Optional[np.ndarray] = None,
         budget_step: Optional[int] = None,
         budget_callback: Optional[Callable[[np.ndarray], np.ndarray]] = None,
+        evaluation_observer: Optional[Callable[[np.ndarray, np.ndarray], None]] = None,
     ) -> Tuple[List[np.ndarray], List[float]]:
         """Search up to num_sims, optionally stopping individual trees earlier.
 
@@ -171,6 +172,9 @@ class FastBatchedChanceMCTS:
         stopped trees at their final statistics. Neural input counts include roots.
         Alternatively, budget_callback receives the batch of root visit policies
         after budget_step and returns final limits in [budget_step, num_sims].
+        evaluation_observer(tree_ids, observations) runs just before each neural
+        evaluation, including roots. Treat both borrowed buffers as read-only
+        and copy any data needed after that evaluation.
         """
         if root_snapshots is not None and any(not 1 <= k <= num_sims for k in root_snapshots):
             raise ValueError("Snapshot budgets must be inside the search")
@@ -217,6 +221,8 @@ class FastBatchedChanceMCTS:
             if n_active > 0:
                 if input_counts is not None:
                     input_counts[ids_buf[:n_active]] += 1
+                if evaluation_observer is not None:
+                    evaluation_observer(ids_buf[:n_active], obs_buf[:n_active])
                 p_log, vals = evaluate(obs_buf[:n_active])
                 seed = int(rng.integers(1, 2**62))
                 self.lib.mcts_batch_expand_roots(
@@ -243,6 +249,8 @@ class FastBatchedChanceMCTS:
                 if m > 0:
                     if input_counts is not None:
                         input_counts[ids_buf[:m]] += 1
+                    if evaluation_observer is not None:
+                        evaluation_observer(ids_buf[:m], obs_buf[:m])
                     lp, lv = evaluate(obs_buf[:m])
                     self.lib.mcts_batch_expand_and_backprop(
                         handle,
