@@ -662,3 +662,71 @@ Wins count one point and draws half. Intervals use 10,000 bootstrap resamples of
 **Next experiment.** Repeat the full-network training with ten additional inputs containing the original seven normalized counts padded with three zeros. Match the optimizer, initialization, replay batches, teacher examples, seeds and checkpoint selection to the odds version. Evaluate both before self-play on fresh paired boards. This would isolate the effect of replacing counts with explicit probabilities while holding model size fixed. If a further feature test is warranted, evaluate per-square chances of immediate capture after a flip. These can differ across squares even when tile identity probabilities are identical.
 
 Run `python3 scripts/eval_track16.py --smoke` to exercise all pairings on a small budget and `python3 scripts/eval_track16.py` for the tournament. Restore the four checkpoint files specified by the script. Existing results resume only with matching settings and weights. Move the result to a separate path before a new independent run and choose a new board range.
+
+## 22. Track 17. Can tactical maps and action values improve the Track 15 model?
+
+[Matched training](experiments/track17_training.json) · [Paired tournament](experiments/track17_eval.json) · [Map implementation](halali/track17_features.cpp) · [Independent transition checks](tests/check_track17.py)
+
+**Keep Track 15 extended as the incumbent.** The primary combination scored exactly 50% against the matched control. The action-value predictions improved on held-out positions. There is no clear playing-strength improvement from the four interventions at 64 simulations per move. The largest model added 29,117 parameters (0.44%) and took about 6% longer per evaluator batch at 128 inputs. This is weak motivation to increase the backbone solely to accommodate the extra features. The study did not compare different backbone sizes.
+
+### Test design
+
+The incumbent generated 512 fresh, naturally completed games using P64 with exploration. A reservoir retained 64 distinct non-forced public states per game after the first six plies. We ran noise-free P512 on all 32,768 positions. Each visited action received its mean backed-up utility for the mover. Search combines the win-minus-loss value with a small score adjustment. These targets are estimates from the incumbent's search and can inherit its errors.
+
+The split was 384 training games, 64 tuning games and 64 test games. Seven full-network runs used the same starting weights, data order and eight-way board augmentations, with 768 updates each. We chose the lowest tuning policy cross-entropy from epochs 4–8 so that the delayed weighting intervention was active in eligible checkpoints. There was one training seed per method. New game results include sampling uncertainty over boards, not training seeds.
+
+The map implementation passed 192 state checks against individual engine transitions. They covered 2,987 moves and 23,613 possible reveals including hunter orientations and a game-ending reveal. The greatest absolute map error was below 0.00000003. All eight rotations and reflections agreed. Sampling two private deals per position left the public observations and maps unchanged.
+
+### Prediction and inference cost
+
+| Variant | Parameters | Policy cross-entropy | Action MSE | Batch of 128, ms | P64 vs control | P64 vs incumbent |
+|---|---:|---:|---:|---:|---:|---:|
+| Incumbent | 6,565,025 | 1.88483 | 0.02679 | 4.82 | — | — |
+| Ordinary retraining | 6,565,025 | 1.86992 | 0.02026 | 4.85 | — | 48.44% |
+| Mobility and threats | 6,576,113 | 1.86985 | 0.02023 | 5.01 | 48.24% | 49.02% |
+| Action value | 6,578,302 | 1.86979 | 0.01962 | 4.94 | 49.61% | 50.00% |
+| Flip risk | 6,569,777 | 1.86991 | 0.02026 | 4.99 | 51.37% | 50.78% |
+| All three | 6,594,142 | 1.86972 | 0.01959 | 5.15 | 50.00% | 50.78% |
+| Predicted-error weighting | 6,565,025 | 1.87042 | 0.02038 | 4.86 | 45.51% | — |
+| Delayed successor comparison | 6,565,025 | 1.87031 | 0.02033 | 4.86 | 48.83% | — |
+
+The seven tactical planes count mobility from each square, accessibility of destinations and legal captures for each side, plus safe moves for the mover. Three risk planes integrate the exact public flip distribution to measure immediate capture of the newly revealed tile, its exposed points and threats from a newly revealed opponent piece. Immediate availability is distinct from the opponent's choice to take the capture.
+
+The additional head learns utility differences between each move and the state's baseline, with a bounded adjustment to policy logits. Action mean squared error (MSE) weights visited actions by square root of visit count within each position. The fallback predicts the same state value for each move. Only visited actions were supervised. The combined arm reduced action MSE by about 3.3% relative to control. Its 95% interval for the absolute change was −0.00116 to −0.00019. Timing is median search evaluator wall time after warm-up, including maps, graph padding and transfers. It excludes the remaining tree operations.
+
+### How informative is the network's confidence?
+
+On 4,096 test positions, deeper search changed the network's choice only 10 times in 342 cases with a top legal probability of at least 75%. This measures agreement with the same model searching deeper. It does not measure optimality. For estimating the absolute difference between the network's position utility and P512, policy statistics alone reduced mean squared error from 0.01570 to 0.01548. Outcome statistics reduced it to 0.01266. Combining both achieved 0.01262. Strong move preferences can coexist with uncertainty about who will win.
+
+The first weighting test used four folds of training games to predict the incumbent's absolute evaluation error. Training weights ranged from 0.75 to 1.25. It scored 45.51% [41.41, 49.61] against the control. Treat this exploratory result cautiously given the number of comparisons.
+
+The second test used the same network to evaluate its two leading moves after epochs 3 and 6. Flips were averaged over all possible reveals. We emphasized strong reversals and close policy choices with a large successor value gap. We reduced the weight of close choices between similar positions, keeping the deeper search targets unchanged. It scored 48.83% [44.34, 53.52]. On the reserved games, the mean absolute difference in half-scaled P512 utility between the two moves was 0.0103 for 1,708 apparent near-ties and 0.0542 for 150 close choices with separated successor ratings. Deeper search preferred the policy runner-up in 68.6% of 118 strong reversals. The signal was informative even though emphasizing it failed to establish stronger play.
+
+### Dynamic search and uncertainty
+
+The tournament used 128 new boards played from both sides in each of 13 matchups (3,328 games). The four direct feature comparisons used P64 for both players. Bonferroni-adjusted intervals for these four scores were 44.53–55.47% for the combination, 43.75–52.54% for mobility, 44.53–54.69% for action value and 47.66–55.08% for risk. All include 50%. Other intervals in this section are pointwise 95% bootstrap intervals over whole boards.
+
+Among the 4,096 reserved positions, P512 retained the P32 choice in 94.32% of clear cases (lead of at least 16 visits) and 61.28% of close cases (lead of at most four). Of the close cases, P64 agreed with P512 in 68.99%. These are checkpoints in a shared tree, so the results measure stability and do not independently certify a move.
+
+Two extra trials used the unmodified Track 15 network on both sides. A lead of at least 50 percentage points stopped search at P32. A gap of at most 12.5 points allowed P128 if the player had saved enough simulations earlier. Other decisions received P64. The cumulative limit was 64 per own move in every game.
+
+| Signal | Actual simulations per move | Score vs fixed P64 | 95% interval |
+|---|---:|---:|---:|
+| P32 visit gap | 63.16 | 53.52% | 48.83–58.20% |
+| Initial legal policy gap | 63.47 | 51.17% | 47.46–54.88% |
+
+The visit-based rule warrants replication. Neither result is conclusive. Equal simulation allowances do not imply equal latency, particularly when only a few trees continue in a batch.
+
+### Reproduction
+
+Restore the Track 15 extended checkpoint and build the usual three C++ libraries. Also build the map library. Use a separate working copy to preserve a completed run. The scripts support `--smoke` with temporary outputs in `logs/`. The checkpoints use `models.track17.load_candidate` and the search evaluator `MapReplay` to append maps before upload.
+
+```bash
+g++ -O3 -std=c++17 -fopenmp -shared -fPIC halali/track17_features.cpp -o halali/libtrack17_features.so
+python3 tests/check_track17.py
+python3 scripts/collect_track17.py
+python3 scripts/train_track17.py
+python3 scripts/eval_track17.py
+```
+
+The L4 run consumed 5.56 CU. All 18 code, target, weight and result files verified against local SHA-256 checks before release.

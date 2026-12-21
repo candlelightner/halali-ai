@@ -1,8 +1,10 @@
 # Halali AI experiment handoff
 
-Completed on 21 December 2026. All six Track 16 files matched remote SHA-256 checks before L4 release. Colab reported **zero active assignments, 0.00 CU/hour and 159.37 CU remaining**. No job or replacement probe is pending.
+Track 17 completed on 21 December 2026. All 18 files matched remote SHA-256 checks before L4 release. Colab reported **zero active assignments, 0.00 CU/hour and 153.81 CU remaining**. Track 18 starts from that balance and has a 130 CU working ceiling (reserve 23.81 CU).
 
 ## Results and saved state
+
+- Track 17 completed seven matched fits and 3,328 games. Keep Track 15 extended. See section 22 for prediction, speed, confidence and strength. Local data are in `data/track17_targets.npz` and `checkpoints/track17_*.pt`. The P32 visit-gap rule scored 53.52% [48.83, 58.20%] against fixed P64. Treat it as exploratory. Follow [the Track 18 plan](docs/TRACK18_PLAN.md) for the next six research areas.
 
 - Track 16 finished 2,880 games on 160 fresh paired boards. The self-play checkpoint gained 5.47 percentage points over Track 6 across PFSP-5A and depth-4 (95% interval +0.70 to +10.16). The direct self-play vs distilled score was 50.47% [45.94, 55.00]. See section 21 for results and the proposed counts-only control. No weights changed. Track 16 used 6.48 CU.
 
@@ -20,7 +22,7 @@ Completed on 21 December 2026. All six Track 16 files matched remote SHA-256 che
 ## Recovery for future runs
 
 
-- Use Colab only for experiments, compilation and testing. If the VM is reclaimed during work, try only A100 then L4, roughly every 30 minutes overnight. Check the existing assignment and detached jobs before allocating or launching anything.
+- Use Colab only for experiments, compilation and testing. For the current study use L4 only. Retry unavailable capacity about every 30 minutes. Check the existing assignment and detached jobs before allocating or launching anything.
 - On a live VM inspect `/content/halali-ai/logs/` and `/tmp/<job>.{pid,rc}`. Attach with `scripts/colab_run_resilient.py --attach` to avoid duplicate launches. On a replacement, restore the latest code, compile the three C++ libraries and restore backups from this machine.
 - Track 8 training commands use `python3 scripts/run_track8_matched.py --arm capped` or `--arm full`. Each arm restores its own `checkpoints/track8_<arm>_resume.pt`, including optimizer, scheduler, model, random state and compressed replay. Keep those restart files local. Copy the lightweight final checkpoints back to Colab for evaluation if necessary.
 - Track 9 resumes from `data/track9_distill.npz` and `checkpoints/track9_distill_resume.pt`. Evaluations resume from the matching JSON files in `experiments/`.
