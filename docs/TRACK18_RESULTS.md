@@ -72,3 +72,20 @@ All six versions face the frozen incumbent at P64 on 128 new paired boards per s
 After the schedule study, three learners independently start from Track 15 extended with its original ten exact public odds planes and the same 1,152-game initial replay. Each learner plays eight generations of 512 new games at P128/32, 4,096 per learner and 12,288 new games total. The learners never exchange new trajectories. The model generates the next games after training on all prior batches. Collection uses fresh board seeds and separate random streams for search, budget, sampling and move temperature. Only public states enter the model. The same .45 full-search probability and noise-free search as the first fresh dataset isolate scaling from extra exploration changes.
 
 A 500,000-row rolling window carries replay across generations, excluding every previous tuning and test game's observations under board symmetries. Each generation performs 128 updates of 256 sampled positions, starting at learning rate 0.00001 with cosine decay toward 0.000005 over all eight generations. The draw counts and unique sampled row counts distinguish replay reuse from the number of independent games generated. Each final model faces the frozen parent at P64 on 128 new paired boards, with disjoint ranges starting at 21,200,001 and stride 10,000. This is a practical test of the online procedure. The preceding fixed-update contrast isolates the effect of increasing the game count.
+
+## First direct match results
+
+The [six comparisons](../experiments/track18_direct.json) finished all 4,608 games. The first player earns one point for a win and half a point for a draw. Percentages are scores with both colors averaged over 384 pairs per row. The 95% intervals resample complete boards within each seed. They are conditional on three fitted models and unadjusted for screening six contrasts. Each seed column contains 128 pairs.
+
+| First model vs opponent | Score | 95% interval | Blue | Brown | Seed 1 | Seed 2 | Seed 3 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Base vs Track 15 | 43.23 | 40.30–46.16 | 36.07 | 50.39 | 43.16 | 41.41 | 45.12 |
+| Surprise vs base | 50.46 | 47.85–53.06 | 42.19 | 58.72 | 45.70 | 52.34 | 53.32 |
+| TD vs base | 51.17 | 48.44–53.84 | 44.14 | 58.20 | 52.34 | 48.44 | 52.73 |
+| Carry vs reset | 48.70 | 45.96–51.43 | 45.96 | 51.43 | 51.37 | 48.24 | 46.48 |
+| Refresh vs base | 53.39 | 50.39–56.38 | 45.57 | 61.20 | 50.39 | 54.69 | 55.08 |
+| Odds vs counts | 48.83 | 46.22–51.37 | 44.53 | 53.12 | 48.44 | 50.00 | 48.05 |
+
+Ordinary retraining lost to the incumbent across all three seeds. Refresh is a candidate for replication against a stronger baseline. It had a positive point estimate in each seed but its interval just excludes 50% before multiplicity adjustment. It has no direct win here against the incumbent. Keep Track 15 extended. The odds comparison concerns the matched Track 6 fits only. The results do not isolate the effect of removing probabilities from Track 15.
+
+Matches used 7,631 seconds of elapsed play, roughly 5.79 CU at the quoted rate. Matches 14 and 15 overlapped small smoke tests. Their timings include contention.
