@@ -174,7 +174,7 @@ def loss(net, arm, data, ix, sym, obs_map, action_map):
             + .5*F.smooth_l1_loss(margin, data["margin"][ix]))
 
 
-def fit(arm, rep, cfg, data, pools, path):
+def fit(arm, rep, cfg, data, pools, path, early=None):
     start = time.monotonic()
     seed = cfg["seed"] + rep
     torch.manual_seed(seed)
@@ -202,6 +202,9 @@ def fit(arm, rep, cfg, data, pools, path):
         torch.nn.utils.clip_grad_norm_(net.parameters(), 1.5, error_if_nonfinite=True)
         opt.step()
         lr.step()
+        if early is not None and step == early[0]:
+            atomic(early[1], lambda f: torch.save(dict(arch=arch, model_state_dict=net.state_dict(),
+                                                       rep=rep, arm=arm, seed=seed, step=step, config=cfg), f))
         if step % (cfg["steps"]//4) == 0:
             metrics = evaluate(net, data, pools["tune"])
             history.append(dict(step=step, **metrics))

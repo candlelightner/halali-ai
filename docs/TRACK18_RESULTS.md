@@ -58,3 +58,11 @@ The [training report](../experiments/track18_training.json) includes the three s
 | Odds from Track 6 | 1.7790 | 79.57% | 0.3672 | 0.1351 | 15.25 |
 
 Ordinary retraining improved policy cross-entropy while agreement and outcome prediction deteriorated. TD and refresh each reduced Brier error relative to ordinary retraining in all three replicas. Both remained worse than the frozen parent on all three. Root utility and agreement use the incumbent's own search as a reference and favor imitation. The Brier score uses game outcomes. The matched odds comparison shows little predictive separation. Playing strength remains an independent question.
+
+## Follow-up on learning rate and number of independent games
+
+In the first two replicas ordinary retraining lost to Track 15. The third baseline match agreed. This prompted the following exploratory study on new paired boards. In the first study, average tuning Brier error worsened at each checkpoint from 0.329 at update 128 to 0.384 at update 512, even as policy cross-entropy fell from 1.749 to 1.743. The original fixed-data learning rate of 0.00004 came from distillation. It was four times the starting self-play rate of Track 15. A single training split contained 384 independent games. About 24,000 positions shared these games' terminal outcomes.
+
+Use the same Track 15 starting weights, loss, batch size, seed and augmentation sequence for each comparison. Test both 0.00004 and 0.00001 on a 512-update cosine schedule with a floor of 0.000005. At each rate compare update 64 with update 512 using a prefix of the same training run. In a separate fit, increase the number of training games from 384 to 1,152 at fixed 512 updates. This reduces average reuse from about 5.5 to 1.8 passes. Both sizes exclude all three replicas' tuning and test positions and their symmetries. All pooled fits share one dataset. The three seeds measure optimization variability for this arm.
+
+All six versions face the frozen incumbent at P64 on 128 new paired boards per seed, starting at 19,100,001 with stride 10,000. Compare scores on the same boards, retaining both colors together. Report rate effects at each horizon, stopping effects at each rate and data-size effects at each rate. These pointwise intervals condition on the fitted models. Use independent confirmation before changing the incumbent.
