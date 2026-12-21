@@ -1,5 +1,14 @@
 # Halali AI experiment handoff
 
+## Active Track 18
+
+21 December 2026, 20:40 Vienna. Follow [the plan](docs/TRACK18_PLAN.md) and [results](docs/TRACK18_RESULTS.md). L4 halali-study started at 20:21 from 153.81 CU. Keep at least 23.81 CU. Experiment execution is on Colab L4 only. Never duplicate a job. Keep new weights and replay local. Publish reviewed code and results.
+
+- Check `colab usage`, `colab sessions` and the user services `halali-study18-guard` and `halali-study18-monitor`. Look at `logs/fresh18.tmp`, `logs/study18.tmp` and `logs/study18_guard.tmp`. Remote directory is `/content/halali-ai`. Check /tmp/fresh18.pid, /tmp/study18.pid and corresponding .rc files plus logs and actual processes. Occasional SSH 429 can occur during a monitor poll. Retry after a delay.
+- The fresh18 job runs the audit and three independent 512-game collections. The first 31,399 positions have synced. The study18 job waits for fresh18 exit code 0, then runs reanalyse_track18, train_track18 and train_track18 --arena. Smoke runs passed 24 fits and 18 small match blocks. Full evaluation has six comparisons with 128 paired boards per seed at P64. The guard checks local SHA-256 against the remote outputs and stops this session after all 33 match and training exits successfully. Let it finish before new work. Confirm the final balance and zero assignments. On errors verify live state and restore the last valid archives, models and reports before resuming with a new job name. When only arena remains it needs the Track 15 parent, training report, fitted checkpoints and any partial direct results.
+- Hourly overnight recovery uses the local user timer `halali-recover18.timer` in Europe/Vienna until 09:21 on 22 December. It only resumes this active goal after a recorded usage-limit stop. The separate cloud check could not access the machine and is paused.
+- After the first study, review treatment scores and calibration, audit live noise settings, implement forced root exploration with corresponding target pruning as a separate matched test, and take survivors to independent confirmation. Keep Track 15 extended as incumbent until fresh evidence clears the planned gates.
+
 Track 17 completed on 21 December 2026. All 18 files matched remote SHA-256 checks before L4 release. Colab reported **zero active assignments, 0.00 CU/hour and 153.81 CU remaining**. Track 18 starts from that balance and has a 130 CU working ceiling (reserve 23.81 CU).
 
 ## Results and saved state

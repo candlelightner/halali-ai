@@ -16,3 +16,22 @@ At 64 simulations, subtracting different amounts from the parent's current value
 | 0.30 | 80.18% | 2.25% | 16.80% | 0.198 |
 
 The larger penalty concentrates visits. It also leaves more of the reference's best moves unexplored. The smaller penalty improves distributional agreement. Neither measure establishes a gain in playing strength. Keep the current setting for the first training comparisons. The audit used no root noise, so it cannot identify an optimal Dirichlet weight.
+
+## First training study design
+
+Each replica uses 512 fresh games, with 64 held out for testing and 64 for tuning. The incumbent searches at P128 on 45% of plies and P32 otherwise. A single random budget applies to all still-active games on each ply within a batch. We retain at most 64 distinct P128 decisions per game from ply six onward and omit forced moves. The value calculation uses every ply, including skipped and forced decisions. Held-out positions and their board symmetries are excluded from training within the replica.
+
+Each fit runs 512 AdamW updates of 256 positions. All fits use the last update, a cosine learning rate schedule from 0.00004 to 0.000005 and identical symmetry draws within each replica. This is a fixed-data fine-tune. It isolates the interventions before a longer online training test.
+
+| Comparison | What changes |
+|---|---|
+| Base vs parent | Ordinary retraining from Track 15 extended vs the frozen parent |
+| Surprise vs base | Policy examples get half uniform weight and half weight proportional to KL of search visits against the frozen legal prior, normalized within game |
+| TD vs base | Auxiliary utility target changes from 75% terminal and 25% current root to a multi-step return with λ = 0.7 |
+| Carry vs reset | Both start on the first half of the training games. The second stage mixes both halves or drops the first half |
+| Refresh vs base | Substitute a disjoint sample of historical public observations refreshed at P128 for fresh positions, matching learner updates |
+| Odds vs counts | Expand Track 6 by ten zero-initialized channels and train on identical examples with ten public odds or seven counts plus three zeros |
+
+The utility uses 92% win minus loss and 8% smooth margin, switching perspective after each ply. Only the WDL loss applies the 0.25 draw penalty. The auxiliary utility is zero-sum. Track 15 previously sampled the historical replay pool. The refresh comparison also changes the position mix and retains historical outcomes. It measures the effect of substituting replay at equal learner steps. Report generation costs separately. The input comparison uses a teacher that already has the odds feature.
+
+The direct matches use three disjoint board ranges starting at 18,800,001 with stride 10,000, shared within each replica. Each pair swaps colors and plays to natural termination. The three seeds together give 384 pairs per comparison. All six comparisons are screening tests. Hold fresh boards for confirmation.
