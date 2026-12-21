@@ -632,3 +632,33 @@ Use the updated C++ search library and the original Track 6 and PFSP-5A referenc
 - `python3 scripts/train_track15.py` runs distillation, the teacher test and conditional self-play. The smoke mode uses temporary outputs in `logs/`.
 - `python3 scripts/extend_track15.py --until UNIX_TIMESTAMP` reads the passed gate and completed initial self-play, restores a matching extension checkpoint if present and schedules rounds according to time left. Use a fresh evaluation path for any new candidate after a completed match.
 - `scripts/collect_track15.py` is an optional fresh teacher data collector. Only its smoke test ran. After the gate passed we devoted the extension to deeper self-play.
+
+## 21. Does the Track 15 gain carry over to other opponents?
+
+[Tournament records and paired estimates](experiments/track16_eval.json) · [Evaluation script](scripts/eval_track16.py)
+
+The self-play model scored **57.97%** against two outside opponents, compared with **52.50%** for Track 6. The primary comparison was the equally weighted difference against PFSP-5A and depth-4, defined before the tournament. The improvement was **5.47 percentage points** (paired 95% interval +0.70 to +10.16). Most of the improvement came against PFSP-5A. These two opponents represent specific playing styles, so the estimate does not describe the entire field.
+
+| Player | Against PFSP-5A | Against depth-4 | Equal-weight mean | Difference from Track 6, 95% interval |
+|---|---:|---:|---:|---:|
+| Track 6 | 47.03% | 57.97% | 52.50% | Reference |
+| Distilled, epoch 8 | 48.59% | 61.88% | 55.23% | +2.73 pp [−1.33, +6.88] |
+| After self-play | 56.41% | 59.53% | 57.97% | +5.47 pp [+0.70, +10.16] |
+
+Compared with Track 6, the self-play model gained 9.38 points against PFSP-5A [+3.28, +15.47] and 1.56 points against depth-4 [−5.16, +7.97]. Its score against the two opponents averaged 47.03% as Blue and 68.91% as Brown, gains of 5.00 and 5.94 points over Track 6 respectively. Color strength depends on the rules and opponent. These splits alone cannot establish a learning deficiency.
+
+| Head-to-head, first player's perspective | W–D–L | Score | Paired 95% interval |
+|---|---:|---:|---:|
+| Self-play vs distilled | 154–15–151 | 50.47% | 45.94–55.00% |
+| Self-play vs Track 6 | 167–18–135 | 55.00% | 50.63–59.38% |
+| Distilled vs Track 6 | 157–19–144 | 52.03% | 47.50–56.56% |
+
+**How much did self-play add?** Against the outside opponents the improvement over the distilled checkpoint was 2.73 points [−1.41, +6.72]. Its direct match was also inconclusive. The self-play checkpoint is the leading candidate for further evaluation. Keep the distilled checkpoint and Track 6 for comparison.
+
+**Design.** The nine matches reused the same 160 fresh board seeds starting at 16,100,001. Both colors were played on each board in each match, yielding 2,880 completed games. All neural models used 128 PUCT simulations per move. The classical player used depth-4 expectiminimax with alpha-beta pruning and its default five root flip candidates. Its tie-breaking seed was keyed to the board, side and ply so unrelated games finishing could not affect it. This compares equal neural search counts. Latency can differ.
+
+Wins count one point and draws half. Intervals use 10,000 bootstrap resamples of whole boards. We formed all contrasts within each board, preserving both colors and shared opponents. Individual intervals are pointwise. Treat the secondary comparisons as exploratory. The results are conditional on these checkpoints and do not measure variation across training runs.
+
+**Next experiment.** Repeat the full-network training with ten additional inputs containing the original seven normalized counts padded with three zeros. Match the optimizer, initialization, replay batches, teacher examples, seeds and checkpoint selection to the odds version. Evaluate both before self-play on fresh paired boards. This would isolate the effect of replacing counts with explicit probabilities while holding model size fixed. If a further feature test is warranted, evaluate per-square chances of immediate capture after a flip. These can differ across squares even when tile identity probabilities are identical.
+
+Run `python3 scripts/eval_track16.py --smoke` to exercise all pairings on a small budget and `python3 scripts/eval_track16.py` for the tournament. Restore the four checkpoint files specified by the script. Existing results resume only with matching settings and weights. Move the result to a separate path before a new independent run and choose a new board range.

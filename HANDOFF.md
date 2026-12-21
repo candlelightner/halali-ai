@@ -1,10 +1,12 @@
 # Halali AI experiment handoff
 
-Completed on 21 December 2026. All 41 study files matched SHA-256 checks before L4 release. Colab reported **zero active assignments, 0.00 CU/hour and 165.85 CU remaining**. No job or replacement probe is pending.
+Completed on 21 December 2026. All six Track 16 files matched remote SHA-256 checks before L4 release. Colab reported **zero active assignments, 0.00 CU/hour and 159.37 CU remaining**. No job or replacement probe is pending.
 
 ## Results and saved state
 
-- Track 15 passed the predeclared teacher test with 59.38% at equal P512. After 2,304 self-play games the final candidate scored 59.69% on a new set of boards at equal P128 against Track 6. See section 20. Keep both candidates and the reference. Next, play the candidates directly on fresh paired boards at the same budget, then test a second opponent. A counts-only control is still needed to isolate the odds contribution.
+- Track 16 finished 2,880 games on 160 fresh paired boards. The self-play checkpoint gained 5.47 percentage points over Track 6 across PFSP-5A and depth-4 (95% interval +0.70 to +10.16). The direct self-play vs distilled score was 50.47% [45.94, 55.00]. See section 21 for results and the proposed counts-only control. No weights changed. Track 16 used 6.48 CU.
+
+- Track 15 passed the predeclared teacher test with 59.38% at equal P512. After 2,304 self-play games the final candidate scored 59.69% on a new set of boards at equal P128 against Track 6. See section 20. Keep both candidates and the reference. Track 16 completed the direct and outside comparisons. A counts-only control is still needed to isolate the odds contribution.
 - Local candidate files are `checkpoints/track15_distilled.pt`, `checkpoints/track15_selfplay.pt` and `checkpoints/track15_extended.pt`. The last has a matching `checkpoints/track15_extended_resume.pt` with optimizer state and replay. The extension completed eight rounds following four initial rounds. Do not mix a completed evaluation file with new model weights. Code and JSON reports are in Git. Private training archives and new checkpoints stay local.
 - Track 13 finished the adaptive P64 comparison and label generation. Its local source file is `data/track13/track12_positions.json`. Track 14 finished the frozen-head forecast comparison. The targeted fine-tunes and full-game head tests were deferred in favor of Track 15. See sections 18 and 19.
 
