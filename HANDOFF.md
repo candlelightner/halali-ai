@@ -1,15 +1,41 @@
 # Halali AI experiment handoff
 
-## Active Track 18
+## Handoff to Agy — 21 December 2026, 23:26 Vienna
 
-21 December 2026, 20:40 Vienna. Follow [the plan](docs/TRACK18_PLAN.md) and [results](docs/TRACK18_RESULTS.md). L4 halali-study started at 20:21 from 153.81 CU. Keep at least 23.81 CU. Experiment execution is on Colab L4 only. Never duplicate a job. Keep new weights and replay local. Publish reviewed code and results.
+The user is transferring monitoring and research to Agy now. Codex hourly recovery was stopped and the cloud task is paused. Existing experiment jobs and their backup and shutdown services were deliberately left running. Take over the existing L4. Do not start a second session or duplicate the queue.
 
-- Check `colab usage`, `colab sessions` and the user services `halali-online18-guard`, `halali-online18-monitor`, `halali-rate18-monitor` and `halali-study18-monitor`. See logs/study18.tmp, logs/rate18.tmp and logs/online18.tmp and logs/online18_guard.tmp. Remote directory is /content/halali-ai. Check /tmp/{study18,rate18,online18}.pid and corresponding .rc files plus logs and actual processes. Occasional SSH 429 can occur during a monitor poll. Retry after a delay.
-- All 1,536 games finished and all 95,403 retained positions matched the three archive hashes. All 32,768 reanalysed positions and all 24 full fits passed local hash checks. Paired games began around 21:06 Vienna. See the results for held-out metrics. The 4,608 direct games finished at 23:13, with refresh at 53.39% vs ordinary retraining. Track 15 remains incumbent. At 22:44 the rate18 follow-up was queued on this same L4, with a successful end-to-end smoke test. It waits for successful study18 completion and runs schedule_track18.py then schedule_track18.py --arena. This compares step size, stopping and pooled games with the same Track 15 public odds architecture. The study18 surprise match for seed 3 overlaps the brief scheduling smoke test, so its wall time is unsuitable for throughput comparisons.
-- At 22:51 the third job online18 was queued behind successful rate18 completion. It runs online_track18.py then online_track18.py --arena, 12,288 new games across three independent learners and 768 final evaluation games. Smoke training, restart and all three match blocks passed. The training scripts, study notes and recovery records are local. Study18 match 15 overlapped smoke tests, so exclude its timing from throughput estimates.
-- Shutdown ownership was deliberately transferred from study18 through rate18 to online18. The two superseded guards exit on owner change. The online18 guard covers all 87 artifacts across three studies and stops the L4 after successful terminal verification. The local monitors wait for their predecessors before polling. Confirm actual release and remaining balance. On failure verify all completed stages and restore the latest matching checkpoints, reports and generation archives before any relaunch with a unique job name.
-- Hourly overnight recovery uses the local user timer `halali-recover18.timer` in Europe/Vienna until 09:21 on 22 December. It only resumes this active goal after a recorded usage-limit stop. The separate cloud check could not access the machine and is paused.
-- After the first study, review treatment scores and calibration, audit live noise settings, implement forced root exploration with corresponding target pruning as a separate matched test, and take survivors to independent confirmation. Keep Track 15 extended as incumbent until fresh evidence clears the planned gates.
+### Live state and immediate checks
+
+Local repo `/home/dirigent/halali-ai`, remote `/content/halali-ai`, Colab session `halali-study` on L4. At handoff Colab reported 145.47 CU at 2.73 CU/hour. Track 18 started with 153.81 CU. Keep at least 23.81 CU in reserve across all sessions. Use L4 only for experiment execution. Retry unavailable capacity about every 30 minutes. Use the local machine for editing, transport, backups and reporting. Publish code and aggregate results only. Keep weights, replay, operational logs and restart files private.
+
+```bash
+cd /home/dirigent/halali-ai
+colab sessions
+colab usage
+systemctl --user is-active halali-rate18-monitor.service halali-online18-monitor.service halali-online18-guard.service
+tail -n 5 logs/rate18.tmp logs/online18_guard.tmp
+colab ssh -s halali-study -- 'cd /content/halali-ai && tail -n 4 logs/rate18.log logs/online18.log && ps -C python3 -o pid,etime,cmd'
+```
+
+- **study18 finished with exit code 0.** All 1,536 games, 95,403 retained positions, 32,768 refreshed rows, 24 fits and 4,608 direct games are backed up. Results and code are published. See [measurements](docs/TRACK18_RESULTS.md) and [full goal](docs/TRACK18_PLAN.md).
+- **rate18 is running.** The 18 fitted checkpoints all verified locally. At least one of 18 match blocks had completed remotely at 23:25. The arena process was PID 37110. Confirm progress in `logs/rate18.log` and `experiments/track18_schedule_games.json` on Colab. The local report can lag. Wait for all 4,608 games, the paired contrasts and `/tmp/rate18.rc` equal to 0. Check scores versus Track 15 and the differences between matched conditions. Publish the final report with uncertainty and update this file.
+- **online18 is already queued.** Its wrapper PID 38885 waits for successful rate18 completion, then runs `scripts/online_track18.py` and its `--arena` mode. This adds 4,096 new self-play games per learner, 12,288 total, across 3 runs, followed by 768 paired-color evaluation games. Smoke training, completed checkpoint reload and arena passed. Recheck `/tmp/online18.rc`, the online logs, the three learner reports and `experiments/track18_online_games.json`. Inspect the current command and PID before any restart. All three learners start from Track 15 extended and retain the same 1,152-game training pool. Their subsequent games are independent.
+- **Backups and release.** The rate18 monitor polls now. The online18 monitor starts polling when that monitor exits. The online18 guard owns automatic shutdown, polls roughly every 125 seconds and covers 87 files from all three studies. The previous guards exited on deliberate ownership transfer and may appear failed in systemd. The guard checks local and remote SHA-256, current ownership, successful exit and absence of other Halali Python jobs before stopping this session. Its timeout is around 10:06 Vienna on 22 December. On failure it leaves the VM running. Check `logs/online18_guard.tmp` and confirm zero active assignments and 0 CU/hour after shutdown. Local disk had about 1.8 GB free. Do not delete user files. A temporary SSH 429 or observation timeout is common when a monitor is polling. Retry after a delay. Verify remote processes, logs, owner and exit codes before recovery. If restarting after interruption, restore the matching reports, checkpoints, inputs and generation archives first. The launch lock is `/tmp/halali-study-launch.lock` locally. See scripts/colab_finish_verified.py for ownership requirements.
+
+### What the user wants next
+
+The user means more independent games when scaling training, including online RL. Report unique games, reuse and compute spent. Keep the 46-plane architecture including exact reveal probabilities in both sides. The incumbent is `checkpoints/track15_extended.pt`. The current schedule study compares both 0.00004 and 0.00001 at 64 or 512 updates, and 384 vs 1,152 training games at fixed 512 updates. The pooled runs share one dataset. The low-rate pooled fit had a mean held-out Brier of 0.2930 vs 0.3122 for low-rate 384 games and 0.3114 for the frozen parent. These are prediction metrics. Wait for match evidence before promotion.
+
+**Priority follow-up prepared but untested and not queued.** The user approved testing replay refresh with 1,152 games at the lower rate. The original refresh scored 53.39% [50.39, 56.38] against ordinary retraining, which itself scored 43.23% against the incumbent. `scripts/mix_track18.py` is on both machines with matching hashes. It replaces randomly selected rows with eligible refreshed examples, retains coverage of all 1,152 fresh games and pairs each mix fit with the matching low-rate pooled control and Track 15. Use the smoke commands first on L4. Production needs the three fresh NPZs, reanalysis NPZ, training and schedule JSONs, Track 15 extended, the three low_pooled checkpoints and compiled engine. Smoke inputs are in the current VM's logs directory. If this VM disappears, regenerate the smoke inputs with the earlier collection, reanalysis, training and schedule scripts in smoke mode.
+
+```bash
+python3 -u scripts/mix_track18.py --smoke
+python3 -u scripts/mix_track18.py --smoke --arena
+python3 -u scripts/mix_track18.py
+python3 -u scripts/mix_track18.py --arena
+```
+
+The current guard does not cover the mix study. Give it its own supervised session after verified release, or coordinate an explicit guard transfer before adding work. Back up `checkpoints/track18_mix_{0,1,2}.pt`, `experiments/track18_mix.json` and `experiments/track18_mix_games.json`. Check them against remote hashes. Other open work includes noise settings, forced exploration paired with pruning, any warranted optimization follow-up, and independent confirmation against PFSP-5A and depth 4. No new incumbent has been established.
 
 Track 17 completed on 21 December 2026. All 18 files matched remote SHA-256 checks before L4 release. Colab reported **zero active assignments, 0.00 CU/hour and 153.81 CU remaining**. Track 18 starts from that balance and has a 130 CU working ceiling (reserve 23.81 CU).
 
