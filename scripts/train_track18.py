@@ -31,10 +31,10 @@ def save(path, result):
     atomic(path, lambda f: f.write(json.dumps(result, indent=2, allow_nan=False).encode()))
 
 
-def read(path, fresh, smoke):
+def read(path, fresh, smoke, expected_parent=None):
     with np.load(path, allow_pickle=False) as src:
         cfg = json.loads(src["config"].item())
-        if cfg["smoke"] != smoke or cfg["parent"] != digest(PARENT) or cfg["add_noise"]:
+        if cfg["smoke"] != smoke or cfg["parent"] != (expected_parent or digest(PARENT)) or cfg["add_noise"]:
             raise ValueError("Unexpected search configuration")
         if fresh:
             states = [restore_state(row) for row in src["states"]]

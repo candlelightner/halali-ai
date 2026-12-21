@@ -19,7 +19,7 @@ from scripts.train_track18 import (DEVICE, PARENT, digest, evaluate, fit, load_m
 RATES = {"high": 4e-5, "low": 1e-5}
 
 
-def dataset(source, baseline, smoke):
+def dataset(source, baseline, smoke, return_excluded=False):
     """Remove all orientations of every held-out input across the three splits."""
     parts, groups, offsets = [], [], []
     excluded = set()
@@ -51,6 +51,8 @@ def dataset(source, baseline, smoke):
         splits.append(dict(train=train+offset, tune=np.flatnonzero((ids >= h) & (ids < 2*h))+offset,
                            test=np.flatnonzero(ids < h)+offset))
     tensors = {k: torch.from_numpy(np.concatenate([part[k] for part in parts])).cuda() for k in parts[0]}
+    if return_excluded:
+        return tensors, splits, stats, excluded
     return tensors, splits, stats
 
 
