@@ -1,18 +1,17 @@
 # Halali AI experiment handoff
 
-## Live Status — 22 December 2026, 12:27 Vienna
+## Live Status — 22 December 2026, 13:27 Vienna
 
-Agy is completing `confirm18` on `halali-study` L4 (~109.97 CU remaining at 2.73 CU/hr; reserve >= 23.81 CU). Local `/` has 1.7 GB free; `/mnt/storage` has 37 GB free.
+**Overnight Track 18 campaign complete; L4 cleanly released.** Colab reports **zero active assignments, 0.00 CU/hour, and 107.94 CU remaining** (84.13 CU usable above the 23.81 CU reserve; ~45.87 CU spent across all of Track 18 so far). All **96/96 artifacts** matched remote SHA-256 hashes before automatic shutdown (`halali-confirm18-guard`). Local `/` has 1.7 GB free; `/mnt/storage` (40 GB `ext4`) has 37 GB free.
 
-- **Completed overnight (all exit code 0, SHA-256 verified, published in [docs/TRACK18_RESULTS.md](docs/TRACK18_RESULTS.md)):**
-  - `rate18` (4,608 games): tripling independent games (384 → 1,152) at `4e-5` jumped **+7.42 pp `[+3.45, +11.39]`** (`high_pooled` **51.69% `[49.02, 54.30]`**, winning all 3 seeds).
-  - `mix18` (2,304 games): refreshed Track 10 replay gave no clear gain over 1,152 fresh games (`51.04% [48.37, 53.71]` direct; `-0.78 pp [-4.49, +2.86]` vs Track 15).
-  - `chance18` (1,536 games): screening found `mixed` vs `baseline` @ P128 = `56.45% [51.17, 61.72]`, `fpu=0.075` flat (`50.20%` / `48.83%`).
-  - **3-seed `online_track18_v2` (12,288 new games @ P256/48 + 1,536 eval games):** P64 **52.73% `[49.67, 55.66]`** (`m=+1.10`, seeds `57.03 / 48.44 / 52.73`; gen-7 gates all >53%: `53.52 / 53.12 / 53.91`), P128 **49.02% `[46.09, 51.95]`** (`m=-0.25`, seeds `43.95 / 54.49 / 48.63`).
-  - **Held-out diagnosis (`diag_track18_v2`):** `v2` strongly improved value/margin calibration (Brier `0.3114 → 0.2973`, outcome CE `0.5743 → 0.5370`, margin MAE `14.45 → 14.01`), **but worsened `policy_ce` (`1.7885 → 1.8013`)** relative to both Track 15 and noise-free `high_pooled` (`1.7532`), diagnosing root Dirichlet noise smearing without KataGo policy target pruning + `P256` targets being shallower than Track 15's `P512`.
-- **Currently finishing (`confirm18`, ETA ~13:15 Vienna, auto-shutdown guarded on 96 artifacts):**
-  - Match 1 (`mixed` vs `baseline` @ P128, 256 fresh confirmation pairs): **50.20%** (`m=+1.13`) — refutes the 56.45% screening spike on fresh boards!
-  - Matches 2–5 (`mixed` & `baseline` vs `PFSP-5A` and `depth-4`, 128 pairs each @ P128) are running now; `halali-confirm18-guard` will SHA-256 verify all 96/96 artifacts and auto-stop the L4 to `0.00 CU/hr` on completion (~107 CU remaining). Track 15 extended remains incumbent.
+- **All six overnight Track 18 studies finished with exit code 0** and are published in [docs/TRACK18_RESULTS.md](docs/TRACK18_RESULTS.md):
+  1. `rate18` (4,608 games): tripling independent games (384 → 1,152) at `lr=4e-5` jumped **+7.42 pp `[+3.45, +11.39]`** (`high_pooled` **51.69% `[49.02, 54.30]`**, winning all 3 seeds: 50.39%, 50.78%, 53.91%); `low_pooled` (`1e-5`) scored 49.02% `[46.22, 51.82]`.
+  2. `mix18` (2,304 games): substituting refreshed Track 10 replay into 1,152 fresh games at `1e-5` gave no clear gain (`51.04% [48.37, 53.71]` direct; `-0.78 pp [-4.49, +2.86]` vs Track 15).
+  3. `chance18` (1,536 games): `fpu=0.075` flat (`50.20%` P64, `48.83%` P128); `mixed` screened at `56.45% [51.17, 61.72]` at P128.
+  4. **3-seed `online_track18_v2` (12,288 new games @ P256/48 + 1,536 eval games):** P64 **52.73% `[49.67, 55.66]`** (`m=+1.10`, seeds `57.03 / 48.44 / 52.73`; all 3 gen-7 gates >53%), P128 **49.02% `[46.09, 51.95]`** (`m=-0.25`, seeds `43.95 / 54.49 / 48.63`).
+  5. **Held-out diagnosis (`diag_track18_v2`):** `v2` strongly improved value/margin calibration (**Brier `0.3114 → 0.2973`**, outcome CE `0.5743 → 0.5370`, **margin MAE `14.45 → 14.01`**), **but worsened `policy_ce` (`1.7885 → 1.8013`)** vs both Track 15 and noise-free `high_pooled` (`1.7532`), diagnosing root Dirichlet noise smearing without KataGo policy target pruning + `P256` targets being shallower than Track 15's `P512`.
+  6. **`confirm18` (1,536 games @ P128, fresh confirmation boards):** Refuted the `mixed` P128 screening spike (**50.20% `[46.58, 53.81]`** on 256 pairs, `m=+1.13`; `-1.95 pp` vs `PFSP-5A`, `+3.71 pp` vs `depth-4`). Track 15 extended (`baseline`) remains strong against outside baselines at P128 (**60.16%** vs `PFSP-5A`, **61.72%** vs `depth-4`) and remains the incumbent.
+- **Recommended next step:** Bind-mount `checkpoints/` and `data/` onto `/mnt/storage/halali-ai/` (freeing ~2.3 GB on `/`), implement KataGo **forced playouts + policy target pruning** (plus `alpha = 10/n_legal`) in `halali/fast_mcts.cpp`, and run **`online_track18_v3`** at **`P512/64`** (optionally with `TD(λ=0.7)` and 20% PFSP league opponents).
 
 ---
 
