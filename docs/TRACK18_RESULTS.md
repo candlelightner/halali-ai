@@ -131,3 +131,20 @@ On held-out test sets, `mix` reached the highest policy agreement (`83.00%` vs `
 | `mix - low_pooled` (vs Track 15) | -0.78 pp | -4.49 to +2.86 | — | — | — | — | — |
 
 Takeaway: once the fresh dataset scales to 1,152 independent games, substituting historical refreshed replay yields no meaningful gain over fresh games alone (`51.04% [48.37, 53.71]` direct; `-0.78 pp [-4.49, +2.86]` vs Track 15). Combined with `rate18` (`high_pooled` at `4e-5` = **51.69%**, all 3 seeds > 50%; `low_pooled` at `1e-5` = 49.02% / 50.52% across two board blocks), the primary ceiling-breaker is scaling **fresh diverse online games with sufficient learning rate and restored Track 15 regularization (`fate_loss=0.25`, `bs=512`, exploration)** rather than reusing historical Track 10 positions. Track 15 extended remains incumbent.
+
+## Chance-node exploration and FPU audit on natural endings (`chance18`)
+
+In `ChanceMode::Baseline` (`halali/fast_mcts.cpp`), `select_outcome_slot()` always expands the highest-probability unrevealed tile first (`TREE`), requiring ~8–10 visits on a single flip before rare high-impact tiles (`BEAR`, `LUMBERJACK`, specific `HUNTER` orientations) are simulated. Using [eval_chance_track18.py](../scripts/eval_chance_track18.py) (zero training, frozen Track 15 extended on both sides), we compared `HALALI_CHANCE_MODE=mixed`, `HALALI_CHANCE_MODE=randomized`, and `fpu_reduction=0.075` against `baseline` (`fpu=0.15`) on fresh paired boards with natural endings (128 pairs at P64 seed 23,100,001 and 128 pairs at P128 seed 23,200,001; 1,536 games total, 3,479 s elapsed, ~2.64 CU; [results](../experiments/track18_chance_games.json)).
+
+| Comparison | Budget | Score | 95% interval | Blue | Brown | Margin | Time (s) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `mixed` vs `baseline` | P64 | 48.63 | 43.75–53.52 | 44.53 | 52.73 | -1.20 | 410 |
+| `randomized` vs `baseline` | P64 | 54.10 | 48.83–59.18 | 48.05 | 60.16 | +0.18 | 359 |
+| `fpu=0.075` vs `baseline` | P64 | 50.20 | 45.51–54.88 | 38.28 | 62.11 | +0.05 | 362 |
+| **`mixed` vs `baseline`** | **P128** | **56.45** | **51.17–61.72** | **49.61** | **63.28** | **+1.54** | 906 |
+| `randomized` vs `baseline` | P128 | 50.98 | 45.70–56.25 | 40.23 | 61.72 | +0.21 | 697 |
+| `fpu=0.075` vs `baseline` | P128 | 48.83 | 44.34–53.32 | 37.89 | 59.77 | -0.10 | 745 |
+
+Paired contrasts at P128: `mixed - fpu075 = +7.62 pp [+0.20, +15.04]`, `mixed - randomized = +5.47 pp [-1.76, +12.89]`.
+
+Takeaway: lowering FPU to 0.075 gave no strength gain (`50.20%` P64, `48.83%` P128) — keep `fpu=0.15`. Removing the Tree-first blindspot via **`mixed` chance-node sampling scored 56.45% `[51.17, 61.72]` at P128** with zero training (note: single 128-pair block across 6 screening comparisons; requires fresh confirmation at P128+ before changing the default search mode, and note `mixed` ran ~20–25% slower wall-time than `randomized`/`fpu075` at P128). Adopted `--chance-mode mixed --fpu 0.15` for `online_track18_v2` self-play data generation at P256/48 while keeping evaluation gates at equal `baseline` search to isolate pure weight gains.

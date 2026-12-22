@@ -1,13 +1,14 @@
 # Halali AI experiment handoff
 
-## Live Status — 22 December 2026, 02:27 Vienna
+## Live Status — 22 December 2026, 03:30 Vienna
 
-Agy is monitoring and running Track 18 on `halali-study` L4 (~137.29 CU remaining at 2.73 CU/hr; reserve >= 23.81 CU). Local storage has a formatted 40 GB volume at `/mnt/storage` (37 GB free; `/` has 2.3 GB free).
+Agy is monitoring and running Track 18 on `halali-study` L4 (~134.56 CU remaining at 2.73 CU/hr; reserve >= 23.81 CU). Local storage has a formatted 40 GB volume at `/mnt/storage` (37 GB free; `/` has 2.3 GB free).
 
-- **`study18`, `rate18`, and `mix18` finished with exit code 0.** All 58 artifacts are SHA-256 verified and backed up locally. Results are published in [docs/TRACK18_RESULTS.md](docs/TRACK18_RESULTS.md):
-  - `rate18` (4,608 games): tripling independent games (384 → 1,152) at `lr=4e-5` jumped **+7.42 pp `[+3.45, +11.39]`** (`high_pooled` **51.69% `[49.02, 54.30]`**, winning all 3 seeds: 50.39%, 50.78%, 53.91%); `low_pooled` (`1e-5`) scored 49.02% `[46.22, 51.82]`.
-  - `mix18` (2,304 games): `mix` vs `low_pooled` **51.04% `[48.37, 53.71]`**, `mix` vs Track 15 **49.74% `[46.81, 52.60]`**, `low_pooled` vs Track 15 **50.52% `[47.72, 53.32]`** (`-0.78 pp [-4.49, +2.86]` vs Track 15). Refreshing historical Track 10 replay does not clearly beat 1,152 fresh games.
-- **Next active job (`chance18`):** Running `pytest tests/test_track18_v2.py`, `scripts/eval_chance_track18.py` (smoke → 1,536-game P64 & P128 natural-ending eval of `Mixed`, `Randomized`, and `FPU=0.075` vs `Baseline`), and `scripts/online_track18_v2.py` smoke + smoke arena, followed by fixed `online_track18_v2.py`. Track 15 extended remains incumbent.
+- **`study18`, `rate18`, `mix18`, and `chance18c` all finished with exit code 0.** All 59 artifacts are SHA-256 verified locally and results are published in [docs/TRACK18_RESULTS.md](docs/TRACK18_RESULTS.md):
+  - `rate18` (4,608 games): tripling independent games (384 → 1,152) at `lr=4e-5` jumped **+7.42 pp `[+3.45, +11.39]`** (`high_pooled` **51.69% `[49.02, 54.30]`**, winning all 3 seeds: 50.39%, 50.78%, 53.91%).
+  - `mix18` (2,304 games): `mix` vs `low_pooled` **51.04% `[48.37, 53.71]`**, `-0.78 pp [-4.49, +2.86]` vs Track 15.
+  - `chance18` (1,536 games, zero training): **`mixed` vs `baseline` at P128 scored 56.45% `[51.17, 61.72]`** (margin +1.54); `randomized` scored 54.10% at P64 / 50.98% at P128; `fpu=0.075` gave no gain (50.20% / 48.83%).
+- **Currently running (`v2rep0`):** `scripts/online_track18_v2.py` rep 0 (8 gens × 512 games = 4,096 new independent games @ P256/48, `--chance-mode mixed`, `fpu=0.15`, rolling 384-game queue, full eligible row retention with `inv_sqrt` weighting, 49×4 tile-fate loss `0.25`, consistent `draw_contempt=0.25`, `dirichlet_eps=0.14`, `rand_open_prob=0.15`, `bs=512`, `updates_per_gen=256`, `recency_frac=0.35`, `lr=2.5e-5 -> 5e-6` with 32-step warmup, periodic 64-pair P64 gates vs Track 15 every 2 gens) + final 128-pair P64 & P128 arena. Guard `halali-v2rep0-guard` (`L4-track18-20261222-v2rep0`, 71 artifacts) is active. Track 15 extended remains incumbent pending confirmation.
 
 ---
 
