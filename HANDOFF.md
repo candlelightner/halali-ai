@@ -1,13 +1,13 @@
 # Halali AI experiment handoff
 
-## Live Status — 22 December 2026, 01:30 Vienna
+## Live Status — 22 December 2026, 02:27 Vienna
 
-Agy took over monitoring and research on the existing `halali-study` L4 session (~140.02 CU remaining at 2.73 CU/hr; reserve >= 23.81 CU). Local storage was expanded with a formatted 40 GB volume at `/mnt/storage` (37 GB free; 511 MB of stale pre-Track-18 archives verified and moved there; `/` has 2.3 GB free).
+Agy is monitoring and running Track 18 on `halali-study` L4 (~137.29 CU remaining at 2.73 CU/hr; reserve >= 23.81 CU). Local storage has a formatted 40 GB volume at `/mnt/storage` (37 GB free; `/` has 2.3 GB free).
 
-- **`study18` and `rate18` finished with exit code 0.** All 4,608 `rate18` games are backed up and published in [docs/TRACK18_RESULTS.md](docs/TRACK18_RESULTS.md). Key result: tripling independent games (384 → 1,152) at `lr=4e-5` produced a **+7.42 pp `[+3.45, +11.39]`** jump (`high_pooled` scored **51.69% `[49.02, 54.30]`**, beating Track 15 on all 3 seeds: 50.39%, 50.78%, 53.91%), while `low_pooled` (`1e-5`) scored 49.02% `[46.22, 51.82]` despite lower held-out Brier (0.2930). Track 15 extended remains incumbent pending confirmation.
-- **Unfixed `online18` cancelled by user approval (Option B).** Replaced before starting to save ~10.6 CU and ~4 h because `online_track18.py` lacked root Dirichlet noise, random openings, `fate_loss=0.25`, used P128/32 instead of P256/512, wasted ~45% of P128 roots via the 64-row cap, wasted ~25–35% wall time on lockstep straggler games, and suffered severe recency dilution (~0.10 draws/row by gen 7).
-- **`mix18` is running.** Smoke fit + smoke arena passed; all 3 production fits (`mix_0..2`, held-out agree 83.00%, Brier 0.2941, MAE 14.03) are verified and backed up locally; paired arena (9 matches) is in progress.
-- **Queued next:** `chance18` (`pytest tests/test_track18_v2.py` + `scripts/eval_chance_track18.py` testing `Mixed`/`Randomized`/`FPU=0.075` vs `Baseline` at P64 & P128 with natural endings), followed by fixed `scripts/online_track18_v2.py` (rolling active queue, full row retention, 49×4 tile-fate loss + D4 equivariance, aligned `draw_contempt=0.25`, linear LR warmup, `lr=2.5e-5`, `bs=512`, recency-balanced sampling, and periodic Track 15 arena gates).
+- **`study18`, `rate18`, and `mix18` finished with exit code 0.** All 58 artifacts are SHA-256 verified and backed up locally. Results are published in [docs/TRACK18_RESULTS.md](docs/TRACK18_RESULTS.md):
+  - `rate18` (4,608 games): tripling independent games (384 → 1,152) at `lr=4e-5` jumped **+7.42 pp `[+3.45, +11.39]`** (`high_pooled` **51.69% `[49.02, 54.30]`**, winning all 3 seeds: 50.39%, 50.78%, 53.91%); `low_pooled` (`1e-5`) scored 49.02% `[46.22, 51.82]`.
+  - `mix18` (2,304 games): `mix` vs `low_pooled` **51.04% `[48.37, 53.71]`**, `mix` vs Track 15 **49.74% `[46.81, 52.60]`**, `low_pooled` vs Track 15 **50.52% `[47.72, 53.32]`** (`-0.78 pp [-4.49, +2.86]` vs Track 15). Refreshing historical Track 10 replay does not clearly beat 1,152 fresh games.
+- **Next active job (`chance18`):** Running `pytest tests/test_track18_v2.py`, `scripts/eval_chance_track18.py` (smoke → 1,536-game P64 & P128 natural-ending eval of `Mixed`, `Randomized`, and `FPU=0.075` vs `Baseline`), and `scripts/online_track18_v2.py` smoke + smoke arena, followed by fixed `online_track18_v2.py`. Track 15 extended remains incumbent.
 
 ---
 

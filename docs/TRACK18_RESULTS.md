@@ -116,3 +116,18 @@ Key takeaways:
 1. **Independent game count is the dominant lever.** At `4e-5`, tripling games from 384 to 1,152 (~1.8 passes vs ~5.5) flipped a -5.73 pp loss into a **+7.42 pp** gain (`high_pooled` beat Track 15 on all 3 seeds: 50.39%, 50.78%, 53.91%, overall 51.69% `[49.02, 54.30]`). No single fit is promoted without fresh confirmation.
 2. **Held-out Brier again diverges from match strength.** `low_pooled` had the lowest held-out Brier (0.2930) and margin MAE (14.04), yet scored 49.02% vs `high_pooled`'s 51.69%. Once enough independent games prevent overfitting, `1e-5` was too conservative to move policy strength (`1.7632` vs `1.7531` policy CE).
 3. **Early fresh-optimizer / BatchNorm shock.** Even 64 updates at `1e-5` (`low_early`) worsened policy CE vs the frozen parent (`1.7915` vs `1.7885`) and scored 45.51% `[42.64, 48.50]`, likely due to fresh AdamW (`m=v=0`, no warmup) plus rapid `BatchNorm2d` running-stat shift on a small 384-game batch. Future runs add linear LR warmup and restore Track 15's `fate_loss=0.25` and `batch_size=512`.
+
+## Pooled replay refresh confirmation (`mix18`)
+
+The [pooled replay mixture study](../experiments/track18_mix_games.json) tested substituting all 32,768 eligible refreshed Track 10 rows into the 1,152-game fresh pool (71,527 total training rows, retaining all 1,152 fresh games) at `lr=1e-5`, 512 updates, across three matched seeds. Both smoke checks and all 9 production match blocks (2,304 paired-color games at P64, 3,675 s elapsed, ~2.79 CU) finished with exit code 0.
+
+On held-out test sets, `mix` reached the highest policy agreement (`83.00%` vs `low_pooled` `82.04%`), lowest margin MAE (`14.03` vs `14.04`), `policy_ce = 1.7592`, and `brier = 0.2941` (`low_pooled`: `0.2930`). In paired-color matches on fresh boards (seed 22,100,001, stride 10,000):
+
+| Comparison | Score | 95% interval | Blue | Brown | Seed 1 | Seed 2 | Seed 3 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `mix` vs `low_pooled` | 51.04 | 48.37–53.71 | 45.05 | 57.03 | 51.37 | 52.54 | 49.22 |
+| `mix` vs Track 15 | 49.74 | 46.81–52.60 | 43.62 | 55.86 | 47.27 | 51.95 | 50.00 |
+| `low_pooled` vs Track 15 | 50.52 | 47.72–53.32 | 45.05 | 55.99 | 53.12 | 48.63 | 49.80 |
+| `mix - low_pooled` (vs Track 15) | -0.78 pp | -4.49 to +2.86 | — | — | — | — | — |
+
+Takeaway: once the fresh dataset scales to 1,152 independent games, substituting historical refreshed replay yields no meaningful gain over fresh games alone (`51.04% [48.37, 53.71]` direct; `-0.78 pp [-4.49, +2.86]` vs Track 15). Combined with `rate18` (`high_pooled` at `4e-5` = **51.69%**, all 3 seeds > 50%; `low_pooled` at `1e-5` = 49.02% / 50.52% across two board blocks), the primary ceiling-breaker is scaling **fresh diverse online games with sufficient learning rate and restored Track 15 regularization (`fate_loss=0.25`, `bs=512`, exploration)** rather than reusing historical Track 10 positions. Track 15 extended remains incumbent.

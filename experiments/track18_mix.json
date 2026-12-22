@@ -1,0 +1,187 @@
+{
+  "config": {
+    "smoke": false,
+    "controls": "1387b79c44ee0697f728910bd32d1ab0bb418d69689c358d02badade33c532d9",
+    "lr": 1e-05,
+    "steps": 512,
+    "batch": 256,
+    "replace_seed": 22000001,
+    "treatment": "Replace random fresh rows with all eligible refreshed rows. One shared mixture, matched optimizer and augmentation seeds.",
+    "endpoint": "Direct mix vs pooled control on 128 new paired boards per seed at P64"
+  },
+  "fits": {
+    "mix_0": {
+      "arm": "base",
+      "rep": 0,
+      "seed": 18600001,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7533525228500366,
+          "agreement": 0.8182275295257568,
+          "brier": 0.3126068413257599,
+          "outcome_ce": 0.5906633138656616,
+          "margin_mae_points": 13.7014799118042,
+          "root_mse": 0.024907050654292107
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7453055381774902,
+          "agreement": 0.8172232508659363,
+          "brier": 0.3128167986869812,
+          "outcome_ce": 0.5848370790481567,
+          "margin_mae_points": 13.753973007202148,
+          "root_mse": 0.027641015127301216
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.741560697555542,
+          "agreement": 0.8182275295257568,
+          "brier": 0.311613529920578,
+          "outcome_ce": 0.582890510559082,
+          "margin_mae_points": 13.801204681396484,
+          "root_mse": 0.02657988853752613
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.740846872329712,
+          "agreement": 0.8152146935462952,
+          "brier": 0.31197604537010193,
+          "outcome_ce": 0.5800798535346985,
+          "margin_mae_points": 13.813769340515137,
+          "root_mse": 0.02816123142838478
+        }
+      ],
+      "test": {
+        "policy_ce": 1.7534503936767578,
+        "agreement": 0.8147389888763428,
+        "brier": 0.2803131639957428,
+        "outcome_ce": 0.4740803837776184,
+        "margin_mae_points": 13.801114082336426,
+        "root_mse": 0.03306140750646591
+      },
+      "parameters": 6565025,
+      "sha256": "afb84673a6ed27c6c70e25e804239d0974104d1e1cdc6b1977ecc00e19b869e9",
+      "seconds": 25.006
+    },
+    "mix_1": {
+      "arm": "base",
+      "rep": 1,
+      "seed": 18600002,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.7537320852279663,
+          "agreement": 0.8335403800010681,
+          "brier": 0.3021385967731476,
+          "outcome_ce": 0.5456683039665222,
+          "margin_mae_points": 15.249200820922852,
+          "root_mse": 0.024736998602747917
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7429885864257812,
+          "agreement": 0.8380123972892761,
+          "brier": 0.3035888373851776,
+          "outcome_ce": 0.5464805960655212,
+          "margin_mae_points": 15.132878303527832,
+          "root_mse": 0.024709798395633698
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7395167350769043,
+          "agreement": 0.8367701768875122,
+          "brier": 0.30476340651512146,
+          "outcome_ce": 0.5498008131980896,
+          "margin_mae_points": 15.185023307800293,
+          "root_mse": 0.024251515045762062
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.737465739250183,
+          "agreement": 0.8365217447280884,
+          "brier": 0.3054400086402893,
+          "outcome_ce": 0.5515567660331726,
+          "margin_mae_points": 15.1430082321167,
+          "root_mse": 0.025811323896050453
+        }
+      ],
+      "test": {
+        "policy_ce": 1.7205299139022827,
+        "agreement": 0.8362456560134888,
+        "brier": 0.35842496156692505,
+        "outcome_ce": 0.6475880742073059,
+        "margin_mae_points": 14.16811466217041,
+        "root_mse": 0.030328214168548584
+      },
+      "parameters": 6565025,
+      "sha256": "50247bde81b5199534cc9f511efbc3c8b1355b2a22d445a127a766902b2948b6",
+      "seconds": 22.837
+    },
+    "mix_2": {
+      "arm": "base",
+      "rep": 2,
+      "seed": 18600003,
+      "history": [
+        {
+          "step": 128,
+          "policy_ce": 1.769077181816101,
+          "agreement": 0.8234257102012634,
+          "brier": 0.33402979373931885,
+          "outcome_ce": 0.5958117246627808,
+          "margin_mae_points": 15.057446479797363,
+          "root_mse": 0.033469680696725845
+        },
+        {
+          "step": 256,
+          "policy_ce": 1.7604773044586182,
+          "agreement": 0.8229219317436218,
+          "brier": 0.3343729078769684,
+          "outcome_ce": 0.5906574726104736,
+          "margin_mae_points": 15.05735969543457,
+          "root_mse": 0.032223545014858246
+        },
+        {
+          "step": 384,
+          "policy_ce": 1.7574243545532227,
+          "agreement": 0.822670042514801,
+          "brier": 0.3350893259048462,
+          "outcome_ce": 0.5902289152145386,
+          "margin_mae_points": 15.107048034667969,
+          "root_mse": 0.03370215371251106
+        },
+        {
+          "step": 512,
+          "policy_ce": 1.7545390129089355,
+          "agreement": 0.822670042514801,
+          "brier": 0.33552286028862,
+          "outcome_ce": 0.5903926491737366,
+          "margin_mae_points": 15.070669174194336,
+          "root_mse": 0.03400007262825966
+        }
+      ],
+      "test": {
+        "policy_ce": 1.8036267757415771,
+        "agreement": 0.8391063809394836,
+        "brier": 0.24342039227485657,
+        "outcome_ce": 0.44105222821235657,
+        "margin_mae_points": 14.12402629852295,
+        "root_mse": 0.028129493817687035
+      },
+      "parameters": 6565025,
+      "sha256": "aa6348c55bf3a45c79a0de1b55c1288b0728474c0230871b712b76bee5209d6a",
+      "seconds": 22.707
+    }
+  },
+  "complete": true,
+  "coverage": {
+    "training_rows": 71527,
+    "refreshed": 32768,
+    "excluded": 0,
+    "fresh_games": [
+      384,
+      384,
+      384
+    ]
+  }
+}
