@@ -1,17 +1,14 @@
 # Halali AI experiment handoff
 
-## Live Status — 22 December 2026, 13:27 Vienna
+## Live Status — 23 December 2026, 00:31 Vienna
 
-**Overnight Track 18 campaign complete; L4 cleanly released.** Colab reports **zero active assignments, 0.00 CU/hour, and 107.94 CU remaining** (84.13 CU usable above the 23.81 CU reserve; ~45.87 CU spent across all of Track 18 so far). All **96/96 artifacts** matched remote SHA-256 hashes before automatic shutdown (`halali-confirm18-guard`). Local `/` has 1.7 GB free; `/mnt/storage` (40 GB `ext4`) has 37 GB free.
+Agy is running `v4rep0` on a fresh `halali-study` L4 (~94.44 CU remaining at 2.73 CU/hr; reserve >= 23.81 CU; ~70.6 CU usable). Local `/` has 4.2 GB free; `checkpoints/` and `data/` are cleanly bind-mounted onto `/mnt/storage/halali-ai/` (34 GB free).
 
-- **All six overnight Track 18 studies finished with exit code 0** and are published in [docs/TRACK18_RESULTS.md](docs/TRACK18_RESULTS.md):
-  1. `rate18` (4,608 games): tripling independent games (384 → 1,152) at `lr=4e-5` jumped **+7.42 pp `[+3.45, +11.39]`** (`high_pooled` **51.69% `[49.02, 54.30]`**, winning all 3 seeds: 50.39%, 50.78%, 53.91%); `low_pooled` (`1e-5`) scored 49.02% `[46.22, 51.82]`.
-  2. `mix18` (2,304 games): substituting refreshed Track 10 replay into 1,152 fresh games at `1e-5` gave no clear gain (`51.04% [48.37, 53.71]` direct; `-0.78 pp [-4.49, +2.86]` vs Track 15).
-  3. `chance18` (1,536 games): `fpu=0.075` flat (`50.20%` P64, `48.83%` P128); `mixed` screened at `56.45% [51.17, 61.72]` at P128.
-  4. **3-seed `online_track18_v2` (12,288 new games @ P256/48 + 1,536 eval games):** P64 **52.73% `[49.67, 55.66]`** (`m=+1.10`, seeds `57.03 / 48.44 / 52.73`; all 3 gen-7 gates >53%), P128 **49.02% `[46.09, 51.95]`** (`m=-0.25`, seeds `43.95 / 54.49 / 48.63`).
-  5. **Held-out diagnosis (`diag_track18_v2`):** `v2` strongly improved value/margin calibration (**Brier `0.3114 → 0.2973`**, outcome CE `0.5743 → 0.5370`, **margin MAE `14.45 → 14.01`**), **but worsened `policy_ce` (`1.7885 → 1.8013`)** vs both Track 15 and noise-free `high_pooled` (`1.7532`), diagnosing root Dirichlet noise smearing without KataGo policy target pruning + `P256` targets being shallower than Track 15's `P512`.
-  6. **`confirm18` (1,536 games @ P128, fresh confirmation boards):** Refuted the `mixed` P128 screening spike (**50.20% `[46.58, 53.81]`** on 256 pairs, `m=+1.13`; `-1.95 pp` vs `PFSP-5A`, `+3.71 pp` vs `depth-4`). Track 15 extended (`baseline`) remains strong against outside baselines at P128 (**60.16%** vs `PFSP-5A`, **61.72%** vs `depth-4`) and remains the incumbent.
-- **Recommended next step:** Bind-mount `checkpoints/` and `data/` onto `/mnt/storage/halali-ai/` (freeing ~2.3 GB on `/`), implement KataGo **forced playouts + policy target pruning** (plus `alpha = 10/n_legal`) in `halali/fast_mcts.cpp`, and run **`online_track18_v3`** at **`P512/64`** (optionally with `TD(λ=0.7)` and 20% PFSP league opponents).
+- **`v3rep0` finished with exit code 0** (all 12/12 artifacts SHA-256 verified locally; [docs/TRACK18_RESULTS.md](docs/TRACK18_RESULTS.md)):
+  - 4,096 new games @ `P512/64` with KataGo forced playouts (`k=2.0`) + policy target pruning + `alpha=-10.83`.
+  - Final fresh arena vs Track 15 extended (`baseline`): **P64 = 50.98% `[45.70, 56.05]`**, **P128 = 51.56% `[46.29, 56.64]`** (`m=+0.62`; all 4 periodic P64 gates >50%: `54.3 / 53.1 / 50.4 / 59.8%`).
+  - Held-out Brier (`0.2996`) and margin MAE (`14.01`) beat Track 15, but root noise + forced playouts on Halali's near-tied flips caused a monotonic policy-flattening loop (`ho_ce 1.815 → 1.899`, `agree 83.0% → 79.9%`).
+- **Currently running (`v4rep0`, ETA ~04:30 Vienna):** Identical `P512/64` run (4,096 games) with **zero root Dirichlet noise (`dirichlet_eps=0`, `forced_playout_k=0`) + `policy_prune_eps=0.02`** + live `--eval-holdout`. Guard `halali-v4rep0-guard` (`L4-track18-20261223-v4rep0`, 24 artifacts covering `v3_0` + `v4_0`) is active. If `v4rep0` improves both `ho_ce` and `ho_brier` and beats Track 15 at P128, extend on this live L4 to 8,192–12,288+ independent games. Track 15 extended remains incumbent.
 
 ---
 

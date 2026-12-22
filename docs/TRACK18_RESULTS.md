@@ -195,3 +195,15 @@ Paired contrasts on identical boards:
 - `mixed - baseline` vs `depth-4`: **+3.71 pp** `[-2.93, +10.16]`
 
 Takeaway: fresh confirmation refuted the 56.45% screening spike — `mixed` vs `baseline` is essentially neutral on unseen P128 boards (`50.20% [46.58, 53.81]`, with a modest positive margin trend `+1.13` and `+3.71 pp` vs `d4` offset by `-1.95 pp` vs `PFSP-5A`). Keep `baseline` as the default search mode and keep **Track 15 extended** as the incumbent (comfortably ahead of both outside baselines at P128: **60.16%** vs `PFSP-5A` and **61.72%** vs `depth-4`).
+
+## Deep P512/64 self-play with KataGo forced playouts & pruning (`v3rep0`)
+
+To test raising self-play search depth to `P512/64` alongside KataGo forced playouts (`k=2.0`), policy target pruning (`halali/fast_mcts.cpp`), and legal-move-scaled Dirichlet noise (`alpha = -10.83`), `online_track18_v2.py --tag v3` ran replicate 0 for 8 generations × 512 games (**4,096 new independent games**, `active_games=224`, `baseline` chance mode, `fate_loss=0.25`, `lr=2.5e-5 → 5e-6`, `bs=512`, `updates_per_gen=256`, `recency_frac=0.35`, with live per-generation held-out evaluation; [report](../experiments/track18_v3_0.json), [arena](../experiments/track18_v3_games.json)).
+
+- **Held-out trajectory (gen 0 → gen 7):** `brier` improved steadily as the 220K window filled (`0.3294 → 0.2996`, beating Track 15's `0.3114`) and `margin_mae` improved `14.57 → 14.01` (vs Track 15's `14.45`). However, `train pi` (`2.2305 → 2.4108`) and held-out `policy_ce` (`1.8152 → 1.8994`, `agree` `82.99% → 79.90%`) drifted monotonically upward — in Halali's ~27-move positions with many near-equal flips, `forced_playout_k=2.0` + `dirichlet_eps=0.14` without `policy_prune_eps` kept ~17 moves active per root (`entropy=2.016`), producing a positive-feedback policy-flattening loop.
+- **Periodic P64 tuning gates (64 pairs each vs Track 15):** all 4 gates were positive — gen 1 **54.30%** (`m=+2.71`), gen 3 **53.12%** (`m=+2.58`), gen 5 **50.39%** (`m=-0.85`), gen 7 **59.77%** (`m=+3.37`).
+- **Final fresh arena (128 pairs each vs Track 15 extended, equal `baseline` search):**
+  - **P64:** **50.98% `[45.70, 56.05]`** (Blue 37.89%, Brown 64.06%, margin -0.30).
+  - **P128:** **51.56% `[46.29, 56.64]`** (Blue 45.70%, Brown 57.42%, margin +0.62) — first online run positive at both P64 and P128, though CIs still span 50%.
+
+Follow-up (`v4rep0`, running now): identical `P512/64` setup with **zero root Dirichlet noise (`dirichlet_eps=0.0`, `forced_playout_k=0.0`)** and **`policy_prune_eps=0.02`** to eliminate the policy-flattening loop while relying on Halali's natural random deals, 15% random openings, and temperature for trajectory diversity. Track 15 extended remains incumbent.
