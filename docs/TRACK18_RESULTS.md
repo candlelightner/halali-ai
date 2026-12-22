@@ -177,3 +177,21 @@ Key diagnosis:
 1. **`v2` substantially improved value & margin calibration** over Track 15 across every seed (Brier `0.3114 → 0.2973`, outcome CE `0.5743 → 0.5370`, margin MAE `14.45 → 14.01`, with `v2_2` reaching 13.96).
 2. **However, `v2` worsened held-out `policy_ce` (`1.7885 → 1.8013`) and agreement (`84.64% → 81.21%`)** compared to both Track 15 and noise-free `high_pooled` (`1.7532`). Injecting `dirichlet_eps=0.14` at the root without KataGo **forced playouts + policy target pruning** (Wu 2019) smeared the visit-distribution policy targets, while training at `P256` remained shallower than Track 15 extended's own `P512` self-play targets.
 3. **Next algorithmic lever:** Implement KataGo **forced playouts + policy target pruning** (plus `alpha = 10/n_legal`) in `halali/fast_mcts.cpp` and scale self-play targets to **P512/64** (so exploration does not corrupt policy targets and search targets exceed the incumbent's training depth). Keep Track 15 extended as incumbent.
+
+## Fresh-board confirmation of `mixed` chance search and outside opponents (`confirm18`)
+
+To test whether `chance18`'s 128-pair screening spike (`56.45%` at P128) held on unseen confirmation boards and generalized against outside opponents, [confirm_track18.py](../scripts/confirm_track18.py) ran 1,536 paired-color games at P128 (natural endings, 4,631 s elapsed, ~3.51 CU; [results](../experiments/track18_confirm_games.json)). All 96 Track 18 artifacts matched remote SHA-256 hashes before `halali-study` was automatically released (`0 active assignments`, `0.00 CU/hr`, `107.94 CU` remaining).
+
+| Comparison (P128, fresh confirmation boards) | Pairs | Score | 95% interval | Blue | Brown | Margin |
+|---|---:|---:|---:|---:|---:|---:|
+| Track 15 (`mixed`) vs Track 15 (`baseline`) | 256 | 50.20 | 46.58–53.81 | 41.60 | 58.79 | +1.13 |
+| Track 15 (`mixed`) vs `PFSP-5A` | 128 | 58.20 | 53.12–63.48 | 45.70 | 70.70 | +4.76 |
+| Track 15 (`baseline`) vs `PFSP-5A` | 128 | 60.16 | 55.08–65.23 | 49.61 | 70.70 | +3.91 |
+| Track 15 (`mixed`) vs `depth-4` | 128 | 65.43 | 59.96–70.90 | 53.91 | 76.95 | +0.18 |
+| Track 15 (`baseline`) vs `depth-4` | 128 | 61.72 | 57.03–66.60 | 57.42 | 66.02 | -1.86 |
+
+Paired contrasts on identical boards:
+- `mixed - baseline` vs `PFSP-5A`: **-1.95 pp** `[-8.59, +4.69]`
+- `mixed - baseline` vs `depth-4`: **+3.71 pp** `[-2.93, +10.16]`
+
+Takeaway: fresh confirmation refuted the 56.45% screening spike — `mixed` vs `baseline` is essentially neutral on unseen P128 boards (`50.20% [46.58, 53.81]`, with a modest positive margin trend `+1.13` and `+3.71 pp` vs `d4` offset by `-1.95 pp` vs `PFSP-5A`). Keep `baseline` as the default search mode and keep **Track 15 extended** as the incumbent (comfortably ahead of both outside baselines at P128: **60.16%** vs `PFSP-5A` and **61.72%** vs `depth-4`).
