@@ -67,6 +67,14 @@ def load_fast_mcts_lib(so_path: str = _DEFAULT_MCTS_SO) -> ctypes.CDLL:
     lib.mcts_batch_get_results.argtypes = [vp, fp, fp]
     lib.mcts_batch_get_results.restype = None
 
+    if hasattr(lib, "mcts_batch_set_forced_playouts"):
+        lib.mcts_batch_set_forced_playouts.argtypes = [vp, ctypes.c_float]
+        lib.mcts_batch_set_forced_playouts.restype = None
+
+    if hasattr(lib, "mcts_batch_get_pruned_results"):
+        lib.mcts_batch_get_pruned_results.argtypes = [vp, fp, fp]
+        lib.mcts_batch_get_pruned_results.restype = None
+
     lib.mcts_batch_get_root_stats.argtypes = [
         vp, ctypes.c_int32, ip, fp, fp, ip, dp, fp,
     ]
@@ -93,6 +101,7 @@ class FastBatchedChanceMCTS:
         gumbel_m: int = 8,
         gumbel_c_visit: float = 50.0,
         gumbel_c_scale: float = 1.0,
+        forced_playout_k: float = 0.0,
     ):
         self.lib = load_fast_mcts_lib()
         self.model = model
@@ -106,6 +115,7 @@ class FastBatchedChanceMCTS:
         self.gumbel_m = int(gumbel_m)
         self.gumbel_c_visit = float(gumbel_c_visit)
         self.gumbel_c_scale = float(gumbel_c_scale)
+        self.forced_playout_k = float(forced_playout_k)
 
     @torch.no_grad()
     def _eval_batch(self, obs_list: List[np.ndarray]) -> Tuple[np.ndarray, np.ndarray]:
@@ -165,6 +175,7 @@ class FastBatchedChanceMCTS:
         budget_step: Optional[int] = None,
         budget_callback: Optional[Callable[[np.ndarray], np.ndarray]] = None,
         evaluation_observer: Optional[Callable[[np.ndarray, np.ndarray], None]] = None,
+        return_pruned: bool = False,
     ) -> Tuple[List[np.ndarray], List[float]]:
         """Search up to num_sims, optionally stopping individual trees earlier.
 
@@ -212,6 +223,11 @@ class FastBatchedChanceMCTS:
             c_states, b, self.c_puct, self.fpu_reduction, self.score_weight
         )
         try:
+            use_forced = bool(add_noise and self.forced_playout_k > 0.0)
+            if use_forced:
+                if not hasattr(self.lib, "mcts_batch_set_forced_playouts"):
+                    raise RuntimeError("Recompile halali/libfast_mcts.so for forced playouts")
+                self.lib.mcts_batch_set_forced_playouts(handle, self.forced_playout_k)
             obs_buf = np.empty((b, *OBS_SHAPE), dtype=np.float32)
             ids_buf = np.empty(b, dtype=np.int32)
             fp_obs = obs_buf.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
@@ -285,11 +301,20 @@ class FastBatchedChanceMCTS:
 
             pol_out = np.empty((b, ACTION_SPACE_SIZE), dtype=np.float32)
             val_out = np.empty(b, dtype=np.float32)
-            self.lib.mcts_batch_get_results(
-                handle,
-                pol_out.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-                val_out.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
-            )
+            if return_pruned and use_forced:
+                if not hasattr(self.lib, "mcts_batch_get_pruned_results"):
+                    raise RuntimeError("Recompile halali/libfast_mcts.so for policy target pruning")
+                self.lib.mcts_batch_get_pruned_results(
+                    handle,
+                    pol_out.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                    val_out.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                )
+            else:
+                self.lib.mcts_batch_get_results(
+                    handle,
+                    pol_out.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                    val_out.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                )
             return [pol_out[i].copy() for i in range(b)], [float(val_out[i]) for i in range(b)]
         finally:
             self.lib.mcts_batch_destroy(handle)
@@ -309,6 +334,11 @@ class FastBatchedChanceMCTS:
             c_states, b, self.c_puct, self.fpu_reduction, self.score_weight
         )
         try:
+            use_forced = bool(add_noise and self.forced_playout_k > 0.0)
+            if use_forced:
+                if not hasattr(self.lib, "mcts_batch_set_forced_playouts"):
+                    raise RuntimeError("Recompile halali/libfast_mcts.so for forced playouts")
+                self.lib.mcts_batch_set_forced_playouts(handle, self.forced_playout_k)
             obs_buf = np.empty((b, *OBS_SHAPE), dtype=np.float32)
             ids_buf = np.empty(b, dtype=np.int32)
             forced_buf = np.full(b, -1, dtype=np.int32)

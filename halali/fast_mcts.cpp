@@ -10,6 +10,7 @@
 #include <omp.h>
 #endif
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -190,11 +191,13 @@ struct CDecisionNode {
                                    : (value_sum / static_cast<double>(total_visits));
     }
 
-    int select_action_idx_puct(float c_puct, float fpu_reduction) const {
+    int select_action_idx_puct(float c_puct, float fpu_reduction, float forced_playout_k = 0.0f) const {
         const int n = static_cast<int>(legal_actions.size());
         const double parent_v = mean_value();
         const double fpu = parent_v - static_cast<double>(fpu_reduction);
         const double sqrt_n = std::sqrt(static_cast<double>(total_visits) + 1.0);
+        const double total_v = static_cast<double>(total_visits);
+        const double kf = static_cast<double>(forced_playout_k);
 
         int best_i = 0;
         double best_score = -1e30;
@@ -203,7 +206,16 @@ struct CDecisionNode {
             const double q = (v > 0) ? (value_sums[i] / static_cast<double>(v)) : fpu;
             const double u = static_cast<double>(c_puct) * static_cast<double>(priors[i]) *
                              (sqrt_n / (1.0 + static_cast<double>(v)));
-            const double sc = q + u;
+            double sc = q + u;
+            if (forced_playout_k > 0.0f && v > 0) {
+                const int n_forced = static_cast<int>(std::floor(
+                    std::sqrt(kf * static_cast<double>(priors[i]) * total_v)
+                ));
+                if (v < n_forced) {
+                    // Effectively +inf urgency while preserving PUCT ordering among forced moves.
+                    sc += 1e9;
+                }
+            }
             if (sc > best_score) {
                 best_score = sc;
                 best_i = i;
@@ -227,6 +239,7 @@ struct MCTSTree {
     int32_t pending_leaf_id = -1;
     ChanceMode chance_mode = ChanceMode::Baseline;
     uint64_t root_seed = 0;
+    bool has_noise = false;
 
     void init(const HalaliState& root_state, ChanceMode mode = ChanceMode::Baseline) {
         dec_nodes.clear();
@@ -236,6 +249,7 @@ struct MCTSTree {
         pending_path.clear();
         pending_path.reserve(64);
         pending_leaf_id = -1;
+        has_noise = false;
 
         CDecisionNode root;
         root.state = root_state;
@@ -296,7 +310,11 @@ static void expand_node(CDecisionNode& node, const float* policy_logits, float v
 static void add_dirichlet_noise(CDecisionNode& node, float alpha, float eps, std::mt19937_64& rng) {
     const int n = static_cast<int>(node.priors.size());
     if (!node.is_expanded || n <= 1 || eps <= 0.0f) return;
-    std::gamma_distribution<double> gamma_dist(static_cast<double>(alpha), 1.0);
+    // Negative alpha requests KataGo dynamic concentration: max(0.03, (-alpha) / n_legal).
+    const float effective_alpha = (alpha < 0.0f)
+        ? std::max(0.03f, (-alpha) / static_cast<float>(n))
+        : alpha;
+    std::gamma_distribution<double> gamma_dist(static_cast<double>(effective_alpha), 1.0);
     std::vector<double> noise(n);
     double sum = 0.0;
     for (int i = 0; i < n; ++i) {
@@ -346,6 +364,7 @@ struct MCTSBatch {
     float c_puct;
     float fpu_reduction;
     float score_weight;
+    float forced_playout_k = 0.0f;
 };
 
 static bool select_leaf_for_tree(
@@ -355,6 +374,7 @@ static bool select_leaf_for_tree(
     float c_puct,
     float fpu_reduction,
     float score_weight,
+    float forced_playout_k,
     float* obs_dst
 ) {
     tree.pending_path.clear();
@@ -376,7 +396,8 @@ static bool select_leaf_for_tree(
         if (depth == 0 && has_forced) {
             a_idx = forced_action;
         } else {
-            a_idx = tree.dec_nodes[node_id].select_action_idx_puct(c_puct, fpu_reduction);
+            const float root_fk = (depth == 0 && tree.has_noise) ? forced_playout_k : 0.0f;
+            a_idx = tree.dec_nodes[node_id].select_action_idx_puct(c_puct, fpu_reduction, root_fk);
         }
         const int32_t action = tree.dec_nodes[node_id].legal_actions[a_idx];
 
@@ -478,6 +499,10 @@ void mcts_batch_destroy(mcts::MCTSBatch* batch) {
     delete batch;
 }
 
+void mcts_batch_set_forced_playouts(mcts::MCTSBatch* batch, float k) {
+    batch->forced_playout_k = (k > 0.0f) ? k : 0.0f;
+}
+
 int32_t mcts_batch_get_root_obs(
     mcts::MCTSBatch* batch,
     float* obs_out,
@@ -558,6 +583,7 @@ void mcts_batch_expand_roots(
             policy_logits + static_cast<size_t>(k) * ACTION_SPACE_SIZE,
             values[k]
         );
+        batch->trees[tid].has_noise = (add_noise != 0);
         if (add_noise) {
             mcts::add_dirichlet_noise(root, dir_alpha, dir_eps, rng);
         }
@@ -578,6 +604,7 @@ static int32_t select_leaves_impl(
     const float c_puct = batch->c_puct;
     const float fpu_reduction = batch->fpu_reduction;
     const float score_weight = batch->score_weight;
+    const float forced_playout_k = batch->forced_playout_k;
     constexpr size_t OBS_SLICE = static_cast<size_t>(OBS_CHANNELS) * NUM_SQUARES;
 
     if (b >= 16) {
@@ -601,6 +628,7 @@ static int32_t select_leaves_impl(
                 c_puct,
                 fpu_reduction,
                 score_weight,
+                forced_playout_k,
                 scratch + static_cast<size_t>(i) * OBS_SLICE
             );
             pending[i] = is_pend ? 1 : 0;
@@ -633,6 +661,7 @@ static int32_t select_leaves_impl(
                 c_puct,
                 fpu_reduction,
                 score_weight,
+                forced_playout_k,
                 obs_out + static_cast<size_t>(pending_count) * OBS_SLICE)) {
             pending_tree_ids_out[pending_count] = i;
             batch->pending_tree_ids.push_back(i);
@@ -709,6 +738,97 @@ void mcts_batch_get_results(
         } else {
             for (int j = 0; j < n; ++j) {
                 pol[root.legal_actions[j]] = root.priors[j];
+            }
+        }
+        root_values_out[i] = static_cast<float>(root.mean_value());
+    }
+}
+
+void mcts_batch_get_pruned_results(
+    mcts::MCTSBatch* batch,
+    float* visit_policies_out,
+    float* root_values_out
+) {
+    const float fk = batch->forced_playout_k;
+    if (fk <= 0.0f) {
+        mcts_batch_get_results(batch, visit_policies_out, root_values_out);
+        return;
+    }
+    const int b = static_cast<int>(batch->trees.size());
+    const float c_puct = batch->c_puct;
+    const double kf = static_cast<double>(fk);
+    std::memset(visit_policies_out, 0, static_cast<size_t>(b) * ACTION_SPACE_SIZE * sizeof(float));
+#ifdef _OPENMP
+    #pragma omp parallel for schedule(static) if (b >= 16)
+#endif
+    for (int i = 0; i < b; ++i) {
+        const auto& tree = batch->trees[i];
+        const auto& root = tree.dec_nodes[0];
+        float* pol = visit_policies_out + static_cast<size_t>(i) * ACTION_SPACE_SIZE;
+        const int n = static_cast<int>(root.legal_actions.size());
+        double total_v = 0.0;
+        for (int j = 0; j < n; ++j) total_v += static_cast<double>(root.visits[j]);
+        if (total_v <= 0.0) {
+            for (int j = 0; j < n; ++j) {
+                pol[root.legal_actions[j]] = root.priors[j];
+            }
+        } else if (!tree.has_noise) {
+            for (int j = 0; j < n; ++j) {
+                pol[root.legal_actions[j]] = static_cast<float>(static_cast<double>(root.visits[j]) / total_v);
+            }
+        } else {
+            int best_i = 0;
+            int best_v = root.visits[0];
+            for (int j = 1; j < n; ++j) {
+                if (root.visits[j] > best_v) {
+                    best_v = root.visits[j];
+                    best_i = j;
+                }
+            }
+            const double sqrt_n = std::sqrt(total_v + 1.0);
+            const double q_best = root.value_sums[best_i] / static_cast<double>(best_v);
+            const double u_best = static_cast<double>(c_puct) * static_cast<double>(root.priors[best_i]) *
+                                  (sqrt_n / (1.0 + static_cast<double>(best_v)));
+            const double puct_best = q_best + u_best;
+
+            double pruned[ACTION_SPACE_SIZE];
+            double pruned_total = 0.0;
+            for (int j = 0; j < n; ++j) {
+                const int v = root.visits[j];
+                if (j == best_i) {
+                    pruned[j] = static_cast<double>(v);
+                } else if (v <= 0) {
+                    pruned[j] = 0.0;
+                } else {
+                    const int n_forced = static_cast<int>(std::floor(
+                        std::sqrt(kf * static_cast<double>(root.priors[j]) * total_v)
+                    ));
+                    const int max_sub = std::min(v, n_forced);
+                    const double q_j = root.value_sums[j] / static_cast<double>(v);
+                    const double num_j = static_cast<double>(c_puct) * static_cast<double>(root.priors[j]) * sqrt_n;
+                    int v_new = v;
+                    for (int sub = 1; sub <= max_sub; ++sub) {
+                        const int cand = v - sub;
+                        const double u_cand = num_j / (1.0 + static_cast<double>(cand));
+                        if (q_j + u_cand < puct_best) {
+                            v_new = cand;
+                        } else {
+                            break;
+                        }
+                    }
+                    if (v_new <= 1) v_new = 0;
+                    pruned[j] = static_cast<double>(v_new);
+                }
+                pruned_total += pruned[j];
+            }
+            if (pruned_total > 0.0) {
+                for (int j = 0; j < n; ++j) {
+                    pol[root.legal_actions[j]] = static_cast<float>(pruned[j] / pruned_total);
+                }
+            } else {
+                for (int j = 0; j < n; ++j) {
+                    pol[root.legal_actions[j]] = static_cast<float>(static_cast<double>(root.visits[j]) / total_v);
+                }
             }
         }
         root_values_out[i] = static_cast<float>(root.mean_value());

@@ -33,6 +33,7 @@ from hashlib import blake2b, sha256
 import json
 import math
 import os
+import re
 from pathlib import Path
 import sys
 import time
@@ -65,8 +66,27 @@ SELFPLAY_REP_STRIDE = 100_000
 SELFPLAY_GEN_STRIDE = 1_000
 
 
-def generation_seed(rep: int, gen: int) -> int:
-    return SELFPLAY_SEED_BASE + SELFPLAY_REP_STRIDE * rep + SELFPLAY_GEN_STRIDE * gen
+TAG_RE = re.compile(r"^[A-Za-z0-9_.-]+$", re.ASCII)
+
+
+def validate_tag(tag: str) -> str:
+    if not TAG_RE.fullmatch(tag):
+        raise ValueError(f"Invalid --tag {tag!r}: must match ^[A-Za-z0-9_.-]+$")
+    return tag
+
+
+def tag_seed_offset(tag: str) -> int:
+    """Return 0 for 'v2' (backward compatible) and a disjoint >=1M block for other tags."""
+    validate_tag(tag)
+    if tag == "v2":
+        return 0
+    # Deterministic offset in [1M, 99M] so non-v2 tags never overlap v2 or earlier 18M..24M studies.
+    h = int.from_bytes(blake2b(tag.encode("utf-8"), digest_size=4).digest(), "little")
+    return 1_000_000 * (1 + (h % 99))
+
+
+def generation_seed(rep: int, gen: int, tag: str = "v2") -> int:
+    return SELFPLAY_SEED_BASE + tag_seed_offset(tag) + SELFPLAY_REP_STRIDE * rep + SELFPLAY_GEN_STRIDE * gen
 
 
 def tune_eval_seed(rep: int, gen: int) -> int:
@@ -78,17 +98,18 @@ def final_eval_seed(rep: int, sims: int) -> int:
     return base + 10_000 * rep
 
 
-def output_paths(rep: int, smoke: bool = False, generations: int = 8) -> Dict[str, Any]:
+def output_paths(rep: int, smoke: bool = False, generations: int = 8, tag: str = "v2") -> Dict[str, Any]:
     """Return all artifact paths matching colab_finish_verified.py's ARTIFACT regex."""
+    validate_tag(tag)
     ckpt_dir = ROOT / ("logs" if smoke else "checkpoints")
     data_dir = ROOT / ("logs" if smoke else "data")
     exp_dir = ROOT / ("logs" if smoke else "experiments")
-    stem = f"track18_v2_{rep}"
+    stem = f"track18_{tag}_{rep}"
     return {
         "model": ckpt_dir / f"{stem}.pt",
         "resume": ckpt_dir / f"{stem}_resume.pt",
         "report": exp_dir / f"{stem}.json",
-        "arena": exp_dir / "track18_v2_games.json",
+        "arena": exp_dir / f"track18_{tag}_games.json",
         "generations": [data_dir / f"{stem}_{gen}.npz" for gen in range(generations)],
     }
 
@@ -394,6 +415,7 @@ class RollingGameQueue:
 @dataclass
 class RunConfig:
     version: int = 2
+    tag: str = "v2"
     smoke: bool = False
     parent_sha256: str = ""
     generations: int = 8
@@ -404,6 +426,7 @@ class RunConfig:
     full_prob: float = 0.45
     dirichlet_eps: float = 0.14
     dirichlet_alpha: float = 0.3
+    forced_playout_k: float = 0.0
     rand_open_prob: float = 0.15
     rand_open_min: int = 4
     rand_open_max: int = 8
@@ -438,6 +461,7 @@ class RunConfig:
     eval_every: int = 2
     eval_pairs: int = 64
     eval_sims: int = 64
+    eval_holdout: bool = False
     replay_device: str = "cpu"
     exclusions_enabled: bool = True
     seed: int = 25_000_001
@@ -596,7 +620,7 @@ def collect_generation(
     from halali.fast_engine import FastHalaliEngine
 
     start = time.monotonic()
-    gen_seed = generation_seed(rep, gen)
+    gen_seed = generation_seed(rep, gen, tag=cfg.tag)
     step_rng = np.random.default_rng(np.random.SeedSequence([gen_seed, 101]))
     search_rng = np.random.default_rng(np.random.SeedSequence([gen_seed, 777]))
     shuffle_rng = np.random.default_rng(np.random.SeedSequence([gen_seed, 999]))
@@ -696,6 +720,7 @@ def collect_generation(
                 sims,
                 search_rng,
                 add_noise=is_full,
+                return_pruned=(cfg.forced_playout_k > 0.0),
             )
 
             finished: List[int] = []
@@ -721,7 +746,10 @@ def collect_generation(
                         action = int(slot["rng"].choice(legal, p=probs))
 
                 eligible = bool(is_full and ply >= cfg.min_ply and len(legal) > 1)
-                pi_store = prune_policy(pol, legal, cfg.policy_prune_eps) if eligible else pol.astype(np.float32)
+                if eligible and cfg.forced_playout_k <= 0.0:
+                    pi_store = prune_policy(pol, legal, cfg.policy_prune_eps)
+                else:
+                    pi_store = pol.astype(np.float32)
 
                 slot["traj"].append(
                     {
@@ -1065,7 +1093,7 @@ def _periodic_eval(net, parent_path: Path, rep: int, gen: int, cfg: RunConfig, d
     if device.type == "cuda":
         cand_search.puct_evaluator = BucketedReplay(net, device, cfg.score_weight)
         par_search.puct_evaluator = BucketedReplay(parent_net, device, cfg.score_weight)
-    a = Player(f"v2_{rep}_g{gen}", cand_search, eval_cfg)
+    a = Player(f"{cfg.tag}_{rep}_g{gen}", cand_search, eval_cfg)
     b = Player("parent", par_search, eval_cfg)
     a.adaptive = False
     b.adaptive = False
@@ -1111,6 +1139,22 @@ def _periodic_eval(net, parent_path: Path, rep: int, gen: int, cfg: RunConfig, d
     )
 
 
+def _load_holdout_splits(source_dir: Path, smoke: bool):
+    """Load Track 18's 3 held-out test splits once for live per-generation diagnostics."""
+    reports_dir = ROOT / ("logs" if smoke else "experiments")
+    baseline_path = reports_dir / "track18_training.json"
+    if not baseline_path.is_file():
+        raise FileNotFoundError(
+            f"Missing {baseline_path} required for --eval-holdout."
+        )
+    baseline = json.loads(baseline_path.read_text())
+    from scripts.schedule_track18 import dataset
+    from scripts.train_track18 import evaluate
+
+    data, splits, _ = dataset(source_dir, baseline, smoke=smoke)
+    return data, splits, evaluate
+
+
 def _archive_is_valid(path: Path, expected_cfg: dict) -> Tuple[bool, Optional[dict]]:
     import numpy as np
 
@@ -1140,12 +1184,13 @@ def train_replicate(rep: int, cfg: RunConfig, parent_path: Path, source_dir: Pat
         )
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    paths = output_paths(rep, smoke=cfg.smoke, generations=cfg.generations)
+    paths = output_paths(rep, smoke=cfg.smoke, generations=cfg.generations, tag=cfg.tag)
     model_path: Path = paths["model"]
     resume_path: Path = paths["resume"]
     report_path: Path = paths["report"]
     gen_paths: List[Path] = paths["generations"]
 
+    holdout_ctx = _load_holdout_splits(source_dir, cfg.smoke) if cfg.eval_holdout else None
     excluded, excluded_ref = load_excluded_fingerprints(source_dir, cfg.smoke, cfg.exclusions_enabled)
     refresh_data = None
     refresh_excluded = 0
@@ -1229,9 +1274,10 @@ def train_replicate(rep: int, cfg: RunConfig, parent_path: Path, source_dir: Pat
         parent_sha = history[gen - 1]["model_sha256"] if gen > 0 else cfg.parent_sha256
         gen_path = gen_paths[gen]
         gen_meta = dict(
+            tag=cfg.tag,
             rep=rep,
             gen=gen,
-            seed=generation_seed(rep, gen),
+            seed=generation_seed(rep, gen, tag=cfg.tag),
             parent_sha256=parent_sha,
             smoke=cfg.smoke,
             games_per_gen=cfg.games_per_gen,
@@ -1240,6 +1286,7 @@ def train_replicate(rep: int, cfg: RunConfig, parent_path: Path, source_dir: Pat
             full_prob=cfg.full_prob,
             dirichlet_eps=cfg.dirichlet_eps,
             dirichlet_alpha=cfg.dirichlet_alpha,
+            forced_playout_k=cfg.forced_playout_k,
             rand_open_prob=cfg.rand_open_prob,
             policy_prune_eps=cfg.policy_prune_eps,
             chance_mode=cfg.chance_mode,
@@ -1267,6 +1314,7 @@ def train_replicate(rep: int, cfg: RunConfig, parent_path: Path, source_dir: Pat
                     score_weight=cfg.score_weight,
                     dirichlet_alpha=cfg.dirichlet_alpha,
                     dirichlet_eps=cfg.dirichlet_eps,
+                    forced_playout_k=cfg.forced_playout_k,
                 )
                 if device.type == "cuda":
                     search.puct_evaluator = BucketedReplay(net, device, cfg.score_weight)
@@ -1329,6 +1377,13 @@ def train_replicate(rep: int, cfg: RunConfig, parent_path: Path, source_dir: Pat
         net.eval()
         _atomic_write(model_path, lambda f: torch.save(dict(arch=ARCH, model_state_dict=net.state_dict()), f))
 
+        holdout_metrics = None
+        if holdout_ctx is not None:
+            holdout_data, holdout_splits, eval_fn = holdout_ctx
+            per_rep = [eval_fn(net, holdout_data, sp["test"]) for sp in holdout_splits]
+            holdout_metrics = {k: sum(r[k] for r in per_rep) / len(per_rep) for k in per_rep[0]}
+            holdout_metrics["per_rep"] = per_rep
+
         periodic_eval = None
         if cfg.eval_every > 0 and ((gen + 1) % cfg.eval_every == 0 or gen + 1 == cfg.generations):
             periodic_eval = _periodic_eval(net, parent_path, rep, gen, cfg, device)
@@ -1348,6 +1403,7 @@ def train_replicate(rep: int, cfg: RunConfig, parent_path: Path, source_dir: Pat
                 lr=float(scheduler.get_last_lr()[0]),
                 losses={k: round(v, 5) for k, v in loss_acc.items()},
                 collection=stats,
+                holdout=holdout_metrics,
                 periodic_eval=periodic_eval,
                 training_seconds=round(train_sec, 3),
                 seconds=round(time.monotonic() - t_gen, 3),
@@ -1370,10 +1426,18 @@ def train_replicate(rep: int, cfg: RunConfig, parent_path: Path, source_dir: Pat
             ),
         )
         publish()
+        ho_str = ""
+        if holdout_metrics is not None:
+            ho_str = (
+                f" ho_ce={holdout_metrics['policy_ce']:.4f}"
+                f" ho_agree={holdout_metrics['agreement']*100:.2f}%"
+                f" ho_brier={holdout_metrics['brier']:.4f}"
+                f" ho_mae={holdout_metrics['margin_mae_points']:.2f}"
+            )
         print(
             f"[saved] rep={rep} gen={gen} window={len(replay)} "
             f"retained={stats['retained_rows']}/{stats['eligible_roots']} "
-            f"pi={loss_acc['pi']:.4f} fate={loss_acc['fate']:.4f} "
+            f"pi={loss_acc['pi']:.4f} fate={loss_acc['fate']:.4f}{ho_str} "
             f"train={train_sec:.1f}s total={history[-1]['seconds']:.1f}s",
             flush=True,
         )
@@ -1387,30 +1451,31 @@ def run_arena(rep_ids: List[int], cfg: RunConfig, parent_path: Path, pairs: int,
     specs = []
     budgets = [4] if cfg.smoke else ([64, 128] if include_p128 else [64])
     for rep in rep_ids:
-        paths = output_paths(rep, smoke=cfg.smoke, generations=cfg.generations)
+        paths = output_paths(rep, smoke=cfg.smoke, generations=cfg.generations, tag=cfg.tag)
         report = json.loads(paths["report"].read_text())
         if not report["complete"] or _digest(paths["model"]) != report["sha256"]:
             raise ValueError(f"Unverified or incomplete model for rep={rep}")
-        name = f"v2_{rep}"
+        name = f"{cfg.tag}_{rep}"
         roster[name] = paths["model"]
         for sims in budgets:
             specs.append(
                 dict(
                     a=name,
                     b="parent",
-                    group=f"v2_vs_parent_p{sims}",
+                    group=f"{cfg.tag}_vs_parent_p{sims}",
                     replicate=rep,
                     seed=final_eval_seed(rep, sims),
                     pairs=2 if cfg.smoke else pairs,
                     sims=sims,
                 )
             )
-    arena_path = output_paths(rep_ids[0], smoke=cfg.smoke)["arena"]
+    arena_path = output_paths(rep_ids[0], smoke=cfg.smoke, tag=cfg.tag)["arena"]
     return play(arena_path, roster, specs, smoke=cfg.smoke)
 
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--tag", type=str, default="v2", help="Artifact tag (e.g. v2, v3); non-v2 uses disjoint self-play seeds")
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--arena", action="store_true")
     p.add_argument("--arena-pairs", type=int, default=128)
@@ -1424,7 +1489,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--fast-sims", type=int, default=48)
     p.add_argument("--full-prob", type=float, default=0.45)
     p.add_argument("--dirichlet-eps", type=float, default=0.14)
-    p.add_argument("--dirichlet-alpha", type=float, default=0.3)
+    p.add_argument("--dirichlet-alpha", type=float, default=0.3,
+                   help="Positive for fixed alpha; negative (e.g. -10.83) for KataGo max(0.03, (-alpha)/n_legal)")
+    p.add_argument("--forced-playout-k", type=float, default=0.0,
+                   help="KataGo forced playouts + policy target pruning constant (0=disabled, typical=2.0)")
     p.add_argument("--rand-open-prob", type=float, default=0.15)
     p.add_argument("--rand-open-min", type=int, default=4)
     p.add_argument("--rand-open-max", type=int, default=8)
@@ -1458,6 +1526,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--eval-every", type=int, default=2)
     p.add_argument("--eval-pairs", type=int, default=64)
     p.add_argument("--eval-sims", type=int, default=64)
+    p.add_argument("--eval-holdout", action="store_true",
+                   help="Evaluate net on Track 18 held-out test splits after each generation")
     p.add_argument("--replay-device", type=str, default="cpu", choices=("cpu", "cuda"))
     p.add_argument("--no-exclusions", action="store_true")
     p.add_argument("--seed", type=int, default=SELFPLAY_SEED_BASE)
@@ -1475,8 +1545,14 @@ def main():
         raise FileNotFoundError(f"Parent checkpoint not found: {parent_path}")
     refresh_sha = _digest(Path(args.refresh_npz)) if args.refresh_npz else ""
 
+    tag = validate_tag(args.tag)
+    base_seed = args.seed
+    if tag != "v2" and args.seed == SELFPLAY_SEED_BASE:
+        base_seed = SELFPLAY_SEED_BASE + tag_seed_offset(tag)
+
     if args.smoke:
         cfg = RunConfig(
+            tag=tag,
             smoke=True,
             parent_sha256=_digest(parent_path),
             generations=2,
@@ -1487,6 +1563,7 @@ def main():
             full_prob=0.50,
             dirichlet_eps=args.dirichlet_eps,
             dirichlet_alpha=args.dirichlet_alpha,
+            forced_playout_k=args.forced_playout_k,
             rand_open_prob=args.rand_open_prob,
             rand_open_min=args.rand_open_min,
             rand_open_max=args.rand_open_max,
@@ -1514,12 +1591,14 @@ def main():
             eval_every=1,
             eval_pairs=2,
             eval_sims=4,
+            eval_holdout=args.eval_holdout,
             replay_device=args.replay_device,
             exclusions_enabled=not args.no_exclusions,
-            seed=args.seed,
+            seed=base_seed,
         )
     else:
         cfg = RunConfig(
+            tag=tag,
             smoke=False,
             parent_sha256=_digest(parent_path),
             generations=args.generations,
@@ -1530,6 +1609,7 @@ def main():
             full_prob=args.full_prob,
             dirichlet_eps=args.dirichlet_eps,
             dirichlet_alpha=args.dirichlet_alpha,
+            forced_playout_k=args.forced_playout_k,
             rand_open_prob=args.rand_open_prob,
             rand_open_min=args.rand_open_min,
             rand_open_max=args.rand_open_max,
@@ -1564,9 +1644,10 @@ def main():
             eval_every=args.eval_every,
             eval_pairs=args.eval_pairs,
             eval_sims=args.eval_sims,
+            eval_holdout=args.eval_holdout,
             replay_device=args.replay_device,
             exclusions_enabled=not args.no_exclusions,
-            seed=args.seed,
+            seed=base_seed,
         )
 
     source_dir = ROOT / ("logs" if cfg.smoke else "data")
