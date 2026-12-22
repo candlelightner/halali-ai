@@ -1,0 +1,673 @@
+{
+  "config": {
+    "version": 2,
+    "smoke": false,
+    "parent_sha256": "7b16e28c91fe1d2e728ec5a52ebc2cdcce2c82f881bb1a113fbcb7542bd6172c",
+    "generations": 8,
+    "games_per_gen": 512,
+    "active_games": 384,
+    "full_sims": 256,
+    "fast_sims": 48,
+    "full_prob": 0.45,
+    "dirichlet_eps": 0.14,
+    "dirichlet_alpha": 0.3,
+    "rand_open_prob": 0.15,
+    "rand_open_min": 4,
+    "rand_open_max": 8,
+    "policy_prune_eps": 0.015,
+    "temp_drop_ply": 12,
+    "temp_early": 0.6,
+    "temp_late": 0.1,
+    "chance_mode": "mixed",
+    "fpu": 0.15,
+    "c_puct": 1.5,
+    "score_weight": 0.08,
+    "min_ply": 6,
+    "cap_per_game": 256,
+    "game_weight_mode": "inv_sqrt",
+    "draw_contempt": 0.25,
+    "value_mode": "blend",
+    "value_blend": 0.25,
+    "td_lambda": 0.7,
+    "fate_loss_weight": 0.25,
+    "batch_size": 512,
+    "updates_per_gen": 256,
+    "capacity": 220000,
+    "recency_frac": 0.35,
+    "refresh_npz": "",
+    "refresh_sha256": "",
+    "refresh_frac": 0.0,
+    "lr": 2.5e-05,
+    "lr_min": 5e-06,
+    "warmup_steps": 32,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.5,
+    "eval_every": 2,
+    "eval_pairs": 64,
+    "eval_sims": 64,
+    "replay_device": "cpu",
+    "exclusions_enabled": true,
+    "seed": 25000001
+  },
+  "rep": 1,
+  "excluded_ref_positions": 23876,
+  "refresh_rows": 0,
+  "refresh_excluded": 0,
+  "history": [
+    {
+      "generation": 0,
+      "gen_seed": 25100001,
+      "new_games": 512,
+      "window": 49003,
+      "batch_split": {
+        "new": 512,
+        "old": 0,
+        "refresh": 0
+      },
+      "lr": 2.4396926207859088e-05,
+      "losses": {
+        "pi": 2.06858,
+        "wdl": 0.34978,
+        "vb": 0.10286,
+        "sc": 0.16216,
+        "fate": 0.64273,
+        "total": 2.65189
+      },
+      "collection": {
+        "rep": 1,
+        "gen": 0,
+        "gen_seed": 25100001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 118512,
+        "full_roots": 51555,
+        "fast_roots": 66957,
+        "full_steps": 639,
+        "fast_steps": 766,
+        "eligible_roots": 50967,
+        "retained_rows": 49003,
+        "retain_rate": 0.9615,
+        "dups_removed": 0,
+        "excluded_rows": 0,
+        "capped_games": 17,
+        "truncated_games": 0,
+        "rand_open_games": 81,
+        "blue_wr": 0.377,
+        "brown_wr": 0.5996,
+        "draw_r": 0.0234,
+        "mean_plies": 232.42,
+        "max_plies": 1266,
+        "mean_active": 84.35,
+        "td_min": -0.9992843866348267,
+        "td_max": 0.9994456768035889,
+        "root_min": -0.9993108510971069,
+        "root_max": 0.9992940425872803,
+        "collection_seconds": 868.89
+      },
+      "periodic_eval": null,
+      "training_seconds": 19.866,
+      "seconds": 893.935,
+      "archive_sha256": "13af887e88f268e51707d55781d9390ba337eaa23717b285e20c931d4466d0ab",
+      "model_sha256": "b6423e319fcb1c833e903962d00b7fcb48025be16f625bd69622fe2735d9f42c"
+    },
+    {
+      "generation": 1,
+      "gen_seed": 25101001,
+      "new_games": 1024,
+      "window": 97595,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 2.2330518718298266e-05,
+      "losses": {
+        "pi": 2.08166,
+        "wdl": 0.31352,
+        "vb": 0.08623,
+        "sc": 0.1517,
+        "fate": 0.64084,
+        "total": 2.62027
+      },
+      "collection": {
+        "rep": 1,
+        "gen": 1,
+        "gen_seed": 25101001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 115829,
+        "full_roots": 51730,
+        "fast_roots": 64099,
+        "full_steps": 592,
+        "fast_steps": 701,
+        "eligible_roots": 50512,
+        "retained_rows": 48592,
+        "retain_rate": 0.962,
+        "dups_removed": 0,
+        "excluded_rows": 0,
+        "capped_games": 18,
+        "truncated_games": 0,
+        "rand_open_games": 83,
+        "blue_wr": 0.3535,
+        "brown_wr": 0.6152,
+        "draw_r": 0.0312,
+        "mean_plies": 227.21,
+        "max_plies": 1198,
+        "mean_active": 89.58,
+        "td_min": -0.9994484186172485,
+        "td_max": 0.9993271827697754,
+        "root_min": -0.9994484186172485,
+        "root_max": 0.9991816878318787,
+        "collection_seconds": 838.854
+      },
+      "periodic_eval": {
+        "seed": 24011001,
+        "pairs": 64,
+        "sims": 64,
+        "seconds": 364.566,
+        "overall": {
+          "score": 0.51171875,
+          "score_ci95": [
+            0.4453125,
+            0.578125
+          ],
+          "margin": 0.2890625,
+          "margin_ci95": [
+            -2.7345703125,
+            3.21875
+          ]
+        },
+        "blue": {
+          "score": 0.4140625,
+          "score_ci95": [
+            0.296875,
+            0.53125
+          ],
+          "margin": -3.953125,
+          "margin_ci95": [
+            -10.203125,
+            2.125
+          ]
+        },
+        "brown": {
+          "score": 0.609375,
+          "score_ci95": [
+            0.4921875,
+            0.7265625
+          ],
+          "margin": 4.53125,
+          "margin_ci95": [
+            -0.9066406249999996,
+            10.172265624999994
+          ]
+        }
+      },
+      "training_seconds": 19.528,
+      "seconds": 1228.403,
+      "archive_sha256": "5571c39aaa5f687e94b7d3879ce28cc7f6b19a1b6060dc5c92a6fbda6b075f68",
+      "model_sha256": "d8787baa7c0b82763e45b6df34ac3fff76de82b7e422d203d981cbb605d29648"
+    },
+    {
+      "generation": 2,
+      "gen_seed": 25102001,
+      "new_games": 1536,
+      "window": 146304,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 1.9112871031306116e-05,
+      "losses": {
+        "pi": 2.08816,
+        "wdl": 0.33889,
+        "vb": 0.09657,
+        "sc": 0.15267,
+        "fate": 0.63906,
+        "total": 2.65331
+      },
+      "collection": {
+        "rep": 1,
+        "gen": 2,
+        "gen_seed": 25102001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 118780,
+        "full_roots": 51994,
+        "fast_roots": 66786,
+        "full_steps": 596,
+        "fast_steps": 730,
+        "eligible_roots": 50658,
+        "retained_rows": 48709,
+        "retain_rate": 0.9615,
+        "dups_removed": 0,
+        "excluded_rows": 1,
+        "capped_games": 20,
+        "truncated_games": 0,
+        "rand_open_games": 83,
+        "blue_wr": 0.4082,
+        "brown_wr": 0.5742,
+        "draw_r": 0.0176,
+        "mean_plies": 232.93,
+        "max_plies": 1332,
+        "mean_active": 89.58,
+        "td_min": -0.9995750188827515,
+        "td_max": 0.9993610978126526,
+        "root_min": -0.9994723796844482,
+        "root_max": 0.9992786645889282,
+        "collection_seconds": 853.041
+      },
+      "periodic_eval": null,
+      "training_seconds": 19.495,
+      "seconds": 877.85,
+      "archive_sha256": "2bcd2ec4c8d6516570d30157213dcf66b9ebfc8a537698c8ed9e6c4a451817d3",
+      "model_sha256": "d91cea0b224ec12b56674f93b9c977e1aefa0298f05211b5b44948b471fc1621"
+    },
+    {
+      "generation": 3,
+      "gen_seed": 25103001,
+      "new_games": 2048,
+      "window": 188822,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 1.5249306917380729e-05,
+      "losses": {
+        "pi": 2.09012,
+        "wdl": 0.36019,
+        "vb": 0.10314,
+        "sc": 0.15552,
+        "fate": 0.63802,
+        "total": 2.67742
+      },
+      "collection": {
+        "rep": 1,
+        "gen": 3,
+        "gen_seed": 25103001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 110611,
+        "full_roots": 44886,
+        "fast_roots": 65725,
+        "full_steps": 539,
+        "fast_steps": 671,
+        "eligible_roots": 44304,
+        "retained_rows": 42518,
+        "retain_rate": 0.9597,
+        "dups_removed": 0,
+        "excluded_rows": 0,
+        "capped_games": 16,
+        "truncated_games": 0,
+        "rand_open_games": 86,
+        "blue_wr": 0.4258,
+        "brown_wr": 0.5469,
+        "draw_r": 0.0273,
+        "mean_plies": 217.03,
+        "max_plies": 1210,
+        "mean_active": 91.41,
+        "td_min": -0.9993268251419067,
+        "td_max": 0.9993258118629456,
+        "root_min": -0.9993234276771545,
+        "root_max": 0.9992363452911377,
+        "collection_seconds": 757.194
+      },
+      "periodic_eval": {
+        "seed": 24013001,
+        "pairs": 64,
+        "sims": 64,
+        "seconds": 237.986,
+        "overall": {
+          "score": 0.46875,
+          "score_ci95": [
+            0.39453125,
+            0.546875
+          ],
+          "margin": -1.8515625,
+          "margin_ci95": [
+            -5.961328125,
+            2.101757812499997
+          ]
+        },
+        "blue": {
+          "score": 0.375,
+          "score_ci95": [
+            0.265625,
+            0.4921875
+          ],
+          "margin": -8.46875,
+          "margin_ci95": [
+            -15.391015625,
+            -1.765625
+          ]
+        },
+        "brown": {
+          "score": 0.5625,
+          "score_ci95": [
+            0.4453125,
+            0.6796875
+          ],
+          "margin": 4.765625,
+          "margin_ci95": [
+            -1.53125,
+            11.140625
+          ]
+        }
+      },
+      "training_seconds": 19.533,
+      "seconds": 1019.776,
+      "archive_sha256": "5b646d59df2b3c10ef026b24a6a85b7119f00c6c747ceb8abda1c50bb2e04c73",
+      "model_sha256": "6bffd78b83154c3f58cf88234ce493fc6be16493c41c47fd359f7fd15013c049"
+    },
+    {
+      "generation": 4,
+      "gen_seed": 25104001,
+      "new_games": 2560,
+      "window": 220000,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 1.1346589756336051e-05,
+      "losses": {
+        "pi": 2.0899,
+        "wdl": 0.37597,
+        "vb": 0.11218,
+        "sc": 0.16088,
+        "fate": 0.64316,
+        "total": 2.69921
+      },
+      "collection": {
+        "rep": 1,
+        "gen": 4,
+        "gen_seed": 25104001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 111295,
+        "full_roots": 49746,
+        "fast_roots": 61549,
+        "full_steps": 636,
+        "fast_steps": 745,
+        "eligible_roots": 49150,
+        "retained_rows": 47185,
+        "retain_rate": 0.96,
+        "dups_removed": 1,
+        "excluded_rows": 3,
+        "capped_games": 14,
+        "truncated_games": 0,
+        "rand_open_games": 84,
+        "blue_wr": 0.4668,
+        "brown_wr": 0.5156,
+        "draw_r": 0.0176,
+        "mean_plies": 218.39,
+        "max_plies": 1381,
+        "mean_active": 80.59,
+        "td_min": -0.9995641112327576,
+        "td_max": 0.9995359778404236,
+        "root_min": -0.9994702935218811,
+        "root_max": 0.9994027614593506,
+        "collection_seconds": 827.948
+      },
+      "periodic_eval": null,
+      "training_seconds": 19.456,
+      "seconds": 852.822,
+      "archive_sha256": "855339138b59aa767ec36176da8ed217d8a7cc75978ad8429960759a7a334f00",
+      "model_sha256": "924182a82f2ea7ccffe0edd93ad54a9829b9a8742322382c00d2396674b27180"
+    },
+    {
+      "generation": 5,
+      "gen_seed": 25105001,
+      "new_games": 3072,
+      "window": 220000,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 8.017631819139274e-06,
+      "losses": {
+        "pi": 2.09793,
+        "wdl": 0.36468,
+        "vb": 0.10818,
+        "sc": 0.16006,
+        "fate": 0.62722,
+        "total": 2.69141
+      },
+      "collection": {
+        "rep": 1,
+        "gen": 5,
+        "gen_seed": 25105001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 116108,
+        "full_roots": 52027,
+        "fast_roots": 64081,
+        "full_steps": 495,
+        "fast_steps": 615,
+        "eligible_roots": 50651,
+        "retained_rows": 48449,
+        "retain_rate": 0.9565,
+        "dups_removed": 0,
+        "excluded_rows": 0,
+        "capped_games": 24,
+        "truncated_games": 0,
+        "rand_open_games": 87,
+        "blue_wr": 0.4102,
+        "brown_wr": 0.5645,
+        "draw_r": 0.0254,
+        "mean_plies": 227.81,
+        "max_plies": 1114,
+        "mean_active": 104.6,
+        "td_min": -0.9991856217384338,
+        "td_max": 0.9991773962974548,
+        "root_min": -0.9991757869720459,
+        "root_max": 0.9992048144340515,
+        "collection_seconds": 800.308
+      },
+      "periodic_eval": {
+        "seed": 24015001,
+        "pairs": 64,
+        "sims": 64,
+        "seconds": 298.18,
+        "overall": {
+          "score": 0.43359375,
+          "score_ci95": [
+            0.3515625,
+            0.515625
+          ],
+          "margin": -4.96875,
+          "margin_ci95": [
+            -8.859375,
+            -1.328125
+          ]
+        },
+        "blue": {
+          "score": 0.34375,
+          "score_ci95": [
+            0.2421875,
+            0.453125
+          ],
+          "margin": -9.21875,
+          "margin_ci95": [
+            -14.53125,
+            -3.953125
+          ]
+        },
+        "brown": {
+          "score": 0.5234375,
+          "score_ci95": [
+            0.40625,
+            0.640625
+          ],
+          "margin": -0.71875,
+          "margin_ci95": [
+            -6.5,
+            4.828125
+          ]
+        }
+      },
+      "training_seconds": 19.483,
+      "seconds": 1123.833,
+      "archive_sha256": "029bbc5e23b9c755c732da03a9343ab5394de130c74ea7bf3763426a877e5b26",
+      "model_sha256": "1436067f32e64a4b3e0ef88fcf58164222ee317703ff43dd614a80dcd13be0a9"
+    },
+    {
+      "generation": 6,
+      "gen_seed": 25106001,
+      "new_games": 3584,
+      "window": 220000,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 5.7852378812959234e-06,
+      "losses": {
+        "pi": 2.09391,
+        "wdl": 0.3736,
+        "vb": 0.11308,
+        "sc": 0.16711,
+        "fate": 0.63222,
+        "total": 2.70225
+      },
+      "collection": {
+        "rep": 1,
+        "gen": 6,
+        "gen_seed": 25106001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 116226,
+        "full_roots": 50871,
+        "fast_roots": 65355,
+        "full_steps": 696,
+        "fast_steps": 818,
+        "eligible_roots": 49267,
+        "retained_rows": 46836,
+        "retain_rate": 0.9507,
+        "dups_removed": 0,
+        "excluded_rows": 0,
+        "capped_games": 20,
+        "truncated_games": 0,
+        "rand_open_games": 69,
+        "blue_wr": 0.4238,
+        "brown_wr": 0.5586,
+        "draw_r": 0.0176,
+        "mean_plies": 227.8,
+        "max_plies": 1381,
+        "mean_active": 76.77,
+        "td_min": -0.9991222023963928,
+        "td_max": 0.9989977478981018,
+        "root_min": -0.9991222023963928,
+        "root_max": 0.9990153312683105,
+        "collection_seconds": 874.209
+      },
+      "periodic_eval": null,
+      "training_seconds": 19.646,
+      "seconds": 899.369,
+      "archive_sha256": "919f7c59214f50b4e2f030f1917b0097496ef943b1939d362a493f1deba1f551",
+      "model_sha256": "de082d0db4c439f11923dcb73d4cf6f2e20b60b965b35b0509629f953bec18ec"
+    },
+    {
+      "generation": 7,
+      "gen_seed": 25107001,
+      "new_games": 4096,
+      "window": 220000,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 5e-06,
+      "losses": {
+        "pi": 2.09167,
+        "wdl": 0.38074,
+        "vb": 0.11583,
+        "sc": 0.16591,
+        "fate": 0.62903,
+        "total": 2.70598
+      },
+      "collection": {
+        "rep": 1,
+        "gen": 7,
+        "gen_seed": 25107001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 119394,
+        "full_roots": 56473,
+        "fast_roots": 62921,
+        "full_steps": 744,
+        "fast_steps": 881,
+        "eligible_roots": 55259,
+        "retained_rows": 51956,
+        "retain_rate": 0.9402,
+        "dups_removed": 0,
+        "excluded_rows": 1,
+        "capped_games": 28,
+        "truncated_games": 0,
+        "rand_open_games": 88,
+        "blue_wr": 0.4062,
+        "brown_wr": 0.5762,
+        "draw_r": 0.0176,
+        "mean_plies": 234.24,
+        "max_plies": 1625,
+        "mean_active": 73.47,
+        "td_min": -0.999231219291687,
+        "td_max": 0.9992303848266602,
+        "root_min": -0.9992283582687378,
+        "root_max": 0.999096691608429,
+        "collection_seconds": 939.679
+      },
+      "periodic_eval": {
+        "seed": 24017001,
+        "pairs": 64,
+        "sims": 64,
+        "seconds": 331.724,
+        "overall": {
+          "score": 0.53125,
+          "score_ci95": [
+            0.44921875,
+            0.61328125
+          ],
+          "margin": -0.296875,
+          "margin_ci95": [
+            -4.3046875,
+            3.609375
+          ]
+        },
+        "blue": {
+          "score": 0.5234375,
+          "score_ci95": [
+            0.40625,
+            0.640625
+          ],
+          "margin": -3.625,
+          "margin_ci95": [
+            -9.640625,
+            2.296875
+          ]
+        },
+        "brown": {
+          "score": 0.5390625,
+          "score_ci95": [
+            0.4296875,
+            0.6484375
+          ],
+          "margin": 3.03125,
+          "margin_ci95": [
+            -2.796875,
+            8.890625
+          ]
+        }
+      },
+      "training_seconds": 19.437,
+      "seconds": 1297.072,
+      "archive_sha256": "cd2995d20b080b0b937e4d6631206be4d2c1db87043e8f9a5f7ba90563209a96",
+      "model_sha256": "0837576093f0f5de7069b25a474fcb118e19cd09b27c7508cc0d7976b94581c1"
+    }
+  ],
+  "sha256": "0837576093f0f5de7069b25a474fcb118e19cd09b27c7508cc0d7976b94581c1",
+  "resume_sha256": "bcdf5edf7e7160910c1190e996e0dca0a510b10bffefed8f9eea65293ca3efef",
+  "complete": true
+}

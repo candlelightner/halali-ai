@@ -148,3 +148,32 @@ In `ChanceMode::Baseline` (`halali/fast_mcts.cpp`), `select_outcome_slot()` alwa
 Paired contrasts at P128: `mixed - fpu075 = +7.62 pp [+0.20, +15.04]`, `mixed - randomized = +5.47 pp [-1.76, +12.89]`.
 
 Takeaway: lowering FPU to 0.075 gave no strength gain (`50.20%` P64, `48.83%` P128) — keep `fpu=0.15`. Removing the Tree-first blindspot via **`mixed` chance-node sampling scored 56.45% `[51.17, 61.72]` at P128** with zero training (note: single 128-pair block across 6 screening comparisons; requires fresh confirmation at P128+ before changing the default search mode, and note `mixed` ran ~20–25% slower wall-time than `randomized`/`fpu075` at P128). Adopted `--chance-mode mixed --fpu 0.15` for `online_track18_v2` self-play data generation at P256/48 while keeping evaluation gates at equal `baseline` search to isolate pure weight gains.
+
+## Fixed online self-play RL (`online_track18_v2`, 12,288 new games across 3 seeds)
+
+To fix the bottlenecks and recipe regressions identified in the Track 18 pipeline audit, [online_track18_v2.py](../scripts/online_track18_v2.py) ran three independent learners (`v2_0`, `v2_1`, `v2_2`) from frozen Track 15 extended for 8 generations × 512 games each (**4,096 new independent games per learner; 12,288 total**). Each learner used a rolling 384-game queue, `P256/48` search (`full_prob=0.45`, `--chance-mode mixed`), 93–97% eligible row retention (~49K rows/gen, `inv_sqrt` game weighting), restored `fate_loss_weight=0.25` (D4-equivariant 49×4 tile fates), consistent `draw_contempt=0.25`, `dirichlet_eps=0.14`, `rand_open_prob=0.15`, `policy_prune_eps=0.015`, `batch_size=512`, `updates_per_gen=256`, `capacity=220,000`, `recency_frac=0.35`, and cosine `lr=2.5e-5 → 5e-6` with 32-step warmup.
+
+All three learners finished with exit code 0 ([rep 0](../experiments/track18_v2_0.json), [rep 1](../experiments/track18_v2_1.json), [rep 2](../experiments/track18_v2_2.json)) and faced frozen Track 15 extended at equal `baseline` search on 128 fresh paired boards per seed at both P64 and P128 (1,536 evaluation games total; [arena report](../experiments/track18_v2_games.json)).
+
+| Budget | Score vs Track 15 | 95% interval | Blue | Brown | Margin | Seed 1 | Seed 2 | Seed 3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Gen-7 tuning gates (P64, 64 pairs/seed) | 53.52 | — | — | — | +1.73 | 53.52 | 53.12 | 53.91 |
+| **Final arena P64 (384 pairs)** | **52.73** | **49.67–55.66** | 44.53 | 60.94 | **+1.10** | 57.03 | 48.44 | 52.73 |
+| **Final arena P128 (384 pairs)** | **49.02** | **46.09–51.95** | 39.32 | 58.72 | -0.25 | 43.95 | 54.49 | 48.63 |
+
+### Held-out calibration and policy-noise diagnosis (`diag_track18_v2`)
+
+Evaluating all Track 18 candidate families on the three identical held-out Track 18 test sets ([diagnostic report](../experiments/track18_diag.json)) pinpointed why `v2` did not break cleanly past Track 15 at P128:
+
+| Model family (3-seed mean) | Policy CE | Agreement | Brier | Outcome CE | Root MSE | Margin MAE |
+|---|---:|---:|---:|---:|---:|---:|
+| Track 15 extended (parent) | 1.7885 | **84.64%** | 0.3114 | 0.5743 | **0.0256** | 14.45 |
+| `high_pooled` (1,152 noise-free, `4e-5`) | **1.7532** | 81.81% | 0.2996 | 0.5327 | 0.0454 | 14.07 |
+| `low_pooled` (1,152 noise-free, `1e-5`) | 1.7632 | 82.06% | **0.2935** | **0.5189** | 0.0297 | 14.03 |
+| `mix` (1,152 + refresh, `1e-5`) | 1.7591 | 82.91% | 0.2943 | 0.5205 | 0.0307 | 14.03 |
+| `v2` (4,096 noisy `dirichlet=0.14`, `P256`) | **1.8013** | **81.21%** | 0.2973 | 0.5370 | 0.0392 | **14.01** |
+
+Key diagnosis:
+1. **`v2` substantially improved value & margin calibration** over Track 15 across every seed (Brier `0.3114 → 0.2973`, outcome CE `0.5743 → 0.5370`, margin MAE `14.45 → 14.01`, with `v2_2` reaching 13.96).
+2. **However, `v2` worsened held-out `policy_ce` (`1.7885 → 1.8013`) and agreement (`84.64% → 81.21%`)** compared to both Track 15 and noise-free `high_pooled` (`1.7532`). Injecting `dirichlet_eps=0.14` at the root without KataGo **forced playouts + policy target pruning** (Wu 2019) smeared the visit-distribution policy targets, while training at `P256` remained shallower than Track 15 extended's own `P512` self-play targets.
+3. **Next algorithmic lever:** Implement KataGo **forced playouts + policy target pruning** (plus `alpha = 10/n_legal`) in `halali/fast_mcts.cpp` and scale self-play targets to **P512/64** (so exploration does not corrupt policy targets and search targets exceed the incumbent's training depth). Keep Track 15 extended as incumbent.

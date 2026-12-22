@@ -1,14 +1,18 @@
 # Halali AI experiment handoff
 
-## Live Status — 22 December 2026, 03:30 Vienna
+## Live Status — 22 December 2026, 12:27 Vienna
 
-Agy is monitoring and running Track 18 on `halali-study` L4 (~134.56 CU remaining at 2.73 CU/hr; reserve >= 23.81 CU). Local storage has a formatted 40 GB volume at `/mnt/storage` (37 GB free; `/` has 2.3 GB free).
+Agy is completing `confirm18` on `halali-study` L4 (~109.97 CU remaining at 2.73 CU/hr; reserve >= 23.81 CU). Local `/` has 1.7 GB free; `/mnt/storage` has 37 GB free.
 
-- **`study18`, `rate18`, `mix18`, and `chance18c` all finished with exit code 0.** All 59 artifacts are SHA-256 verified locally and results are published in [docs/TRACK18_RESULTS.md](docs/TRACK18_RESULTS.md):
-  - `rate18` (4,608 games): tripling independent games (384 → 1,152) at `lr=4e-5` jumped **+7.42 pp `[+3.45, +11.39]`** (`high_pooled` **51.69% `[49.02, 54.30]`**, winning all 3 seeds: 50.39%, 50.78%, 53.91%).
-  - `mix18` (2,304 games): `mix` vs `low_pooled` **51.04% `[48.37, 53.71]`**, `-0.78 pp [-4.49, +2.86]` vs Track 15.
-  - `chance18` (1,536 games, zero training): **`mixed` vs `baseline` at P128 scored 56.45% `[51.17, 61.72]`** (margin +1.54); `randomized` scored 54.10% at P64 / 50.98% at P128; `fpu=0.075` gave no gain (50.20% / 48.83%).
-- **Currently running (`v2rep0`):** `scripts/online_track18_v2.py` rep 0 (8 gens × 512 games = 4,096 new independent games @ P256/48, `--chance-mode mixed`, `fpu=0.15`, rolling 384-game queue, full eligible row retention with `inv_sqrt` weighting, 49×4 tile-fate loss `0.25`, consistent `draw_contempt=0.25`, `dirichlet_eps=0.14`, `rand_open_prob=0.15`, `bs=512`, `updates_per_gen=256`, `recency_frac=0.35`, `lr=2.5e-5 -> 5e-6` with 32-step warmup, periodic 64-pair P64 gates vs Track 15 every 2 gens) + final 128-pair P64 & P128 arena. Guard `halali-v2rep0-guard` (`L4-track18-20261222-v2rep0`, 71 artifacts) is active. Track 15 extended remains incumbent pending confirmation.
+- **Completed overnight (all exit code 0, SHA-256 verified, published in [docs/TRACK18_RESULTS.md](docs/TRACK18_RESULTS.md)):**
+  - `rate18` (4,608 games): tripling independent games (384 → 1,152) at `4e-5` jumped **+7.42 pp `[+3.45, +11.39]`** (`high_pooled` **51.69% `[49.02, 54.30]`**, winning all 3 seeds).
+  - `mix18` (2,304 games): refreshed Track 10 replay gave no clear gain over 1,152 fresh games (`51.04% [48.37, 53.71]` direct; `-0.78 pp [-4.49, +2.86]` vs Track 15).
+  - `chance18` (1,536 games): screening found `mixed` vs `baseline` @ P128 = `56.45% [51.17, 61.72]`, `fpu=0.075` flat (`50.20%` / `48.83%`).
+  - **3-seed `online_track18_v2` (12,288 new games @ P256/48 + 1,536 eval games):** P64 **52.73% `[49.67, 55.66]`** (`m=+1.10`, seeds `57.03 / 48.44 / 52.73`; gen-7 gates all >53%: `53.52 / 53.12 / 53.91`), P128 **49.02% `[46.09, 51.95]`** (`m=-0.25`, seeds `43.95 / 54.49 / 48.63`).
+  - **Held-out diagnosis (`diag_track18_v2`):** `v2` strongly improved value/margin calibration (Brier `0.3114 → 0.2973`, outcome CE `0.5743 → 0.5370`, margin MAE `14.45 → 14.01`), **but worsened `policy_ce` (`1.7885 → 1.8013`)** relative to both Track 15 and noise-free `high_pooled` (`1.7532`), diagnosing root Dirichlet noise smearing without KataGo policy target pruning + `P256` targets being shallower than Track 15's `P512`.
+- **Currently finishing (`confirm18`, ETA ~13:15 Vienna, auto-shutdown guarded on 96 artifacts):**
+  - Match 1 (`mixed` vs `baseline` @ P128, 256 fresh confirmation pairs): **50.20%** (`m=+1.13`) — refutes the 56.45% screening spike on fresh boards!
+  - Matches 2–5 (`mixed` & `baseline` vs `PFSP-5A` and `depth-4`, 128 pairs each @ P128) are running now; `halali-confirm18-guard` will SHA-256 verify all 96/96 artifacts and auto-stop the L4 to `0.00 CU/hr` on completion (~107 CU remaining). Track 15 extended remains incumbent.
 
 ---
 
