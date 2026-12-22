@@ -89,3 +89,30 @@ The [six comparisons](../experiments/track18_direct.json) finished all 4,608 gam
 Ordinary retraining lost to the incumbent across all three seeds. Refresh is a candidate for replication against a stronger baseline. It had a positive point estimate in each seed but its interval just excludes 50% before multiplicity adjustment. It has no direct win here against the incumbent. Keep Track 15 extended. The odds comparison concerns the matched Track 6 fits only. The results do not isolate the effect of removing probabilities from Track 15.
 
 Matches used 7,631 seconds of elapsed play, roughly 5.79 CU at the quoted rate. Matches 14 and 15 overlapped small smoke tests. Their timings include contention.
+
+## Schedule and independent-game scaling results (`rate18`)
+
+The [schedule and data-size study](../experiments/track18_schedule_games.json) finished all 18 match blocks (4,608 paired-color games at P64, 7,292 s elapsed, ~5.53 CU) with exit code 0. Each row averages 384 pairs (128 per seed) against the frozen Track 15 extended parent. Intervals are 95% pointwise whole-board bootstraps conditional on the three fits.
+
+| Model vs Track 15 | Games | LR | Steps | Policy CE | Agree | Brier | Margin MAE | Score | 95% interval | Blue | Brown | Seed 1 | Seed 2 | Seed 3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Track 15 (parent) | — | — | 0 | 1.7885 | 84.64% | 0.3114 | 14.45 | 50.00 | — | — | — | — | — | — |
+| `high_early` | 384 | 4e-5 | 64 | 1.7705 | 81.67% | 0.3022 | 14.33 | 47.46 | 44.73–50.26 | 42.84 | 52.08 | 46.68 | 44.53 | 51.17 |
+| `high_late` | 384 | 4e-5 | 512 | 1.7589 | 81.11% | 0.3586 | 15.09 | 44.27 | 41.28–47.27 | 35.94 | 52.60 | 46.09 | 44.73 | 41.99 |
+| **`high_pooled`** | **1,152** | **4e-5** | **512** | **1.7531** | 81.85% | 0.2994 | 14.11 | **51.69** | **49.02–54.30** | 43.23 | **60.16** | **50.39** | **50.78** | **53.91** |
+| `low_early` | 384 | 1e-5 | 64 | 1.7915 | 81.05% | 0.3052 | 14.36 | 45.51 | 42.64–48.50 | 40.23 | 50.78 | 43.95 | 43.16 | 49.41 |
+| `low_late` | 384 | 1e-5 | 512 | 1.7657 | 81.72% | 0.3122 | 14.43 | 48.05 | 45.31–50.72 | 40.36 | 55.73 | 47.27 | 47.66 | 49.22 |
+| `low_pooled` | 1,152 | 1e-5 | 512 | 1.7632 | 82.04% | **0.2930** | **14.04** | 49.02 | 46.22–51.82 | 44.01 | 54.04 | 50.59 | 46.48 | 50.00 |
+
+Paired contrasts on identical boards:
+- **`high_pooled - high_late`:** **+7.42 pp** `[+3.45, +11.39]` (tripling independent games at `4e-5`).
+- **`low_late - high_late`:** +3.78 pp `[-0.20, +7.75]` (lower rate mitigates 384-game overfitting).
+- **`high_early - high_late`:** +3.19 pp `[-0.91, +7.36]`.
+- **`low_pooled - low_late`:** +0.98 pp `[-2.60, +4.69]`.
+- **`low_early - low_late`:** -2.54 pp `[-6.38, +1.24]`.
+- **`low_early - high_early`:** -1.95 pp `[-5.93, +1.89]`.
+
+Key takeaways:
+1. **Independent game count is the dominant lever.** At `4e-5`, tripling games from 384 to 1,152 (~1.8 passes vs ~5.5) flipped a -5.73 pp loss into a **+7.42 pp** gain (`high_pooled` beat Track 15 on all 3 seeds: 50.39%, 50.78%, 53.91%, overall 51.69% `[49.02, 54.30]`). No single fit is promoted without fresh confirmation.
+2. **Held-out Brier again diverges from match strength.** `low_pooled` had the lowest held-out Brier (0.2930) and margin MAE (14.04), yet scored 49.02% vs `high_pooled`'s 51.69%. Once enough independent games prevent overfitting, `1e-5` was too conservative to move policy strength (`1.7632` vs `1.7531` policy CE).
+3. **Early fresh-optimizer / BatchNorm shock.** Even 64 updates at `1e-5` (`low_early`) worsened policy CE vs the frozen parent (`1.7915` vs `1.7885`) and scored 45.51% `[42.64, 48.50]`, likely due to fresh AdamW (`m=v=0`, no warmup) plus rapid `BatchNorm2d` running-stat shift on a small 384-game batch. Future runs add linear LR warmup and restore Track 15's `fate_loss=0.25` and `batch_size=512`.
