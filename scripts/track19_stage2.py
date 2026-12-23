@@ -249,7 +249,9 @@ def main():
     p.add_argument("--eta-min", type=float, default=3e-5)
     p.add_argument("--kl-anchor", type=float, default=0.01)
     p.add_argument("--window-gens", type=int, default=4)
-    p.add_argument("--anchor-frac", type=float, default=0.15)
+    p.add_argument("--anchor-frac", type=float, default=0.0)
+    p.add_argument("--gumbel-c-visit", type=float, default=16.0)
+    p.add_argument("--gumbel-c-scale", type=float, default=0.16)
     p.add_argument("--seed", type=int, default=19_200_001)
     p.add_argument("--smoke", action="store_true")
     args = p.parse_args()
@@ -287,7 +289,7 @@ def main():
     max_plies = 120 if args.smoke else 450
     max_rows = 40 if args.smoke else 150
 
-    anchor_buf = load_anchor_buffer(Path(args.anchor_data), max_rows=500 if args.smoke else 60_000, seed=args.seed)
+    anchor_buf = load_anchor_buffer(Path(args.anchor_data), max_rows=500 if args.smoke else 60_000, seed=args.seed) if args.anchor_frac > 0 else None
     if anchor_buf is not None:
         print(f"Loaded Stage-1 anchor buffer: {anchor_buf['n']} rows", flush=True)
 
@@ -338,7 +340,8 @@ def main():
         ema_model.eval()
         # Use EMA model for clean, low-variance Gumbel data collection!
         gen_search = FastBatchedChanceMCTS(
-            ema_model, device, fpu_reduction=0.15, score_weight=0.12, gumbel_m=16, gumbel_c_visit=50.0, gumbel_c_scale=1.0
+            ema_model, device, fpu_reduction=0.15, score_weight=0.12, gumbel_m=16,
+            gumbel_c_visit=args.gumbel_c_visit, gumbel_c_scale=args.gumbel_c_scale,
         )
         gen_search.puct_evaluator = make_replay_evaluator(ema_model, device, gen_search.score_weight)
 
