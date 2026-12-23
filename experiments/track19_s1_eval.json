@@ -1,0 +1,295 @@
+{
+  "checkpoint": "/content/halali-ai/checkpoints/track19_s1_med.pt",
+  "ckpt_sha256": "7982c74dcaf56731a1d8ea20dc1e21a21aa77ad6167020755c1b33e7790e9437",
+  "smoke": false,
+  "probes": {
+    "candidate": {
+      "checkpoint": "/content/halali-ai/checkpoints/track19_s1_med.pt",
+      "arch": "halaliformer_med",
+      "long_range_hunter_escape": {
+        "1": {
+          "n": 49,
+          "top1": 1.0,
+          "mass": 0.9967
+        },
+        "2": {
+          "n": 30,
+          "top1": 1.0,
+          "mass": 0.9893
+        },
+        "3": {
+          "n": 32,
+          "top1": 1.0,
+          "mass": 0.9357
+        },
+        "4": {
+          "n": 22,
+          "top1": 0.8636,
+          "mass": 0.7711
+        },
+        "5": {
+          "n": 18,
+          "top1": 0.5,
+          "mass": 0.5249
+        },
+        "6": {
+          "n": 14,
+          "top1": 0.5714,
+          "mass": 0.5338
+        }
+      },
+      "open_ray_flip_risk": {
+        "n": 60,
+        "risk_share_of_flips": 0.3073,
+        "top_flip_is_risky": 0.0
+      },
+      "long_range_hunter_capture": {
+        "1": {
+          "n": 52,
+          "top1": 1.0,
+          "mass": 0.9778
+        },
+        "2": {
+          "n": 31,
+          "top1": 1.0,
+          "mass": 0.9785
+        },
+        "3": {
+          "n": 33,
+          "top1": 1.0,
+          "mass": 0.9808
+        },
+        "4": {
+          "n": 14,
+          "top1": 1.0,
+          "mass": 0.8956
+        },
+        "5": {
+          "n": 8,
+          "top1": 1.0,
+          "mass": 0.904
+        }
+      }
+    },
+    "incumbent": {
+      "checkpoint": "/content/halali-ai/checkpoints/track15_extended.pt",
+      "arch": "hybrid_attn_se_large_probabilities",
+      "long_range_hunter_escape": {
+        "1": {
+          "n": 49,
+          "top1": 1.0,
+          "mass": 0.9997
+        },
+        "2": {
+          "n": 30,
+          "top1": 1.0,
+          "mass": 0.9676
+        },
+        "3": {
+          "n": 32,
+          "top1": 1.0,
+          "mass": 0.9051
+        },
+        "4": {
+          "n": 22,
+          "top1": 0.8182,
+          "mass": 0.4603
+        },
+        "5": {
+          "n": 18,
+          "top1": 0.7222,
+          "mass": 0.3413
+        },
+        "6": {
+          "n": 14,
+          "top1": 0.5714,
+          "mass": 0.272
+        }
+      },
+      "open_ray_flip_risk": {
+        "n": 60,
+        "risk_share_of_flips": 0.4345,
+        "top_flip_is_risky": 0.1
+      },
+      "long_range_hunter_capture": {
+        "1": {
+          "n": 52,
+          "top1": 1.0,
+          "mass": 0.9658
+        },
+        "2": {
+          "n": 31,
+          "top1": 1.0,
+          "mass": 0.9892
+        },
+        "3": {
+          "n": 33,
+          "top1": 1.0,
+          "mass": 0.9708
+        },
+        "4": {
+          "n": 14,
+          "top1": 0.1429,
+          "mass": 0.1044
+        },
+        "5": {
+          "n": 8,
+          "top1": 0.25,
+          "mass": 0.1124
+        }
+      }
+    }
+  },
+  "matches": {
+    "hf_vs_track15_p128": {
+      "seed": 199100001,
+      "pairs": 128,
+      "sims": 128,
+      "seconds": 1117.3,
+      "estimates": {
+        "overall": {
+          "score": 0.490234375,
+          "score_ci95": [
+            0.439453125,
+            0.541015625
+          ],
+          "margin": -2.203125,
+          "margin_ci95": [
+            -5.26953125,
+            0.8946289062499986
+          ]
+        },
+        "blue": {
+          "score": 0.40234375,
+          "score_ci95": [
+            0.32421875,
+            0.48046875
+          ],
+          "margin": -10.3203125,
+          "margin_ci95": [
+            -14.9611328125,
+            -5.75
+          ]
+        },
+        "brown": {
+          "score": 0.578125,
+          "score_ci95": [
+            0.5,
+            0.66015625
+          ],
+          "margin": 5.9140625,
+          "margin_ci95": [
+            1.2734375,
+            10.6484375
+          ]
+        }
+      },
+      "mean_plies": 320.5,
+      "win_margin_mean": 21.33,
+      "loss_margin_mean": -26.73,
+      "losses_le_30": 49,
+      "losses_le_50": 10,
+      "total_losses": 115
+    },
+    "hf_vs_pfsp5a_p128": {
+      "seed": 199200001,
+      "pairs": 128,
+      "sims": 128,
+      "seconds": 1035.7,
+      "estimates": {
+        "overall": {
+          "score": 0.546875,
+          "score_ci95": [
+            0.49609375,
+            0.59765625
+          ],
+          "margin": 1.23828125,
+          "margin_ci95": [
+            -1.38671875,
+            3.90234375
+          ]
+        },
+        "blue": {
+          "score": 0.4453125,
+          "score_ci95": [
+            0.36328125,
+            0.52734375
+          ],
+          "margin": -6.890625,
+          "margin_ci95": [
+            -11.703125,
+            -2.2109375
+          ]
+        },
+        "brown": {
+          "score": 0.6484375,
+          "score_ci95": [
+            0.5703125,
+            0.72265625
+          ],
+          "margin": 9.3671875,
+          "margin_ci95": [
+            5.03125,
+            13.734375
+          ]
+        }
+      },
+      "mean_plies": 382.5,
+      "win_margin_mean": 22.71,
+      "loss_margin_mean": -25.15,
+      "losses_le_30": 36,
+      "losses_le_50": 11,
+      "total_losses": 99
+    },
+    "hf_vs_d4_p128": {
+      "seed": 199300001,
+      "pairs": 128,
+      "sims": 128,
+      "seconds": 1063.4,
+      "estimates": {
+        "overall": {
+          "score": 0.60546875,
+          "score_ci95": [
+            0.546875,
+            0.6640625
+          ],
+          "margin": -1.41796875,
+          "margin_ci95": [
+            -4.89462890625,
+            1.85546875
+          ]
+        },
+        "blue": {
+          "score": 0.51953125,
+          "score_ci95": [
+            0.4375,
+            0.6015625
+          ],
+          "margin": -7.8515625,
+          "margin_ci95": [
+            -13.1408203125,
+            -2.6015625
+          ]
+        },
+        "brown": {
+          "score": 0.69140625,
+          "score_ci95": [
+            0.61328125,
+            0.765625
+          ],
+          "margin": 5.015625,
+          "margin_ci95": [
+            -0.2736328124999998,
+            10.078320312499997
+          ]
+        }
+      },
+      "mean_plies": 306.0,
+      "win_margin_mean": 19.73,
+      "loss_margin_mean": -36.33,
+      "losses_le_30": 53,
+      "losses_le_50": 22,
+      "total_losses": 92
+    }
+  }
+}

@@ -24,8 +24,8 @@ ROOT = Path(LOCAL_ROOT).resolve()
 LOCK = "/tmp/halali-study-launch.lock"
 SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 ARTIFACT = re.compile(
-    r"(checkpoints/track18_[\w.-]+\.pt|data/track18_[\w.-]+\.npz|"
-    r"experiments/track18_[\w.-]+\.json)", re.ASCII
+    r"(checkpoints/track1[89]_[\w.-]+\.pt|data/track1[89]_[\w.-]+\.npz|"
+    r"experiments/track1[89]_[\w.-]+\.json)", re.ASCII
 )
 
 # A single framed response keeps unrelated CLI output out of the manifest.

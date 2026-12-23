@@ -1,0 +1,517 @@
+{
+  "arch": "halaliformer_med",
+  "params": 5187299,
+  "epochs": 24,
+  "steps": 9528,
+  "train_rows": 203733,
+  "val_rows": 9644,
+  "best_val_pol_ce": 2.159,
+  "ckpt_sha256": "7982c74dcaf56731a1d8ea20dc1e21a21aa77ad6167020755c1b33e7790e9437",
+  "history": [
+    {
+      "epoch": 1,
+      "steps": 397,
+      "lr": 0.000476,
+      "train": {
+        "pol": 3.416,
+        "soft": 4.2338,
+        "opp": 4.4748,
+        "wdl": 0.485,
+        "score": 0.3648,
+        "stv": 0.1421,
+        "fate": 0.8181
+      },
+      "val": {
+        "val_pol_ce": 2.4387,
+        "val_brier": 0.1127,
+        "val_mae": 16.03,
+        "val_top1": 0.4054
+      },
+      "seconds": 86.8
+    },
+    {
+      "epoch": 2,
+      "steps": 794,
+      "lr": 0.000599,
+      "train": {
+        "pol": 2.3842,
+        "soft": 3.2104,
+        "opp": 3.0506,
+        "wdl": 0.4179,
+        "score": 0.3033,
+        "stv": 0.0654,
+        "fate": 0.6584
+      },
+      "val": {
+        "val_pol_ce": 2.2804,
+        "val_brier": 0.1053,
+        "val_mae": 15.37,
+        "val_top1": 0.4416
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 3,
+      "steps": 1191,
+      "lr": 0.000592,
+      "train": {
+        "pol": 2.2792,
+        "soft": 3.1092,
+        "opp": 2.8669,
+        "wdl": 0.3867,
+        "score": 0.2665,
+        "stv": 0.0491,
+        "fate": 0.6394
+      },
+      "val": {
+        "val_pol_ce": 2.2286,
+        "val_brier": 0.1055,
+        "val_mae": 15.77,
+        "val_top1": 0.4585
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 4,
+      "steps": 1588,
+      "lr": 0.00058,
+      "train": {
+        "pol": 2.218,
+        "soft": 3.0565,
+        "opp": 2.7728,
+        "wdl": 0.3608,
+        "score": 0.2214,
+        "stv": 0.0396,
+        "fate": 0.6317
+      },
+      "val": {
+        "val_pol_ce": 2.1964,
+        "val_brier": 0.109,
+        "val_mae": 16.31,
+        "val_top1": 0.4674
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 5,
+      "steps": 1985,
+      "lr": 0.000562,
+      "train": {
+        "pol": 2.1706,
+        "soft": 3.0171,
+        "opp": 2.6977,
+        "wdl": 0.3433,
+        "score": 0.1812,
+        "stv": 0.0333,
+        "fate": 0.6243
+      },
+      "val": {
+        "val_pol_ce": 2.1751,
+        "val_brier": 0.1143,
+        "val_mae": 16.51,
+        "val_top1": 0.477
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 6,
+      "steps": 2382,
+      "lr": 0.00054,
+      "train": {
+        "pol": 2.1279,
+        "soft": 2.9818,
+        "opp": 2.6307,
+        "wdl": 0.3325,
+        "score": 0.1501,
+        "stv": 0.0284,
+        "fate": 0.6179
+      },
+      "val": {
+        "val_pol_ce": 2.1628,
+        "val_brier": 0.1162,
+        "val_mae": 16.93,
+        "val_top1": 0.4819
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 7,
+      "steps": 2779,
+      "lr": 0.000514,
+      "train": {
+        "pol": 2.089,
+        "soft": 2.9494,
+        "opp": 2.571,
+        "wdl": 0.326,
+        "score": 0.1251,
+        "stv": 0.0255,
+        "fate": 0.6124
+      },
+      "val": {
+        "val_pol_ce": 2.159,
+        "val_brier": 0.1174,
+        "val_mae": 17.3,
+        "val_top1": 0.4796
+      },
+      "seconds": 86.2
+    },
+    {
+      "epoch": 8,
+      "steps": 3176,
+      "lr": 0.000484,
+      "train": {
+        "pol": 2.0454,
+        "soft": 2.9174,
+        "opp": 2.5147,
+        "wdl": 0.3211,
+        "score": 0.1055,
+        "stv": 0.0226,
+        "fate": 0.6075
+      },
+      "val": {
+        "val_pol_ce": 2.1604,
+        "val_brier": 0.1181,
+        "val_mae": 17.43,
+        "val_top1": 0.4814
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 9,
+      "steps": 3573,
+      "lr": 0.000451,
+      "train": {
+        "pol": 1.9999,
+        "soft": 2.8901,
+        "opp": 2.4609,
+        "wdl": 0.3177,
+        "score": 0.0915,
+        "stv": 0.0203,
+        "fate": 0.6034
+      },
+      "val": {
+        "val_pol_ce": 2.1733,
+        "val_brier": 0.117,
+        "val_mae": 17.41,
+        "val_top1": 0.4797
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 10,
+      "steps": 3970,
+      "lr": 0.000414,
+      "train": {
+        "pol": 1.9468,
+        "soft": 2.8631,
+        "opp": 2.4099,
+        "wdl": 0.3148,
+        "score": 0.0807,
+        "stv": 0.0187,
+        "fate": 0.5996
+      },
+      "val": {
+        "val_pol_ce": 2.1937,
+        "val_brier": 0.1183,
+        "val_mae": 17.45,
+        "val_top1": 0.4793
+      },
+      "seconds": 86.2
+    },
+    {
+      "epoch": 11,
+      "steps": 4367,
+      "lr": 0.000376,
+      "train": {
+        "pol": 1.8883,
+        "soft": 2.8374,
+        "opp": 2.3572,
+        "wdl": 0.3128,
+        "score": 0.0711,
+        "stv": 0.0172,
+        "fate": 0.5965
+      },
+      "val": {
+        "val_pol_ce": 2.224,
+        "val_brier": 0.1207,
+        "val_mae": 17.66,
+        "val_top1": 0.4812
+      },
+      "seconds": 86.2
+    },
+    {
+      "epoch": 12,
+      "steps": 4764,
+      "lr": 0.000337,
+      "train": {
+        "pol": 1.8228,
+        "soft": 2.8115,
+        "opp": 2.3074,
+        "wdl": 0.311,
+        "score": 0.0642,
+        "stv": 0.0159,
+        "fate": 0.5936
+      },
+      "val": {
+        "val_pol_ce": 2.2665,
+        "val_brier": 0.1197,
+        "val_mae": 17.7,
+        "val_top1": 0.4747
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 13,
+      "steps": 5161,
+      "lr": 0.000297,
+      "train": {
+        "pol": 1.7531,
+        "soft": 2.786,
+        "opp": 2.2492,
+        "wdl": 0.3097,
+        "score": 0.0585,
+        "stv": 0.0148,
+        "fate": 0.5909
+      },
+      "val": {
+        "val_pol_ce": 2.3143,
+        "val_brier": 0.121,
+        "val_mae": 17.68,
+        "val_top1": 0.4675
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 14,
+      "steps": 5558,
+      "lr": 0.000258,
+      "train": {
+        "pol": 1.6835,
+        "soft": 2.7607,
+        "opp": 2.1862,
+        "wdl": 0.3085,
+        "score": 0.0533,
+        "stv": 0.0138,
+        "fate": 0.5883
+      },
+      "val": {
+        "val_pol_ce": 2.3692,
+        "val_brier": 0.1196,
+        "val_mae": 17.78,
+        "val_top1": 0.4647
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 15,
+      "steps": 5955,
+      "lr": 0.000219,
+      "train": {
+        "pol": 1.6181,
+        "soft": 2.738,
+        "opp": 2.1195,
+        "wdl": 0.3076,
+        "score": 0.049,
+        "stv": 0.0131,
+        "fate": 0.586
+      },
+      "val": {
+        "val_pol_ce": 2.4261,
+        "val_brier": 0.1197,
+        "val_mae": 17.76,
+        "val_top1": 0.4589
+      },
+      "seconds": 86.2
+    },
+    {
+      "epoch": 16,
+      "steps": 6352,
+      "lr": 0.000183,
+      "train": {
+        "pol": 1.5597,
+        "soft": 2.7173,
+        "opp": 2.0434,
+        "wdl": 0.3068,
+        "score": 0.0456,
+        "stv": 0.0123,
+        "fate": 0.5839
+      },
+      "val": {
+        "val_pol_ce": 2.4704,
+        "val_brier": 0.1199,
+        "val_mae": 17.72,
+        "val_top1": 0.4533
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 17,
+      "steps": 6749,
+      "lr": 0.000149,
+      "train": {
+        "pol": 1.5111,
+        "soft": 2.6986,
+        "opp": 1.9589,
+        "wdl": 0.3062,
+        "score": 0.0425,
+        "stv": 0.0118,
+        "fate": 0.582
+      },
+      "val": {
+        "val_pol_ce": 2.5116,
+        "val_brier": 0.1199,
+        "val_mae": 17.6,
+        "val_top1": 0.45
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 18,
+      "steps": 7146,
+      "lr": 0.000117,
+      "train": {
+        "pol": 1.4705,
+        "soft": 2.6844,
+        "opp": 1.8646,
+        "wdl": 0.3057,
+        "score": 0.0398,
+        "stv": 0.0113,
+        "fate": 0.5802
+      },
+      "val": {
+        "val_pol_ce": 2.5476,
+        "val_brier": 0.1201,
+        "val_mae": 17.71,
+        "val_top1": 0.4456
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 19,
+      "steps": 7543,
+      "lr": 9e-05,
+      "train": {
+        "pol": 1.4376,
+        "soft": 2.6715,
+        "opp": 1.758,
+        "wdl": 0.3053,
+        "score": 0.0375,
+        "stv": 0.0108,
+        "fate": 0.5788
+      },
+      "val": {
+        "val_pol_ce": 2.5758,
+        "val_brier": 0.1196,
+        "val_mae": 17.76,
+        "val_top1": 0.4431
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 20,
+      "steps": 7940,
+      "lr": 6.7e-05,
+      "train": {
+        "pol": 1.4125,
+        "soft": 2.6616,
+        "opp": 1.6548,
+        "wdl": 0.305,
+        "score": 0.0357,
+        "stv": 0.0105,
+        "fate": 0.5778
+      },
+      "val": {
+        "val_pol_ce": 2.6026,
+        "val_brier": 0.1203,
+        "val_mae": 17.73,
+        "val_top1": 0.4438
+      },
+      "seconds": 86.2
+    },
+    {
+      "epoch": 21,
+      "steps": 8337,
+      "lr": 4.8e-05,
+      "train": {
+        "pol": 1.3926,
+        "soft": 2.6541,
+        "opp": 1.5599,
+        "wdl": 0.3048,
+        "score": 0.0345,
+        "stv": 0.0103,
+        "fate": 0.5771
+      },
+      "val": {
+        "val_pol_ce": 2.6273,
+        "val_brier": 0.1209,
+        "val_mae": 17.79,
+        "val_top1": 0.4417
+      },
+      "seconds": 86.1
+    },
+    {
+      "epoch": 22,
+      "steps": 8734,
+      "lr": 3.5e-05,
+      "train": {
+        "pol": 1.3784,
+        "soft": 2.6485,
+        "opp": 1.4774,
+        "wdl": 0.3046,
+        "score": 0.0336,
+        "stv": 0.0101,
+        "fate": 0.5766
+      },
+      "val": {
+        "val_pol_ce": 2.647,
+        "val_brier": 0.1205,
+        "val_mae": 17.79,
+        "val_top1": 0.4377
+      },
+      "seconds": 86.2
+    },
+    {
+      "epoch": 23,
+      "steps": 9131,
+      "lr": 2.7e-05,
+      "train": {
+        "pol": 1.3678,
+        "soft": 2.6444,
+        "opp": 1.4141,
+        "wdl": 0.3045,
+        "score": 0.0329,
+        "stv": 0.01,
+        "fate": 0.5763
+      },
+      "val": {
+        "val_pol_ce": 2.6629,
+        "val_brier": 0.1212,
+        "val_mae": 17.81,
+        "val_top1": 0.4401
+      },
+      "seconds": 86.2
+    },
+    {
+      "epoch": 24,
+      "steps": 9528,
+      "lr": 2.4e-05,
+      "train": {
+        "pol": 1.362,
+        "soft": 2.6421,
+        "opp": 1.3674,
+        "wdl": 0.3044,
+        "score": 0.0324,
+        "stv": 0.0099,
+        "fate": 0.5761
+      },
+      "val": {
+        "val_pol_ce": 2.6767,
+        "val_brier": 0.121,
+        "val_mae": 17.84,
+        "val_top1": 0.4372
+      },
+      "seconds": 86.1
+    }
+  ],
+  "total_seconds": 2077.2
+}

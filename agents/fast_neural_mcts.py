@@ -125,7 +125,11 @@ class FastBatchedChanceMCTS:
 
     @torch.no_grad()
     def _eval_array(self, obs_arr: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-        """Evaluate (M, 36, 7, 7) contiguous float32 array on GPU."""
+        """Evaluate (M, 36, 7, 7) contiguous float32 array on GPU (auto-augmenting tactical planes on CPU)."""
+        tact_mode = getattr(self.model, "tactical_mode", 0)
+        if tact_mode:
+            from models.track17 import augment
+            obs_arr = augment(obs_arr, tact_mode)
         x = torch.from_numpy(obs_arr).to(self.device, non_blocking=True)
         with torch.amp.autocast(device_type=self.device.type, enabled=self.use_amp):
             out = self.model(x)
@@ -325,7 +329,10 @@ class FastBatchedChanceMCTS:
         num_sims: int,
         rng: np.random.Generator,
         add_gumbel: bool = True,
+        *,
+        extra_candidates: Optional[List[Optional[int]]] = None,
     ) -> Tuple[List[int], List[np.ndarray], List[float]]:
+        evaluate = getattr(self, "puct_evaluator", None) or self._eval_array
         b = len(states)
         if b == 0:
             return [], [], []
@@ -334,11 +341,6 @@ class FastBatchedChanceMCTS:
             c_states, b, self.c_puct, self.fpu_reduction, self.score_weight
         )
         try:
-            use_forced = bool(add_noise and self.forced_playout_k > 0.0)
-            if use_forced:
-                if not hasattr(self.lib, "mcts_batch_set_forced_playouts"):
-                    raise RuntimeError("Recompile halali/libfast_mcts.so for forced playouts")
-                self.lib.mcts_batch_set_forced_playouts(handle, self.forced_playout_k)
             obs_buf = np.empty((b, *OBS_SHAPE), dtype=np.float32)
             ids_buf = np.empty(b, dtype=np.int32)
             forced_buf = np.full(b, -1, dtype=np.int32)
@@ -348,7 +350,7 @@ class FastBatchedChanceMCTS:
 
             n_active = int(self.lib.mcts_batch_get_root_obs(handle, fp_obs, ip_ids))
             if n_active > 0:
-                p_log, vals = self._eval_array(obs_buf[:n_active])
+                p_log, vals = evaluate(obs_buf[:n_active])
                 self.lib.mcts_batch_expand_roots(
                     handle,
                     ip_ids,
@@ -374,7 +376,18 @@ class FastBatchedChanceMCTS:
                 gumbels.append(g)
                 m = min(self.gumbel_m, n_legal, max(1, num_sims))
                 scores = g + logits.astype(np.float64)
-                candidates.append(np.argsort(-scores)[:m].tolist())
+                cands = np.argsort(-scores)[:m].tolist()
+                if extra_candidates is not None and extra_candidates[i] is not None:
+                    ext_act = int(extra_candidates[i])
+                    matches = np.where(legal == ext_act)[0]
+                    if len(matches) > 0:
+                        ext_idx = int(matches[0])
+                        if ext_idx not in cands:
+                            if len(cands) >= m and m > 1:
+                                cands[-1] = ext_idx
+                            else:
+                                cands.append(ext_idx)
+                candidates.append(cands)
 
             max_m = max((len(c) for c in candidates), default=1)
             num_phases = 0 if (max_m <= 1 or num_sims <= 0) else max(1, int(math.ceil(math.log2(max_m))))
@@ -415,7 +428,7 @@ class FastBatchedChanceMCTS:
                             forced_buf[i] = cands[c_slot % len(cands)] if cands else -1
                         m = int(self.lib.mcts_batch_select_leaves(handle, ip_forced, fp_obs, ip_ids))
                         if m > 0:
-                            lp, lv = self._eval_array(obs_buf[:m])
+                            lp, lv = evaluate(obs_buf[:m])
                             self.lib.mcts_batch_expand_and_backprop(
                                 handle,
                                 lp.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
@@ -448,7 +461,7 @@ class FastBatchedChanceMCTS:
                     break
                 m = int(self.lib.mcts_batch_select_leaves(handle, ip_forced, fp_obs, ip_ids))
                 if m > 0:
-                    lp, lv = self._eval_array(obs_buf[:m])
+                    lp, lv = evaluate(obs_buf[:m])
                     self.lib.mcts_batch_expand_and_backprop(
                         handle,
                         lp.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),

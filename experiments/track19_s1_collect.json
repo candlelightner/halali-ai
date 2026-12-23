@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "smoke": false,
+  "total_games": 2048,
+  "total_rows": 213377,
+  "arms": [
+    {
+      "arm": "d4",
+      "games": 512,
+      "rows": 46843,
+      "teacher_wr": 0.5771,
+      "wins": 294,
+      "draws": 3,
+      "losses": 215,
+      "mean_plies": 198.0,
+      "max_plies": 450,
+      "advisor_top1_rate": 0.1963,
+      "seconds": 1343.8
+    },
+    {
+      "arm": "d4v2",
+      "games": 512,
+      "rows": 47241,
+      "teacher_wr": 0.5547,
+      "wins": 282,
+      "draws": 4,
+      "losses": 226,
+      "mean_plies": 198.0,
+      "max_plies": 450,
+      "advisor_top1_rate": 0.1926,
+      "seconds": 1657.4
+    },
+    {
+      "arm": "self",
+      "games": 512,
+      "rows": 68488,
+      "teacher_wr": 0.5283,
+      "wins": 268,
+      "draws": 5,
+      "losses": 239,
+      "mean_plies": 147.1,
+      "max_plies": 450,
+      "advisor_top1_rate": null,
+      "seconds": 635.6
+    },
+    {
+      "arm": "pfsp",
+      "games": 512,
+      "rows": 50805,
+      "teacher_wr": 0.5205,
+      "wins": 260,
+      "draws": 13,
+      "losses": 239,
+      "mean_plies": 216.3,
+      "max_plies": 450,
+      "advisor_top1_rate": null,
+      "seconds": 644.3
+    }
+  ],
+  "seconds": 4283.2,
+  "data_sha256": "5c7a1d7952188c7add05edab4f4e092104ae8c0a9d759bd4dea9d2c5bf154ccd"
+}

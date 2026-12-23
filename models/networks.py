@@ -424,6 +424,15 @@ def build_model(arch: str = "se_resnet_small", **kwargs) -> nn.Module:
         )
         model.arch_name = arch
         return model
+    if arch in ("halaliformer_base", "halaliformer_med", "halaliformer_large", "halaliformer_base_notact"):
+        from models.halaliformer import HalaliFormer
+        cfgs = {
+            "halaliformer_base": dict(dim=192, num_layers=8, num_heads=8, ffn_hidden=512, policy_dim=64, value_hidden=256, use_tactical_planes=True),
+            "halaliformer_base_notact": dict(dim=192, num_layers=8, num_heads=8, ffn_hidden=512, policy_dim=64, value_hidden=256, use_tactical_planes=False),
+            "halaliformer_med": dict(dim=224, num_layers=8, num_heads=8, ffn_hidden=576, policy_dim=64, value_hidden=256, use_tactical_planes=True),
+            "halaliformer_large": dict(dim=256, num_layers=10, num_heads=8, ffn_hidden=672, policy_dim=64, value_hidden=256, use_tactical_planes=True),
+        }
+        return HalaliFormer(arch_name=arch, **cfgs[arch], **kwargs)
     if arch not in presets:
         raise ValueError(f"Unknown arch '{arch}'. Available: {sorted(presets.keys())}")
     return presets[arch]()
