@@ -1,14 +1,14 @@
 # Halali AI experiment handoff
 
-## Live Status — 23 December 2026, 00:31 Vienna
+## Live Status — 23 December 2026, 05:32 Vienna
 
-Agy is running `v4rep0` on a fresh `halali-study` L4 (~94.44 CU remaining at 2.73 CU/hr; reserve >= 23.81 CU; ~70.6 CU usable). Local `/` has 4.2 GB free; `checkpoints/` and `data/` are cleanly bind-mounted onto `/mnt/storage/halali-ai/` (34 GB free).
+**Track 18 concluded; L4 cleanly released.** Colab reports **zero active assignments, 0.00 CU/hour, and 82.84 CU remaining** (**59.03 CU** usable above the `23.81 CU` reserve). All **24/24** `v3` + `v4` artifacts matched remote SHA-256 digests before automatic guard shutdown (`halali-v4rep0-guard`). Local `/` has 4.1 GB free; `checkpoints/` and `data/` are persistently bind-mounted onto `/mnt/storage/halali-ai/` (**34 GB free**).
 
-- **`v3rep0` finished with exit code 0** (all 12/12 artifacts SHA-256 verified locally; [docs/TRACK18_RESULTS.md](docs/TRACK18_RESULTS.md)):
-  - 4,096 new games @ `P512/64` with KataGo forced playouts (`k=2.0`) + policy target pruning + `alpha=-10.83`.
-  - Final fresh arena vs Track 15 extended (`baseline`): **P64 = 50.98% `[45.70, 56.05]`**, **P128 = 51.56% `[46.29, 56.64]`** (`m=+0.62`; all 4 periodic P64 gates >50%: `54.3 / 53.1 / 50.4 / 59.8%`).
-  - Held-out Brier (`0.2996`) and margin MAE (`14.01`) beat Track 15, but root noise + forced playouts on Halali's near-tied flips caused a monotonic policy-flattening loop (`ho_ce 1.815 → 1.899`, `agree 83.0% → 79.9%`).
-- **Currently running (`v4rep0`, ETA ~04:30 Vienna):** Identical `P512/64` run (4,096 games) with **zero root Dirichlet noise (`dirichlet_eps=0`, `forced_playout_k=0`) + `policy_prune_eps=0.02`** + live `--eval-holdout`. Guard `halali-v4rep0-guard` (`L4-track18-20261223-v4rep0`, 24 artifacts covering `v3_0` + `v4_0`) is active. If `v4rep0` improves both `ho_ce` and `ho_brier` and beats Track 15 at P128, extend on this live L4 to 8,192–12,288+ independent games. Track 15 extended remains incumbent.
+- **`v3rep0` and `v4rep0` both finished with exit code 0** (4,096 P512/64 games each; published in [docs/TRACK18_RESULTS.md](docs/TRACK18_RESULTS.md)):
+  - `v3_0` (Dirichlet `0.14` + KataGo FP `k=2.0`, no `eps`): P64 **50.98% `[45.70, 56.05]`**, P128 **51.56% `[46.29, 56.64]`** (`m=+0.62`, `ho_brier=0.2996`), policy flattened (`train pi 2.23 → 2.41`).
+  - `v4_0` (zero Dirichlet, `prune=0.02`): P64 **53.71% `[48.63, 58.79]`** (`m=+2.12`), P128 **51.37% `[46.09, 56.45]`** (`m=+1.90`, `ho_brier=0.2983`), policy sharpened/collapsed (`train pi 1.82 → 1.55`, `ho_agree 82.3% → 79.4%`).
+  - Track 15 extended remains incumbent (60.16% vs `PFSP-5A`, 61.72% vs `depth-4` at P128, though losing `-1.86` margin to `depth-4`).
+- **Deep research complete ([docs/PLATEAU_RESEARCH.md](docs/PLATEAU_RESEARCH.md)):** Maps the exact Track 19 breakout roadmap (~46–50 CU planned inside the 59 CU usable budget), starting with zero-training **Chinese Dark Chess exact `fd==0` ≤10-ply endgame Alpha-Beta solver + MCTS leaf grafting (~2.5 CU)**, **variance-scaled `c_puct` + Implicit Minimax Backups (~2.5 CU)**, **Gumbel Chance-Node AlphaZero (`completedQ`, fixing latent line 330 bug in `agents/fast_neural_mcts.py`) + EMA/SWA + BN recalibration (~10.5 CU)**, **KataGo multi-horizon value + soft policy (`T=4`) + opponent-reply heads + zero-sum `draw_contempt=0.0` (~9.5 CU)**, **8 explicit tactical planes + 20% PFSP league (~10.5 CU)**, and **Rao-Blackwellized Privileged Value Critic ("Halali Oracle Guiding", 100% public student, ~10.5 CU)**.
 
 ---
 

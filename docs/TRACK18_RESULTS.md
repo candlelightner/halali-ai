@@ -207,3 +207,15 @@ To test raising self-play search depth to `P512/64` alongside KataGo forced play
   - **P128:** **51.56% `[46.29, 56.64]`** (Blue 45.70%, Brown 57.42%, margin +0.62) — first online run positive at both P64 and P128, though CIs still span 50%.
 
 Follow-up (`v4rep0`, running now): identical `P512/64` setup with **zero root Dirichlet noise (`dirichlet_eps=0.0`, `forced_playout_k=0.0`)** and **`policy_prune_eps=0.02`** to eliminate the policy-flattening loop while relying on Halali's natural random deals, 15% random openings, and temperature for trajectory diversity. Track 15 extended remains incumbent.
+
+## Noise-free P512/64 self-play (`v4rep0`) and Track 18 plateau synthesis
+
+`online_track18_v2.py --tag v4` ran 8 generations × 512 games (**4,096 new independent games** @ `P512/64`, `dirichlet_eps=0.0`, `forced_playout_k=0.0`, `policy_prune_eps=0.02`, otherwise identical to `v3rep0`; [report](../experiments/track18_v4_0.json), [arena](../experiments/track18_v4_games.json)). All 24 artifacts (`v3_0` + `v4_0`) matched remote SHA-256 digests before automatic L4 shutdown (`0 active assignments`, `0.00 CU/hr`, `82.84 CU` remaining; `59.03 CU` usable above the `23.81 CU` reserve).
+
+- **Held-out trajectory (gen 0 → gen 7):** Eliminating root noise immediately dropped `ho_ce` below Track 15 (`1.7885 → 1.7562` on gen 1) and improved `ho_brier` (`0.3197 → 0.2983`) and `ho_mae` (`14.75 → 14.24`). However, without root noise, `policy_prune_eps=0.02` triggered the **mirror-image policy-sharpening collapse**: `train pi` plunged monotonically every generation (`1.8233 → 1.5515`), `ho_agree` dropped `82.25% → 79.37%`, and `ho_ce` drifted back up to `1.7888`.
+- **Periodic P64 tuning gates (64 pairs each vs Track 15):** gen 1 **46.48%** (`m=-2.20`), gen 3 **44.14%** (`m=-0.85`), gen 5 **47.66%** (`m=+0.55`), gen 7 **51.17%** (`m=+1.04`).
+- **Final fresh arena (128 pairs each vs Track 15 extended, equal `baseline` search):**
+  - **P64:** **53.71% `[48.63, 58.79]`** (Blue 46.88%, Brown 60.55%, margin **+2.12** `[-0.32, +4.60]`).
+  - **P128:** **51.37% `[46.09, 56.45]`** (Blue 42.97%, Brown 59.77%, margin **+1.90** `[-0.93, +4.62]`).
+
+**Track 18 synthesis:** Both `v3_0` (flattening, P128 **51.56%**) and `v4_0` (sharpening, P128 **51.37%**, P64 **53.71%**) confirmed that vanilla PUCT fine-tuning of the 176-channel Track 15 extended checkpoint plateaus at roughly **~51.4%–51.6%** at P128 (~+10 Elo) even with 4,096 P512/64 games and substantially improved Brier (~0.298). Track 15 extended remains incumbent. See [PLATEAU_RESEARCH.md](PLATEAU_RESEARCH.md) for the full cross-game literature analysis (Chinese Dark Chess / Banqi, Xiangqi, Suphx, DeepNash, KataGo, Gumbel AlphaZero) and the ranked Track 19 roadmap within the remaining ~59 CU budget.

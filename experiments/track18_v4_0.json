@@ -1,0 +1,948 @@
+{
+  "config": {
+    "version": 2,
+    "tag": "v4",
+    "smoke": false,
+    "parent_sha256": "7b16e28c91fe1d2e728ec5a52ebc2cdcce2c82f881bb1a113fbcb7542bd6172c",
+    "generations": 8,
+    "games_per_gen": 512,
+    "active_games": 224,
+    "full_sims": 512,
+    "fast_sims": 64,
+    "full_prob": 0.45,
+    "dirichlet_eps": 0.0,
+    "dirichlet_alpha": 0.3,
+    "forced_playout_k": 0.0,
+    "rand_open_prob": 0.15,
+    "rand_open_min": 4,
+    "rand_open_max": 8,
+    "policy_prune_eps": 0.02,
+    "temp_drop_ply": 12,
+    "temp_early": 0.6,
+    "temp_late": 0.1,
+    "chance_mode": "baseline",
+    "fpu": 0.15,
+    "c_puct": 1.5,
+    "score_weight": 0.08,
+    "min_ply": 6,
+    "cap_per_game": 256,
+    "game_weight_mode": "inv_sqrt",
+    "draw_contempt": 0.25,
+    "value_mode": "blend",
+    "value_blend": 0.25,
+    "td_lambda": 0.7,
+    "fate_loss_weight": 0.25,
+    "batch_size": 512,
+    "updates_per_gen": 256,
+    "capacity": 220000,
+    "recency_frac": 0.35,
+    "refresh_npz": "",
+    "refresh_sha256": "",
+    "refresh_frac": 0.0,
+    "lr": 2.5e-05,
+    "lr_min": 5e-06,
+    "warmup_steps": 32,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.5,
+    "eval_every": 2,
+    "eval_pairs": 64,
+    "eval_sims": 64,
+    "eval_holdout": true,
+    "replay_device": "cpu",
+    "exclusions_enabled": true,
+    "seed": 114000001
+  },
+  "rep": 0,
+  "excluded_ref_positions": 23876,
+  "refresh_rows": 0,
+  "refresh_excluded": 0,
+  "history": [
+    {
+      "generation": 0,
+      "gen_seed": 114000001,
+      "new_games": 512,
+      "window": 53726,
+      "batch_split": {
+        "new": 512,
+        "old": 0,
+        "refresh": 0
+      },
+      "lr": 2.4396926207859088e-05,
+      "losses": {
+        "pi": 1.8233,
+        "wdl": 0.32305,
+        "vb": 0.10393,
+        "sc": 0.14377,
+        "fate": 0.62851,
+        "total": 2.37311
+      },
+      "collection": {
+        "rep": 0,
+        "gen": 0,
+        "gen_seed": 114000001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 130796,
+        "full_roots": 60326,
+        "fast_roots": 70470,
+        "full_steps": 837,
+        "fast_steps": 1038,
+        "eligible_roots": 59023,
+        "retained_rows": 53726,
+        "retain_rate": 0.9103,
+        "dups_removed": 0,
+        "excluded_rows": 0,
+        "capped_games": 38,
+        "truncated_games": 0,
+        "rand_open_games": 73,
+        "blue_wr": 0.3594,
+        "brown_wr": 0.627,
+        "draw_r": 0.0137,
+        "mean_plies": 256.32,
+        "max_plies": 1607,
+        "mean_active": 69.76,
+        "td_min": -0.9987775683403015,
+        "td_max": 0.9987775683403015,
+        "root_min": -0.9988324046134949,
+        "root_max": 0.9987255930900574,
+        "collection_seconds": 1867.128
+      },
+      "holdout": {
+        "policy_ce": 1.757615367571513,
+        "agreement": 0.822485605875651,
+        "brier": 0.31969476739565533,
+        "outcome_ce": 0.6223441461722056,
+        "margin_mae_points": 14.751237869262695,
+        "root_mse": 0.060214308400948845,
+        "per_rep": [
+          {
+            "policy_ce": 1.7509865760803223,
+            "agreement": 0.809621274471283,
+            "brier": 0.30743351578712463,
+            "outcome_ce": 0.512164831161499,
+            "margin_mae_points": 14.872114181518555,
+            "root_mse": 0.06597211211919785
+          },
+          {
+            "policy_ce": 1.7190603017807007,
+            "agreement": 0.8265102505683899,
+            "brier": 0.4070214033126831,
+            "outcome_ce": 0.8685425519943237,
+            "margin_mae_points": 15.161067962646484,
+            "root_mse": 0.06730064749717712
+          },
+          {
+            "policy_ce": 1.8027992248535156,
+            "agreement": 0.8313252925872803,
+            "brier": 0.2446293830871582,
+            "outcome_ce": 0.48632505536079407,
+            "margin_mae_points": 14.220531463623047,
+            "root_mse": 0.04737016558647156
+          }
+        ]
+      },
+      "periodic_eval": null,
+      "training_seconds": 19.852,
+      "seconds": 1893.65,
+      "archive_sha256": "ea2fa2e34b96579be4769133d6f7dd1b370fff596ac68e2728004eb373246b30",
+      "model_sha256": "3682632102802c72aca0acc09a815ee3d5e504d409e6cc82c2d90a6d3f840d52"
+    },
+    {
+      "generation": 1,
+      "gen_seed": 114001001,
+      "new_games": 1024,
+      "window": 101987,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 2.2330518718298266e-05,
+      "losses": {
+        "pi": 1.77351,
+        "wdl": 0.32261,
+        "vb": 0.09592,
+        "sc": 0.12974,
+        "fate": 0.63034,
+        "total": 2.31161
+      },
+      "collection": {
+        "rep": 0,
+        "gen": 1,
+        "gen_seed": 114001001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 118316,
+        "full_roots": 53516,
+        "fast_roots": 64800,
+        "full_steps": 664,
+        "fast_steps": 813,
+        "eligible_roots": 52274,
+        "retained_rows": 48261,
+        "retain_rate": 0.9232,
+        "dups_removed": 0,
+        "excluded_rows": 0,
+        "capped_games": 31,
+        "truncated_games": 0,
+        "rand_open_games": 77,
+        "blue_wr": 0.457,
+        "brown_wr": 0.5156,
+        "draw_r": 0.0273,
+        "mean_plies": 231.99,
+        "max_plies": 1389,
+        "mean_active": 80.11,
+        "td_min": -0.9994434118270874,
+        "td_max": 0.9994484186172485,
+        "root_min": -0.9994367957115173,
+        "root_max": 0.999431848526001,
+        "collection_seconds": 1603.49
+      },
+      "holdout": {
+        "policy_ce": 1.7562347650527954,
+        "agreement": 0.8181423743565878,
+        "brier": 0.3218111495176951,
+        "outcome_ce": 0.6140521864096323,
+        "margin_mae_points": 14.548476854960123,
+        "root_mse": 0.06890687470634778,
+        "per_rep": [
+          {
+            "policy_ce": 1.7498297691345215,
+            "agreement": 0.8088536262512207,
+            "brier": 0.31041255593299866,
+            "outcome_ce": 0.5177562832832336,
+            "margin_mae_points": 14.737323760986328,
+            "root_mse": 0.07960981130599976
+          },
+          {
+            "policy_ce": 1.7177242040634155,
+            "agreement": 0.819770336151123,
+            "brier": 0.40499258041381836,
+            "outcome_ce": 0.8305808901786804,
+            "margin_mae_points": 14.803277969360352,
+            "root_mse": 0.07297634333372116
+          },
+          {
+            "policy_ce": 1.8011503219604492,
+            "agreement": 0.8258031606674194,
+            "brier": 0.2500283122062683,
+            "outcome_ce": 0.49381938576698303,
+            "margin_mae_points": 14.104828834533691,
+            "root_mse": 0.054134469479322433
+          }
+        ]
+      },
+      "periodic_eval": {
+        "seed": 24001001,
+        "pairs": 64,
+        "sims": 64,
+        "seconds": 396.489,
+        "overall": {
+          "score": 0.46484375,
+          "score_ci95": [
+            0.39453125,
+            0.53515625
+          ],
+          "margin": -2.203125,
+          "margin_ci95": [
+            -5.7890625,
+            1.2189453124999972
+          ]
+        },
+        "blue": {
+          "score": 0.3203125,
+          "score_ci95": [
+            0.2109375,
+            0.4296875
+          ],
+          "margin": -11.34375,
+          "margin_ci95": [
+            -17.531640625,
+            -5.015625
+          ]
+        },
+        "brown": {
+          "score": 0.609375,
+          "score_ci95": [
+            0.4921875,
+            0.71875
+          ],
+          "margin": 6.9375,
+          "margin_ci95": [
+            0.9375,
+            12.734375
+          ]
+        }
+      },
+      "training_seconds": 19.531,
+      "seconds": 2025.853,
+      "archive_sha256": "d94f5b02c1c5aaeb9e31dc5b18342f766f2693273615896fb66d2779351ece0a",
+      "model_sha256": "93c4f3c796f4e059621cd6179c8dcead5cdf2af094b8220c93074544800d6334"
+    },
+    {
+      "generation": 2,
+      "gen_seed": 114002001,
+      "new_games": 1536,
+      "window": 157591,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 1.9112871031306116e-05,
+      "losses": {
+        "pi": 1.7422,
+        "wdl": 0.36213,
+        "vb": 0.10164,
+        "sc": 0.12565,
+        "fate": 0.62922,
+        "total": 2.31302
+      },
+      "collection": {
+        "rep": 0,
+        "gen": 2,
+        "gen_seed": 114002001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 125706,
+        "full_roots": 61726,
+        "fast_roots": 63980,
+        "full_steps": 699,
+        "fast_steps": 807,
+        "eligible_roots": 60679,
+        "retained_rows": 55604,
+        "retain_rate": 0.9164,
+        "dups_removed": 0,
+        "excluded_rows": 0,
+        "capped_games": 38,
+        "truncated_games": 0,
+        "rand_open_games": 75,
+        "blue_wr": 0.4141,
+        "brown_wr": 0.543,
+        "draw_r": 0.043,
+        "mean_plies": 246.37,
+        "max_plies": 1471,
+        "mean_active": 83.47,
+        "td_min": -0.9987722635269165,
+        "td_max": 0.9987775683403015,
+        "root_min": -0.9987980723381042,
+        "root_max": 0.9987598061561584,
+        "collection_seconds": 1792.668
+      },
+      "holdout": {
+        "policy_ce": 1.7581162452697754,
+        "agreement": 0.8103459477424622,
+        "brier": 0.31272080540657043,
+        "outcome_ce": 0.5712984104951223,
+        "margin_mae_points": 14.478266398111979,
+        "root_mse": 0.06307838732997577,
+        "per_rep": [
+          {
+            "policy_ce": 1.7524694204330444,
+            "agreement": 0.8039917945861816,
+            "brier": 0.29681670665740967,
+            "outcome_ce": 0.49168479442596436,
+            "margin_mae_points": 14.785654067993164,
+            "root_mse": 0.07454833388328552
+          },
+          {
+            "policy_ce": 1.7189656496047974,
+            "agreement": 0.8112830519676208,
+            "brier": 0.3899582028388977,
+            "outcome_ce": 0.753545343875885,
+            "margin_mae_points": 14.486248016357422,
+            "root_mse": 0.06377637386322021
+          },
+          {
+            "policy_ce": 1.8029136657714844,
+            "agreement": 0.815762996673584,
+            "brier": 0.25138750672340393,
+            "outcome_ce": 0.46866509318351746,
+            "margin_mae_points": 14.162897109985352,
+            "root_mse": 0.050910454243421555
+          }
+        ]
+      },
+      "periodic_eval": null,
+      "training_seconds": 19.492,
+      "seconds": 1819.11,
+      "archive_sha256": "1764a5f934c4bcb4f369d692b1ffb0aa5deac0e17731166f752158df6fe58fc0",
+      "model_sha256": "84aca7a01b5f423786a651c33827717a792536a9eed65ab4cc41ce167bd24ee8"
+    },
+    {
+      "generation": 3,
+      "gen_seed": 114003001,
+      "new_games": 2048,
+      "window": 208809,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 1.5249306917380729e-05,
+      "losses": {
+        "pi": 1.69052,
+        "wdl": 0.34702,
+        "vb": 0.10074,
+        "sc": 0.12869,
+        "fate": 0.63118,
+        "total": 2.25072
+      },
+      "collection": {
+        "rep": 0,
+        "gen": 3,
+        "gen_seed": 114003001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 126268,
+        "full_roots": 55941,
+        "fast_roots": 70327,
+        "full_steps": 763,
+        "fast_steps": 938,
+        "eligible_roots": 55041,
+        "retained_rows": 51218,
+        "retain_rate": 0.9305,
+        "dups_removed": 0,
+        "excluded_rows": 0,
+        "capped_games": 24,
+        "truncated_games": 0,
+        "rand_open_games": 68,
+        "blue_wr": 0.3789,
+        "brown_wr": 0.6035,
+        "draw_r": 0.0176,
+        "mean_plies": 247.43,
+        "max_plies": 1701,
+        "mean_active": 74.23,
+        "td_min": -0.9993268251419067,
+        "td_max": 0.9993268251419067,
+        "root_min": -0.9993173480033875,
+        "root_max": 0.9993268251419067,
+        "collection_seconds": 1739.939
+      },
+      "holdout": {
+        "policy_ce": 1.7623661359151204,
+        "agreement": 0.8053720593452454,
+        "brier": 0.3101260264714559,
+        "outcome_ce": 0.5854303737481436,
+        "margin_mae_points": 14.380106925964355,
+        "root_mse": 0.05906687304377556,
+        "per_rep": [
+          {
+            "policy_ce": 1.7569993734359741,
+            "agreement": 0.7970829010009766,
+            "brier": 0.2899155616760254,
+            "outcome_ce": 0.48787355422973633,
+            "margin_mae_points": 14.644084930419922,
+            "root_mse": 0.07017793506383896
+          },
+          {
+            "policy_ce": 1.7222963571548462,
+            "agreement": 0.8077883124351501,
+            "brier": 0.3838593661785126,
+            "outcome_ce": 0.7709478735923767,
+            "margin_mae_points": 14.282798767089844,
+            "root_mse": 0.05698748677968979
+          },
+          {
+            "policy_ce": 1.807802677154541,
+            "agreement": 0.8112449645996094,
+            "brier": 0.2566031515598297,
+            "outcome_ce": 0.4974696934223175,
+            "margin_mae_points": 14.2134370803833,
+            "root_mse": 0.05003519728779793
+          }
+        ]
+      },
+      "periodic_eval": {
+        "seed": 24003001,
+        "pairs": 64,
+        "sims": 64,
+        "seconds": 282.581,
+        "overall": {
+          "score": 0.44140625,
+          "score_ci95": [
+            0.37109375,
+            0.5118164062499986
+          ],
+          "margin": -0.8515625,
+          "margin_ci95": [
+            -4.6720703125,
+            2.9375
+          ]
+        },
+        "blue": {
+          "score": 0.4140625,
+          "score_ci95": [
+            0.296875,
+            0.53125
+          ],
+          "margin": -2.453125,
+          "margin_ci95": [
+            -8.484765625,
+            3.40625
+          ]
+        },
+        "brown": {
+          "score": 0.46875,
+          "score_ci95": [
+            0.3515625,
+            0.5859375
+          ],
+          "margin": 0.75,
+          "margin_ci95": [
+            -6.03125,
+            7.890625
+          ]
+        }
+      },
+      "training_seconds": 19.588,
+      "seconds": 2049.012,
+      "archive_sha256": "915a914023fea456ce78c50567fc6dae87621207d62aeaadd53689531517f949",
+      "model_sha256": "0724b2c50a82d3f9ca1c18da6b9c927ad04cc1f2e21a2d4a9dcefc7e129d05e1"
+    },
+    {
+      "generation": 4,
+      "gen_seed": 114004001,
+      "new_games": 2560,
+      "window": 220000,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 1.1346589756336051e-05,
+      "losses": {
+        "pi": 1.65697,
+        "wdl": 0.36708,
+        "vb": 0.10516,
+        "sc": 0.12368,
+        "fate": 0.62509,
+        "total": 2.23184
+      },
+      "collection": {
+        "rep": 0,
+        "gen": 4,
+        "gen_seed": 114004001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 118719,
+        "full_roots": 50253,
+        "fast_roots": 68466,
+        "full_steps": 1138,
+        "fast_steps": 1395,
+        "eligible_roots": 49001,
+        "retained_rows": 45477,
+        "retain_rate": 0.9281,
+        "dups_removed": 0,
+        "excluded_rows": 0,
+        "capped_games": 27,
+        "truncated_games": 0,
+        "rand_open_games": 76,
+        "blue_wr": 0.3789,
+        "brown_wr": 0.5996,
+        "draw_r": 0.0215,
+        "mean_plies": 232.74,
+        "max_plies": 2533,
+        "mean_active": 46.87,
+        "td_min": -0.9985201954841614,
+        "td_max": 0.9985795021057129,
+        "root_min": -0.9987179040908813,
+        "root_max": 0.9986628293991089,
+        "collection_seconds": 1896.221
+      },
+      "holdout": {
+        "policy_ce": 1.7680863936742146,
+        "agreement": 0.8007460832595825,
+        "brier": 0.30509985486666363,
+        "outcome_ce": 0.5654607812563578,
+        "margin_mae_points": 14.242916107177734,
+        "root_mse": 0.04979621494809786,
+        "per_rep": [
+          {
+            "policy_ce": 1.763217568397522,
+            "agreement": 0.7924769520759583,
+            "brier": 0.2847740650177002,
+            "outcome_ce": 0.4734918177127838,
+            "margin_mae_points": 14.572218894958496,
+            "root_mse": 0.05927736312150955
+          },
+          {
+            "policy_ce": 1.7275991439819336,
+            "agreement": 0.8050424456596375,
+            "brier": 0.37706488370895386,
+            "outcome_ce": 0.7394554018974304,
+            "margin_mae_points": 14.1411771774292,
+            "root_mse": 0.0485253781080246
+          },
+          {
+            "policy_ce": 1.8134424686431885,
+            "agreement": 0.8047188520431519,
+            "brier": 0.2534606158733368,
+            "outcome_ce": 0.48343512415885925,
+            "margin_mae_points": 14.015352249145508,
+            "root_mse": 0.041585903614759445
+          }
+        ]
+      },
+      "periodic_eval": null,
+      "training_seconds": 19.346,
+      "seconds": 1921.786,
+      "archive_sha256": "9840a12b721e5ca3b53a0232bfd9187a57fde15df7c27c7105324e631af0e55a",
+      "model_sha256": "33b2cd2a1150e12e04fd71c956776a33521ba10eb7583959b7a2b9071ef44d1e"
+    },
+    {
+      "generation": 5,
+      "gen_seed": 114005001,
+      "new_games": 3072,
+      "window": 220000,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 8.017631819139274e-06,
+      "losses": {
+        "pi": 1.6165,
+        "wdl": 0.38106,
+        "vb": 0.10849,
+        "sc": 0.12524,
+        "fate": 0.62578,
+        "total": 2.2055
+      },
+      "collection": {
+        "rep": 0,
+        "gen": 5,
+        "gen_seed": 114005001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 120413,
+        "full_roots": 54227,
+        "fast_roots": 66186,
+        "full_steps": 758,
+        "fast_steps": 946,
+        "eligible_roots": 53139,
+        "retained_rows": 49696,
+        "retain_rate": 0.9352,
+        "dups_removed": 0,
+        "excluded_rows": 0,
+        "capped_games": 30,
+        "truncated_games": 0,
+        "rand_open_games": 67,
+        "blue_wr": 0.4082,
+        "brown_wr": 0.5645,
+        "draw_r": 0.0273,
+        "mean_plies": 235.96,
+        "max_plies": 1418,
+        "mean_active": 70.66,
+        "td_min": -0.999168872833252,
+        "td_max": 0.9990297555923462,
+        "root_min": -0.9990189671516418,
+        "root_max": 0.9988413453102112,
+        "collection_seconds": 1676.779
+      },
+      "holdout": {
+        "policy_ce": 1.775442083676656,
+        "agreement": 0.7979014913241068,
+        "brier": 0.3011293311913808,
+        "outcome_ce": 0.5430459876855215,
+        "margin_mae_points": 14.318002382914225,
+        "root_mse": 0.04408436641097069,
+        "per_rep": [
+          {
+            "policy_ce": 1.7702513933181763,
+            "agreement": 0.7911975383758545,
+            "brier": 0.280390202999115,
+            "outcome_ce": 0.4636307954788208,
+            "margin_mae_points": 14.663722038269043,
+            "root_mse": 0.05480523779988289
+          },
+          {
+            "policy_ce": 1.7349128723144531,
+            "agreement": 0.8005491495132446,
+            "brier": 0.37241312861442566,
+            "outcome_ce": 0.6991452574729919,
+            "margin_mae_points": 14.16468334197998,
+            "root_mse": 0.04044010862708092
+          },
+          {
+            "policy_ce": 1.8211619853973389,
+            "agreement": 0.8019577860832214,
+            "brier": 0.2505846619606018,
+            "outcome_ce": 0.4663619101047516,
+            "margin_mae_points": 14.125601768493652,
+            "root_mse": 0.03700775280594826
+          }
+        ]
+      },
+      "periodic_eval": {
+        "seed": 24005001,
+        "pairs": 64,
+        "sims": 64,
+        "seconds": 362.925,
+        "overall": {
+          "score": 0.4765625,
+          "score_ci95": [
+            0.40234375,
+            0.55078125
+          ],
+          "margin": 0.546875,
+          "margin_ci95": [
+            -2.9689453125,
+            4.062695312499997
+          ]
+        },
+        "blue": {
+          "score": 0.34375,
+          "score_ci95": [
+            0.234375,
+            0.4609375
+          ],
+          "margin": -5.46875,
+          "margin_ci95": [
+            -11.625390625,
+            0.828125
+          ]
+        },
+        "brown": {
+          "score": 0.609375,
+          "score_ci95": [
+            0.4921875,
+            0.7265625
+          ],
+          "margin": 6.5625,
+          "margin_ci95": [
+            0.6089843750000004,
+            12.625390624999994
+          ]
+        }
+      },
+      "training_seconds": 19.365,
+      "seconds": 2065.972,
+      "archive_sha256": "6dd0445d3993e4c384ada3be832ed0043e847cbf65dcda131fca96fd208049a5",
+      "model_sha256": "35ec66457db8cd859e533884ebe2966c50a40a4d6d3b028a2a09e9f76018184e"
+    },
+    {
+      "generation": 6,
+      "gen_seed": 114006001,
+      "new_games": 3584,
+      "window": 220000,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 5.7852378812959234e-06,
+      "losses": {
+        "pi": 1.5793,
+        "wdl": 0.38774,
+        "vb": 0.10999,
+        "sc": 0.12895,
+        "fate": 0.63038,
+        "total": 2.17755
+      },
+      "collection": {
+        "rep": 0,
+        "gen": 6,
+        "gen_seed": 114006001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 120943,
+        "full_roots": 50344,
+        "fast_roots": 70599,
+        "full_steps": 814,
+        "fast_steps": 1119,
+        "eligible_roots": 49349,
+        "retained_rows": 45716,
+        "retain_rate": 0.9264,
+        "dups_removed": 0,
+        "excluded_rows": 1,
+        "capped_games": 21,
+        "truncated_games": 0,
+        "rand_open_games": 82,
+        "blue_wr": 0.3633,
+        "brown_wr": 0.6016,
+        "draw_r": 0.0352,
+        "mean_plies": 237.19,
+        "max_plies": 1827,
+        "mean_active": 62.57,
+        "td_min": -0.9981831908226013,
+        "td_max": 0.9979274272918701,
+        "root_min": -0.9981831908226013,
+        "root_max": 0.9977073669433594,
+        "collection_seconds": 1651.885
+      },
+      "holdout": {
+        "policy_ce": 1.7810791333516438,
+        "agreement": 0.7952219645182291,
+        "brier": 0.2995811303456624,
+        "outcome_ce": 0.5401856402556101,
+        "margin_mae_points": 14.355079650878906,
+        "root_mse": 0.039889042576154075,
+        "per_rep": [
+          {
+            "policy_ce": 1.7762764692306519,
+            "agreement": 0.7899181246757507,
+            "brier": 0.27928173542022705,
+            "outcome_ce": 0.4643523395061493,
+            "margin_mae_points": 14.637574195861816,
+            "root_mse": 0.05201146751642227
+          },
+          {
+            "policy_ce": 1.7400528192520142,
+            "agreement": 0.7973040342330933,
+            "brier": 0.368723601102829,
+            "outcome_ce": 0.6916796565055847,
+            "margin_mae_points": 14.223604202270508,
+            "root_mse": 0.03522127866744995
+          },
+          {
+            "policy_ce": 1.8269081115722656,
+            "agreement": 0.7984437346458435,
+            "brier": 0.2507380545139313,
+            "outcome_ce": 0.46452492475509644,
+            "margin_mae_points": 14.204060554504395,
+            "root_mse": 0.032434381544589996
+          }
+        ]
+      },
+      "periodic_eval": null,
+      "training_seconds": 19.473,
+      "seconds": 1677.643,
+      "archive_sha256": "8965fbb44d9272937cd3a6fc938433cb82267235d63cf5814f91360552860dc5",
+      "model_sha256": "3cc47725928694cf8759836d2b146b849dcc008c93be48986de94cd2cdc41220"
+    },
+    {
+      "generation": 7,
+      "gen_seed": 114007001,
+      "new_games": 4096,
+      "window": 220000,
+      "batch_split": {
+        "new": 179,
+        "old": 333,
+        "refresh": 0
+      },
+      "lr": 5e-06,
+      "losses": {
+        "pi": 1.55152,
+        "wdl": 0.38489,
+        "vb": 0.11536,
+        "sc": 0.1274,
+        "fate": 0.62614,
+        "total": 2.14889
+      },
+      "collection": {
+        "rep": 0,
+        "gen": 7,
+        "gen_seed": 114007001,
+        "games": 512,
+        "games_sampled": 512,
+        "searched_roots": 120977,
+        "full_roots": 52844,
+        "fast_roots": 68133,
+        "full_steps": 711,
+        "fast_steps": 910,
+        "eligible_roots": 51322,
+        "retained_rows": 49001,
+        "retain_rate": 0.9548,
+        "dups_removed": 0,
+        "excluded_rows": 0,
+        "capped_games": 25,
+        "truncated_games": 0,
+        "rand_open_games": 56,
+        "blue_wr": 0.4355,
+        "brown_wr": 0.5469,
+        "draw_r": 0.0176,
+        "mean_plies": 236.92,
+        "max_plies": 1621,
+        "mean_active": 74.63,
+        "td_min": -0.9986047148704529,
+        "td_max": 0.9986047148704529,
+        "root_min": -0.9986047148704529,
+        "root_max": 0.9984433054924011,
+        "collection_seconds": 1644.007
+      },
+      "holdout": {
+        "policy_ce": 1.7887589534123738,
+        "agreement": 0.7937145630518595,
+        "brier": 0.29828980565071106,
+        "outcome_ce": 0.5390090346336365,
+        "margin_mae_points": 14.243366559346518,
+        "root_mse": 0.03841966763138771,
+        "per_rep": [
+          {
+            "policy_ce": 1.7842034101486206,
+            "agreement": 0.7899181246757507,
+            "brier": 0.2740146815776825,
+            "outcome_ce": 0.45326685905456543,
+            "margin_mae_points": 14.493794441223145,
+            "root_mse": 0.048695262521505356
+          },
+          {
+            "policy_ce": 1.747094750404358,
+            "agreement": 0.7980529069900513,
+            "brier": 0.368054062128067,
+            "outcome_ce": 0.6932043433189392,
+            "margin_mae_points": 14.07115364074707,
+            "root_mse": 0.03423423320055008
+          },
+          {
+            "policy_ce": 1.834978699684143,
+            "agreement": 0.7931726574897766,
+            "brier": 0.25280067324638367,
+            "outcome_ce": 0.4705559015274048,
+            "margin_mae_points": 14.165151596069336,
+            "root_mse": 0.0323295071721077
+          }
+        ]
+      },
+      "periodic_eval": {
+        "seed": 24007001,
+        "pairs": 64,
+        "sims": 64,
+        "seconds": 259.299,
+        "overall": {
+          "score": 0.51171875,
+          "score_ci95": [
+            0.44921875,
+            0.578125
+          ],
+          "margin": 1.0390625,
+          "margin_ci95": [
+            -2.4689453125,
+            4.445507812499997
+          ]
+        },
+        "blue": {
+          "score": 0.40625,
+          "score_ci95": [
+            0.296875,
+            0.515625
+          ],
+          "margin": -3.25,
+          "margin_ci95": [
+            -8.844140625,
+            2.1878906249999943
+          ]
+        },
+        "brown": {
+          "score": 0.6171875,
+          "score_ci95": [
+            0.5,
+            0.7265625
+          ],
+          "margin": 5.328125,
+          "margin_ci95": [
+            -1.1097656249999996,
+            11.5625
+          ]
+        }
+      },
+      "training_seconds": 19.762,
+      "seconds": 1930.032,
+      "archive_sha256": "f7f1a0c06692dd8b4aa2babf3c62ba62889cb1e896b6dda1cb300bfc80399e80",
+      "model_sha256": "1e2b38ddfdf96139aca8e564ec6ab02e6225f54ad58d2bc3b14d67d2b66de210"
+    }
+  ],
+  "sha256": "1e2b38ddfdf96139aca8e564ec6ab02e6225f54ad58d2bc3b14d67d2b66de210",
+  "resume_sha256": "5980113506b1869b08b7c54accb40dc09a9509eb3d08fd6876baea3201256423",
+  "complete": true
+}
