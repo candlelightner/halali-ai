@@ -70,6 +70,31 @@ def load_search_lib(so_path: str = _DEFAULT_SEARCH_SO) -> ctypes.CDLL:
     ]
     lib.halali_expecti_ab_batch.restype = None
 
+    if hasattr(lib, "halali_expecti_ab_pro_search"):
+        lib.halali_expecti_ab_pro_search.argtypes = [
+            state_ptr,
+            ctypes.c_int32,
+            ctypes.c_int32,
+            ctypes.c_int32,
+            ctypes.c_int32,
+            ctypes.c_int32,
+            ctypes.c_uint64,
+        ]
+        lib.halali_expecti_ab_pro_search.restype = ctypes.c_int32
+
+        lib.halali_expecti_ab_pro_batch.argtypes = [
+            state_ptr,
+            ctypes.c_int32,
+            ctypes.c_int32,
+            ctypes.c_int32,
+            ctypes.c_int32,
+            ctypes.c_int32,
+            ctypes.c_int32,
+            ctypes.c_uint64,
+            ctypes.POINTER(ctypes.c_int32),
+        ]
+        lib.halali_expecti_ab_pro_batch.restype = None
+
     lib.halali_chance_mcts_search.argtypes = [
         state_ptr,
         ctypes.c_int32,
@@ -156,6 +181,71 @@ class ExpectiAlphaBetaAgent(Agent):
             ctypes.c_int32(self.depth),
             ctypes.c_int32(self.max_flips_root),
             ctypes.c_int32(self.eval_mode),
+            ctypes.c_uint64(seed),
+            actions_out.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+        )
+        res = [int(a) for a in actions_out]
+        if any(a < 0 for a in res):
+            raise RuntimeError(f"{self.name} failed to find a legal action in batch")
+        return res
+
+
+class ExpectiAlphaBetaProAgent(Agent):
+    """Upgraded Expecti-AB: Iterative Deepening + PVS + Star1 Chance Cutoffs + Quiescence + Exact d10 Endgame."""
+
+    def __init__(
+        self,
+        depth: int = 5,
+        max_flips_root: int = 6,
+        eval_mode: int = 1,
+        q_depth: int = 4,
+        node_limit: int = 250_000,
+        name: Optional[str] = None,
+    ) -> None:
+        self.depth = int(depth)
+        self.max_flips_root = int(max_flips_root)
+        self.eval_mode = int(eval_mode)
+        self.q_depth = int(q_depth)
+        self.node_limit = int(node_limit)
+        self.name = name or f"ExpectiAB-Pro-d{self.depth}-q{self.q_depth}-v{self.eval_mode}"
+        self._lib = load_search_lib()
+
+    def select_action(self, state: FastHalaliEngine, rng: np.random.Generator) -> int:
+        seed = int(rng.integers(1, 2**63))
+        action = int(
+            self._lib.halali_expecti_ab_pro_search(
+                state._ptr,
+                ctypes.c_int32(self.depth),
+                ctypes.c_int32(self.max_flips_root),
+                ctypes.c_int32(self.eval_mode),
+                ctypes.c_int32(self.q_depth),
+                ctypes.c_int32(self.node_limit),
+                ctypes.c_uint64(seed),
+            )
+        )
+        if action < 0:
+            raise RuntimeError(f"{self.name} failed to find a legal action")
+        return action
+
+    def select_batch(self, states: List[FastHalaliEngine], rng: np.random.Generator) -> List[int]:
+        b = len(states)
+        if b == 0:
+            return []
+        if b == 1:
+            return [self.select_action(states[0], rng)]
+        c_states = (CHalaliState * b)()
+        for i, s in enumerate(states):
+            c_states[i] = s._state
+        actions_out = np.empty(b, dtype=np.int32)
+        seed = int(rng.integers(1, 2**63))
+        self._lib.halali_expecti_ab_pro_batch(
+            c_states,
+            ctypes.c_int32(b),
+            ctypes.c_int32(self.depth),
+            ctypes.c_int32(self.max_flips_root),
+            ctypes.c_int32(self.eval_mode),
+            ctypes.c_int32(self.q_depth),
+            ctypes.c_int32(self.node_limit),
             ctypes.c_uint64(seed),
             actions_out.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
         )

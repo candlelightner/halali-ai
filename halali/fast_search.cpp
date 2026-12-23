@@ -1442,6 +1442,254 @@ float expecti_negamax(
 }
 
 // ============================================================================
+// 1b. ExpectiAB-Pro: Capture/Exit Quiescence + Star1 Chance Cutoffs + PVS
+//     + Iterative Deepening + Exact d10 Endgame Extension (separate from d4!)
+// ============================================================================
+
+constexpr float PRO_STAR_L = -10200.0f;
+constexpr float PRO_STAR_U = 10200.0f;
+
+float quiesce_ab(
+    const HalaliState& s,
+    int q_rem,
+    float alpha,
+    float beta,
+    SearchCtx& ctx,
+    int64_t& nodes_left
+) {
+    if (nodes_left > 0) --nodes_left;
+    const float stand_pat = evaluate_state_with_mode(s, s.current_player, ctx.eval_mode);
+    if (s.done || q_rem <= 0 || nodes_left <= 0) {
+        return stand_pat;
+    }
+    if (stand_pat >= beta) return stand_pat;
+    if (stand_pat > alpha) alpha = stand_pat;
+
+    int32_t raw[ACTION_SPACE_SIZE];
+    const int n = get_legal_actions(s, raw);
+    ScoredAction tacts[256];
+    int n_tact = 0;
+
+    for (int i = 0; i < n; ++i) {
+        const int32_t act = raw[i];
+        if (act < NUM_SQUARES) continue;  // no flips in quiescence
+        const int plane = act / NUM_SQUARES;
+        const int sq = act % NUM_SQUARES;
+        const int idx = plane - 1;
+        const int dir = idx / 7;
+        const int dist = (idx % 7) + 1;
+        const int nr = (sq / BOARD_SIZE) + DR[dir] * dist;
+        const int nc = (sq % BOARD_SIZE) + DC[dir] * dist;
+        const uint8_t tile = s.board[sq];
+        int oscore = 0;
+        if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) {
+            oscore = 2000 + TILE_POINTS[tile] * 20;
+        } else {
+            const uint8_t target = s.board[nr * BOARD_SIZE + nc];
+            if (target == EMPTY || TILE_POINTS[target] < 5) continue;  // major captures (>=5pt) & exits only!
+            oscore = 1000 + TILE_POINTS[target] * 20 - TILE_POINTS[tile];
+        }
+        if (n_tact < 256) tacts[n_tact++] = {act, oscore};
+    }
+
+    if (n_tact == 0) return stand_pat;
+    if (n_tact > 1) {
+        std::sort(tacts, tacts + n_tact, [](const ScoredAction& a, const ScoredAction& b) {
+            return a.order_score > b.order_score;
+        });
+    }
+
+    float best = stand_pat;
+    for (int i = 0; i < n_tact; ++i) {
+        if (nodes_left <= 0) break;
+        HalaliState child = s;
+        apply_step(child, tacts[i].action);
+        const float val = (child.current_player == s.current_player)
+                              ? quiesce_ab(child, q_rem - 1, alpha, beta, ctx, nodes_left)
+                              : -quiesce_ab(child, q_rem - 1, -beta, -alpha, ctx, nodes_left);
+        if (val > best) best = val;
+        if (val > alpha) alpha = val;
+        if (alpha >= beta) return best;
+    }
+    return best;
+}
+
+inline int max_flips_for_depth_pro(int rem_depth, int root_depth, int max_flips_root) {
+    if (rem_depth == root_depth) return max_flips_root;
+    if (root_depth >= 5) {
+        if (rem_depth >= 4) return 2;
+        if (rem_depth == 3) return 1;
+        return 0;  // deterministic moves get full d5..d6 + quiescence without nested flip blowup
+    }
+    return max_flips_for_depth(rem_depth, root_depth, max_flips_root);
+}
+
+float expecti_negamax_pro(
+    const HalaliState& s,
+    int depth,
+    int ply,
+    int root_depth,
+    int max_flips_root,
+    int q_depth,
+    float alpha,
+    float beta,
+    SearchCtx& ctx,
+    int64_t& nodes_left
+) {
+    if (nodes_left > 0) --nodes_left;
+    if (s.done) {
+        return evaluate_state_with_mode(s, s.current_player, ctx.eval_mode);
+    }
+    if (depth <= 0 || nodes_left <= 0) {
+        if (q_depth > 0 && nodes_left > 0) {
+            return quiesce_ab(s, q_depth, alpha, beta, ctx, nodes_left);
+        }
+        return evaluate_state_with_mode(s, s.current_player, ctx.eval_mode);
+    }
+
+    const float orig_alpha = alpha;
+    const uint64_t key = compute_zobrist(s);
+    TTEntry& tte = ctx.tt[key & TT_MASK];
+    int32_t tt_move = -1;
+    if (tte.gen == ctx.gen && tte.key == key) {
+        tt_move = tte.best_action;
+        if (tte.depth >= depth) {
+            if (tte.flag == TT_EXACT) return tte.value;
+            if (tte.flag == TT_LOWER && tte.value > alpha) alpha = tte.value;
+            else if (tte.flag == TT_UPPER && tte.value < beta) beta = tte.value;
+            if (alpha >= beta) return tte.value;
+        }
+    }
+
+    ScoredAction moves[512];
+    ScoredAction flips[NUM_SQUARES];
+    int n_moves = 0;
+    int n_flips = 0;
+    const int mf = max_flips_for_depth_pro(depth, root_depth, max_flips_root);
+    const int32_t k0 = (ply < MAX_SEARCH_PLY) ? ctx.killers[ply][0] : -1;
+    const int32_t k1 = (ply < MAX_SEARCH_PLY) ? ctx.killers[ply][1] : -1;
+    build_ordered_actions_fast(s, mf, ctx.eval_mode, tt_move, k0, k1, moves, n_moves, flips, n_flips);
+
+    if (n_moves == 0 && n_flips == 0) {
+        return evaluate_state_with_mode(s, s.current_player, ctx.eval_mode);
+    }
+
+    float best = -1e18f;
+    int32_t best_act = -1;
+
+    // 1. Deterministic moves/exits with PVS (zero-window scout after first move)
+    for (int i = 0; i < n_moves; ++i) {
+        if (nodes_left <= 0) break;
+        const int32_t act = moves[i].action;
+        HalaliState child = s;
+        apply_step(child, act);
+        float val;
+        if (child.current_player == s.current_player) {
+            val = expecti_negamax_pro(child, depth - 1, ply + 1, root_depth, max_flips_root, q_depth, alpha, beta, ctx, nodes_left);
+        } else if (i == 0 || depth <= 2) {
+            val = -expecti_negamax_pro(child, depth - 1, ply + 1, root_depth, max_flips_root, q_depth, -beta, -alpha, ctx, nodes_left);
+        } else {
+            // PVS zero-window scout
+            val = -expecti_negamax_pro(child, depth - 1, ply + 1, root_depth, max_flips_root, q_depth, -alpha - 1e-3f, -alpha, ctx, nodes_left);
+            if (val > alpha && val < beta && nodes_left > 0) {
+                val = -expecti_negamax_pro(child, depth - 1, ply + 1, root_depth, max_flips_root, q_depth, -beta, -alpha, ctx, nodes_left);
+            }
+        }
+        if (val > best) {
+            best = val;
+            best_act = act;
+        }
+        if (val > alpha) alpha = val;
+        if (alpha >= beta) {
+            ctx.add_killer(ply, act);
+            if (nodes_left > 0 && (tte.gen != ctx.gen || tte.key != key || depth >= tte.depth)) {
+                tte.key = key;
+                tte.value = best;
+                tte.best_action = static_cast<int16_t>(best_act);
+                tte.depth = static_cast<int8_t>(depth);
+                tte.flag = TT_LOWER;
+                tte.gen = ctx.gen;
+            }
+            return best;
+        }
+    }
+
+    // 2. Flip actions -> Exact Chance Nodes with Star1 bounds + chance LMR
+    if (n_flips > 0 && nodes_left > 0) {
+        uint8_t tiles[10];
+        float probs[10];
+        const int n_out = get_flip_outcomes(s, tiles, probs);
+        // Sort outcomes by descending probability so Star1 bounds tighten fastest
+        int order[10];
+        for (int k = 0; k < n_out; ++k) order[k] = k;
+        std::sort(order, order + n_out, [&probs](int a, int b) { return probs[a] > probs[b]; });
+
+        const int flip_child_depth = depth - 1;
+        for (int i = 0; i < n_flips; ++i) {
+            if (nodes_left <= 0) break;
+            const int32_t act = flips[i].action;
+            float acc = 0.0f;
+            float rem_p = 1.0f;
+            bool pruned = false;
+            for (int oi = 0; oi < n_out; ++oi) {
+                const int k = order[oi];
+                const float pk = probs[k];
+                rem_p = std::max(0.0f, rem_p - pk);
+
+                const float a_k = std::max(PRO_STAR_L, (alpha - acc - rem_p * PRO_STAR_U) / pk);
+                const float b_k = std::min(PRO_STAR_U, (beta - acc - rem_p * PRO_STAR_L) / pk);
+
+                HalaliState child = s;
+                apply_flip_transition(child, act, tiles[k]);
+                const float cval = expecti_negamax_pro(
+                    child, flip_child_depth, ply + 1, root_depth, max_flips_root, q_depth, -b_k, -a_k, ctx, nodes_left
+                );
+                acc += pk * (-cval);
+
+                if (acc + rem_p * PRO_STAR_U <= alpha) {
+                    acc = acc + rem_p * PRO_STAR_U;
+                    pruned = true;
+                    break;
+                }
+                if (acc + rem_p * PRO_STAR_L >= beta) {
+                    acc = acc + rem_p * PRO_STAR_L;
+                    pruned = true;
+                    break;
+                }
+            }
+            (void)pruned;
+            if (acc > best) {
+                best = acc;
+                best_act = act;
+            }
+            if (acc > alpha) alpha = acc;
+            if (alpha >= beta) {
+                if (nodes_left > 0 && (tte.gen != ctx.gen || tte.key != key || depth >= tte.depth)) {
+                    tte.key = key;
+                    tte.value = best;
+                    tte.best_action = static_cast<int16_t>(best_act);
+                    tte.depth = static_cast<int8_t>(depth);
+                    tte.flag = TT_LOWER;
+                    tte.gen = ctx.gen;
+                }
+                return best;
+            }
+        }
+    }
+
+    if (nodes_left > 0 && (tte.gen != ctx.gen || tte.key != key || depth >= tte.depth)) {
+        tte.key = key;
+        tte.value = best;
+        tte.best_action = static_cast<int16_t>(best_act);
+        tte.depth = static_cast<int8_t>(depth);
+        tte.flag = (best <= orig_alpha) ? TT_UPPER : TT_EXACT;
+        tte.gen = ctx.gen;
+    }
+
+    return best;
+}
+
+// ============================================================================
 // 2. MCTS Shared Helpers & Rollout Policy (Zero-Cheating!)
 // ============================================================================
 
@@ -1980,6 +2228,154 @@ int32_t halali_det_mcts_search(
         }
     }
     return best_action;
+}
+
+// 4. ExpectiAB-Pro: Iterative Deepening + PVS + Star1 Chance Pruning + Quiescence + Exact d10 Endgame.
+int32_t halali_expecti_ab_pro_search(
+    const HalaliState* root_state,
+    int32_t depth,
+    int32_t max_flips_root,
+    int32_t eval_mode,
+    int32_t q_depth,
+    int32_t node_limit,
+    uint64_t seed
+) {
+    HalaliState clean = *root_state;
+    clean.belief_mode = 1;
+    std::memset(clean.hidden_board, EMPTY, NUM_SQUARES);
+
+    t_ab_ctx.begin_search(eval_mode);
+
+    int32_t eff_depth = depth;
+    if (clean.face_down_count == 0 && clean.endgame_plies_left > 0) {
+        eff_depth = std::min<int32_t>(ENDGAME_TOTAL_PLIES, static_cast<int32_t>(clean.endgame_plies_left));
+    }
+    int64_t nodes_left = (node_limit > 0) ? static_cast<int64_t>(node_limit) : 2000000LL;
+
+    ScoredAction moves[512];
+    ScoredAction flips[NUM_SQUARES];
+    int n_moves = 0;
+    int n_flips = 0;
+    build_ordered_actions_fast(clean, max_flips_root, eval_mode, -1, -1, -1, moves, n_moves, flips, n_flips);
+    const int32_t fallback = (n_moves > 0) ? moves[0].action : ((n_flips > 0) ? flips[0].action : -1);
+    if (fallback < 0) return -1;
+    if (n_moves + n_flips == 1) return fallback;
+
+    int32_t best_overall = fallback;
+    uint64_t rng = seed ? seed : 0x9e3779b97f4a7c15ULL;
+
+    // Use Iterative Deepening only on deterministic endgames (fd == 0); in stochastic midgame,
+    // search directly at eff_depth to avoid redundant chance-node passes.
+    const int start_d = (clean.face_down_count == 0 && eff_depth >= 3) ? 2 : eff_depth;
+    for (int d = start_d; d <= eff_depth; ++d) {
+        if (nodes_left <= 0) break;
+        const int32_t prev_best = (d > start_d) ? best_overall : -1;
+        build_ordered_actions_fast(clean, max_flips_root, eval_mode, prev_best, -1, -1, moves, n_moves, flips, n_flips);
+
+        float alpha = -1e18f;
+        const float beta = 1e18f;
+        float best_val = -1e18f;
+        std::vector<int32_t> best_actions;
+        bool aborted = false;
+
+        for (int i = 0; i < n_moves; ++i) {
+            if (nodes_left <= 0) { aborted = true; break; }
+            const int32_t act = moves[i].action;
+            HalaliState child = clean;
+            apply_step(child, act);
+            float val;
+            if (child.current_player == clean.current_player) {
+                val = expecti_negamax_pro(child, d - 1, 1, d, max_flips_root, q_depth, alpha, beta, t_ab_ctx, nodes_left);
+            } else if (i == 0 || d <= 2) {
+                val = -expecti_negamax_pro(child, d - 1, 1, d, max_flips_root, q_depth, -beta, -alpha, t_ab_ctx, nodes_left);
+            } else {
+                val = -expecti_negamax_pro(child, d - 1, 1, d, max_flips_root, q_depth, -alpha - 1e-3f, -alpha, t_ab_ctx, nodes_left);
+                if (val > alpha && val < beta && nodes_left > 0) {
+                    val = -expecti_negamax_pro(child, d - 1, 1, d, max_flips_root, q_depth, -beta, -alpha, t_ab_ctx, nodes_left);
+                }
+            }
+            if (nodes_left <= 0 && i > 0) { aborted = true; break; }
+            if (val > best_val + 1e-4f) {
+                best_val = val;
+                best_actions = {act};
+            } else if (std::abs(val - best_val) <= 1e-4f) {
+                best_actions.push_back(act);
+            }
+            if (val > alpha) alpha = val;
+        }
+
+        if (!aborted && n_flips > 0) {
+            uint8_t tiles[10];
+            float probs[10];
+            const int n_out = get_flip_outcomes(clean, tiles, probs);
+            int order[10];
+            for (int k = 0; k < n_out; ++k) order[k] = k;
+            std::sort(order, order + n_out, [&probs](int a, int b) { return probs[a] > probs[b]; });
+
+            // At root, top 3 flips get full depth-1, remaining flips get depth-2 if d>=5
+            for (int i = 0; i < n_flips; ++i) {
+                if (nodes_left <= 0) { aborted = true; break; }
+                const int32_t act = flips[i].action;
+                const int f_depth = d - 1;
+                float acc = 0.0f;
+                float rem_p = 1.0f;
+                for (int oi = 0; oi < n_out; ++oi) {
+                    const int k = order[oi];
+                    const float pk = probs[k];
+                    rem_p = std::max(0.0f, rem_p - pk);
+                    const float a_k = std::max(PRO_STAR_L, (alpha - acc - rem_p * PRO_STAR_U) / pk);
+                    const float b_k = std::min(PRO_STAR_U, (beta - acc - rem_p * PRO_STAR_L) / pk);
+                    HalaliState child = clean;
+                    apply_flip_transition(child, act, tiles[k]);
+                    const float cval = expecti_negamax_pro(
+                        child, f_depth, 1, d, max_flips_root, q_depth, -b_k, -a_k, t_ab_ctx, nodes_left
+                    );
+                    acc += pk * (-cval);
+                    if (acc + rem_p * PRO_STAR_U <= alpha) {
+                        acc = acc + rem_p * PRO_STAR_U;
+                        break;
+                    }
+                    if (nodes_left <= 0) { aborted = true; break; }
+                }
+                if (aborted) break;
+                if (acc > best_val + 1e-4f) {
+                    best_val = acc;
+                    best_actions = {act};
+                } else if (std::abs(acc - best_val) <= 1e-4f) {
+                    best_actions.push_back(act);
+                }
+                if (acc > alpha) alpha = acc;
+            }
+        }
+
+        if (!aborted && !best_actions.empty()) {
+            best_overall = best_actions[next_u64(rng) % best_actions.size()];
+        }
+    }
+    return best_overall;
+}
+
+void halali_expecti_ab_pro_batch(
+    const HalaliState* states,
+    int32_t batch_size,
+    int32_t depth,
+    int32_t max_flips_root,
+    int32_t eval_mode,
+    int32_t q_depth,
+    int32_t node_limit,
+    uint64_t seed,
+    int32_t* actions_out
+) {
+    const uint64_t base_seed = seed ? seed : 0x9e3779b97f4a7c15ULL;
+#ifdef _OPENMP
+    #pragma omp parallel for schedule(dynamic) if (batch_size >= 4)
+#endif
+    for (int32_t i = 0; i < batch_size; ++i) {
+        const uint64_t s_i = base_seed ^ (static_cast<uint64_t>(i + 1) * 0xbf58476d1ce4e5b9ULL);
+        actions_out[i] = halali_expecti_ab_pro_search(
+            &states[i], depth, max_flips_root, eval_mode, q_depth, node_limit, s_i
+        );
+    }
 }
 
 }  // extern "C"
