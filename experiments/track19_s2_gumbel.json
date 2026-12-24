@@ -1,0 +1,1086 @@
+{
+  "run_name": "track19_s2_gumbel",
+  "arch": "halaliformer_med",
+  "init_ckpt": "/content/halali-ai/checkpoints/track19_s1_med.pt",
+  "gens_completed": 12,
+  "total_games": 6144,
+  "ckpt_sha256": "6f12c46d2af0c85d5c4511d6d536b9059979d3a1f4554fa0244cccd9ea8bc69b",
+  "best_ckpt_sha256": "7296ab7b88f6e34c24367d123e338c5c4542579e81dc9914b3ec0dac4ad26536",
+  "history": [
+    {
+      "gen": 0,
+      "new_games": 512,
+      "total_games": 512,
+      "gen_rows": 57889,
+      "gen_pi_ent": 1.8718,
+      "lr": 0.000148,
+      "losses": {
+        "pol": 2.0683,
+        "soft": 3.1574,
+        "opp": 2.6003,
+        "wdl": 0.3702,
+        "score": 0.1559,
+        "stv": 0.0325,
+        "fate": 0.6091,
+        "kl": 0.0393
+      },
+      "arms": [
+        {
+          "arm": "self",
+          "games": 307,
+          "rows": 40089,
+          "teacher_wr": 0.4837,
+          "wins": 146,
+          "draws": 5,
+          "losses": 156,
+          "mean_plies": 143.8,
+          "max_plies": 311,
+          "advisor_top1_rate": null,
+          "seconds": 872.2
+        },
+        {
+          "arm": "d4",
+          "games": 77,
+          "rows": 6390,
+          "teacher_wr": 0.3831,
+          "wins": 29,
+          "draws": 1,
+          "losses": 47,
+          "mean_plies": 180.4,
+          "max_plies": 450,
+          "advisor_top1_rate": 0.2231,
+          "seconds": 382.6
+        },
+        {
+          "arm": "d4v2",
+          "games": 51,
+          "rows": 4765,
+          "teacher_wr": 0.4216,
+          "wins": 21,
+          "draws": 1,
+          "losses": 29,
+          "mean_plies": 201.5,
+          "max_plies": 450,
+          "advisor_top1_rate": 0.197,
+          "seconds": 344.0
+        },
+        {
+          "arm": "league_t15",
+          "games": 77,
+          "rows": 6645,
+          "teacher_wr": 0.3247,
+          "wins": 24,
+          "draws": 2,
+          "losses": 51,
+          "mean_plies": 176.4,
+          "max_plies": 381,
+          "advisor_top1_rate": null,
+          "seconds": 290.6
+        }
+      ],
+      "gate": null,
+      "probe_summary": null,
+      "seconds": 2022.9
+    },
+    {
+      "gen": 1,
+      "new_games": 512,
+      "total_games": 1024,
+      "gen_rows": 59454,
+      "gen_pi_ent": 1.773,
+      "lr": 0.000142,
+      "losses": {
+        "pol": 2.0807,
+        "soft": 3.1532,
+        "opp": 2.5514,
+        "wdl": 0.3578,
+        "score": 0.1303,
+        "stv": 0.0284,
+        "fate": 0.6088,
+        "kl": 0.0245
+      },
+      "arms": [
+        {
+          "arm": "self",
+          "games": 307,
+          "rows": 40737,
+          "teacher_wr": 0.4984,
+          "wins": 150,
+          "draws": 6,
+          "losses": 151,
+          "mean_plies": 145.5,
+          "max_plies": 298,
+          "advisor_top1_rate": null,
+          "seconds": 887.8
+        },
+        {
+          "arm": "d4",
+          "games": 77,
+          "rows": 6862,
+          "teacher_wr": 0.4156,
+          "wins": 32,
+          "draws": 0,
+          "losses": 45,
+          "mean_plies": 199.1,
+          "max_plies": 450,
+          "advisor_top1_rate": 0.206,
+          "seconds": 405.5
+        },
+        {
+          "arm": "d4v2",
+          "games": 51,
+          "rows": 4760,
+          "teacher_wr": 0.4314,
+          "wins": 21,
+          "draws": 2,
+          "losses": 28,
+          "mean_plies": 202.0,
+          "max_plies": 450,
+          "advisor_top1_rate": 0.2183,
+          "seconds": 322.2
+        },
+        {
+          "arm": "league_pfsp",
+          "games": 77,
+          "rows": 7095,
+          "teacher_wr": 0.3377,
+          "wins": 26,
+          "draws": 0,
+          "losses": 51,
+          "mean_plies": 193.3,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 286.0
+        }
+      ],
+      "gate": {
+        "vs_track15": {
+          "score": 0.4727,
+          "ci95": [
+            0.4023,
+            0.543
+          ],
+          "margin": -0.28,
+          "blow50": 3,
+          "losses": 62,
+          "mean_plies": 293.2
+        },
+        "vs_d4": {
+          "score": 0.5977,
+          "ci95": [
+            0.5195,
+            0.6719
+          ],
+          "margin": -2.79,
+          "blow50": 12,
+          "losses": 50,
+          "mean_plies": 305.3
+        }
+      },
+      "probe_summary": {
+        "esc_d4": 0.8398,
+        "esc_d5": 0.4974,
+        "shoot_d4": 0.9365,
+        "shoot_d5": 0.9481,
+        "flip_risk": 0.3419
+      },
+      "seconds": 3368.5
+    },
+    {
+      "gen": 2,
+      "new_games": 512,
+      "total_games": 1536,
+      "gen_rows": 57577,
+      "gen_pi_ent": 1.8968,
+      "lr": 0.000132,
+      "losses": {
+        "pol": 2.0989,
+        "soft": 3.151,
+        "opp": 2.5602,
+        "wdl": 0.3523,
+        "score": 0.1364,
+        "stv": 0.0299,
+        "fate": 0.6076,
+        "kl": 0.0213
+      },
+      "arms": [
+        {
+          "arm": "self",
+          "games": 307,
+          "rows": 40282,
+          "teacher_wr": 0.4772,
+          "wins": 145,
+          "draws": 3,
+          "losses": 159,
+          "mean_plies": 143.5,
+          "max_plies": 387,
+          "advisor_top1_rate": null,
+          "seconds": 858.7
+        },
+        {
+          "arm": "d4",
+          "games": 77,
+          "rows": 7166,
+          "teacher_wr": 0.4481,
+          "wins": 34,
+          "draws": 1,
+          "losses": 42,
+          "mean_plies": 201.6,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 307.5
+        },
+        {
+          "arm": "d4v2",
+          "games": 51,
+          "rows": 4252,
+          "teacher_wr": 0.4902,
+          "wins": 25,
+          "draws": 0,
+          "losses": 26,
+          "mean_plies": 174.3,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 230.5
+        },
+        {
+          "arm": "league_past",
+          "games": 77,
+          "rows": 5877,
+          "teacher_wr": 0.2597,
+          "wins": 20,
+          "draws": 0,
+          "losses": 57,
+          "mean_plies": 156.7,
+          "max_plies": 407,
+          "advisor_top1_rate": null,
+          "seconds": 316.1
+        }
+      ],
+      "gate": null,
+      "probe_summary": null,
+      "seconds": 1847.4
+    },
+    {
+      "gen": 3,
+      "new_games": 512,
+      "total_games": 2048,
+      "gen_rows": 56753,
+      "gen_pi_ent": 1.8383,
+      "lr": 0.00012,
+      "losses": {
+        "pol": 2.1032,
+        "soft": 3.1418,
+        "opp": 2.5674,
+        "wdl": 0.3529,
+        "score": 0.1423,
+        "stv": 0.03,
+        "fate": 0.6074,
+        "kl": 0.0189
+      },
+      "arms": [
+        {
+          "arm": "self",
+          "games": 307,
+          "rows": 40015,
+          "teacher_wr": 0.5179,
+          "wins": 157,
+          "draws": 4,
+          "losses": 146,
+          "mean_plies": 141.5,
+          "max_plies": 300,
+          "advisor_top1_rate": null,
+          "seconds": 862.1
+        },
+        {
+          "arm": "d4",
+          "games": 77,
+          "rows": 6646,
+          "teacher_wr": 0.3636,
+          "wins": 27,
+          "draws": 2,
+          "losses": 48,
+          "mean_plies": 182.5,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 287.9
+        },
+        {
+          "arm": "d4v2",
+          "games": 51,
+          "rows": 3955,
+          "teacher_wr": 0.451,
+          "wins": 23,
+          "draws": 0,
+          "losses": 28,
+          "mean_plies": 165.1,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 259.5
+        },
+        {
+          "arm": "league_t15",
+          "games": 77,
+          "rows": 6137,
+          "teacher_wr": 0.2727,
+          "wins": 20,
+          "draws": 2,
+          "losses": 55,
+          "mean_plies": 162.7,
+          "max_plies": 409,
+          "advisor_top1_rate": null,
+          "seconds": 270.6
+        }
+      ],
+      "gate": {
+        "vs_track15": {
+          "score": 0.5195,
+          "ci95": [
+            0.4414,
+            0.5977
+          ],
+          "margin": 6.3,
+          "blow50": 3,
+          "losses": 58,
+          "mean_plies": 287.4
+        },
+        "vs_d4": {
+          "score": 0.668,
+          "ci95": [
+            0.5898,
+            0.7422
+          ],
+          "margin": 2.73,
+          "blow50": 10,
+          "losses": 40,
+          "mean_plies": 291.2
+        }
+      },
+      "probe_summary": {
+        "esc_d4": 0.8703,
+        "esc_d5": 0.4788,
+        "shoot_d4": 0.9408,
+        "shoot_d5": 0.9617,
+        "flip_risk": 0.3534
+      },
+      "seconds": 3115.6
+    },
+    {
+      "gen": 4,
+      "new_games": 512,
+      "total_games": 2560,
+      "gen_rows": 59136,
+      "gen_pi_ent": 1.7948,
+      "lr": 0.000106,
+      "losses": {
+        "pol": 2.105,
+        "soft": 3.1378,
+        "opp": 2.5872,
+        "wdl": 0.3529,
+        "score": 0.148,
+        "stv": 0.0311,
+        "fate": 0.6122,
+        "kl": 0.0179
+      },
+      "arms": [
+        {
+          "arm": "self",
+          "games": 384,
+          "rows": 48915,
+          "teacher_wr": 0.5234,
+          "wins": 198,
+          "draws": 6,
+          "losses": 180,
+          "mean_plies": 135.1,
+          "max_plies": 273,
+          "advisor_top1_rate": null,
+          "seconds": 1009.8
+        },
+        {
+          "arm": "d4",
+          "games": 41,
+          "rows": 3525,
+          "teacher_wr": 0.4756,
+          "wins": 19,
+          "draws": 1,
+          "losses": 21,
+          "mean_plies": 177.1,
+          "max_plies": 403,
+          "advisor_top1_rate": null,
+          "seconds": 203.4
+        },
+        {
+          "arm": "d4v2",
+          "games": 36,
+          "rows": 2842,
+          "teacher_wr": 0.4167,
+          "wins": 15,
+          "draws": 0,
+          "losses": 21,
+          "mean_plies": 169.7,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 205.5
+        },
+        {
+          "arm": "league_pfsp",
+          "games": 51,
+          "rows": 3854,
+          "teacher_wr": 0.3333,
+          "wins": 17,
+          "draws": 0,
+          "losses": 34,
+          "mean_plies": 157.6,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 202.6
+        }
+      ],
+      "gate": null,
+      "probe_summary": null,
+      "seconds": 1756.5
+    },
+    {
+      "gen": 5,
+      "new_games": 512,
+      "total_games": 3072,
+      "gen_rows": 59739,
+      "gen_pi_ent": 1.8663,
+      "lr": 9e-05,
+      "losses": {
+        "pol": 2.1041,
+        "soft": 3.1311,
+        "opp": 2.5861,
+        "wdl": 0.3557,
+        "score": 0.1485,
+        "stv": 0.0317,
+        "fate": 0.6123,
+        "kl": 0.0161
+      },
+      "arms": [
+        {
+          "arm": "self",
+          "games": 384,
+          "rows": 49881,
+          "teacher_wr": 0.4961,
+          "wins": 186,
+          "draws": 9,
+          "losses": 189,
+          "mean_plies": 139.0,
+          "max_plies": 257,
+          "advisor_top1_rate": null,
+          "seconds": 1036.9
+        },
+        {
+          "arm": "d4",
+          "games": 41,
+          "rows": 3205,
+          "teacher_wr": 0.561,
+          "wins": 23,
+          "draws": 0,
+          "losses": 18,
+          "mean_plies": 165.0,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 201.2
+        },
+        {
+          "arm": "d4v2",
+          "games": 36,
+          "rows": 2934,
+          "teacher_wr": 0.5278,
+          "wins": 19,
+          "draws": 0,
+          "losses": 17,
+          "mean_plies": 171.2,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 205.9
+        },
+        {
+          "arm": "league_past",
+          "games": 51,
+          "rows": 3719,
+          "teacher_wr": 0.3627,
+          "wins": 18,
+          "draws": 1,
+          "losses": 32,
+          "mean_plies": 146.4,
+          "max_plies": 266,
+          "advisor_top1_rate": null,
+          "seconds": 205.8
+        }
+      ],
+      "gate": {
+        "vs_track15": {
+          "score": 0.5508,
+          "ci95": [
+            0.4961,
+            0.6055
+          ],
+          "margin": 3.86,
+          "blow50": 4,
+          "losses": 55,
+          "mean_plies": 302.2
+        },
+        "vs_d4": {
+          "score": 0.6289,
+          "ci95": [
+            0.5391,
+            0.7109
+          ],
+          "margin": 0.83,
+          "blow50": 12,
+          "losses": 42,
+          "mean_plies": 282.9
+        }
+      },
+      "probe_summary": {
+        "esc_d4": 0.8994,
+        "esc_d5": 0.4787,
+        "shoot_d4": 0.9748,
+        "shoot_d5": 0.9832,
+        "flip_risk": 0.33
+      },
+      "seconds": 3319.2
+    },
+    {
+      "gen": 6,
+      "new_games": 512,
+      "total_games": 3584,
+      "gen_rows": 59611,
+      "gen_pi_ent": 1.8146,
+      "lr": 7.4e-05,
+      "losses": {
+        "pol": 2.0973,
+        "soft": 3.1267,
+        "opp": 2.5964,
+        "wdl": 0.3515,
+        "score": 0.1481,
+        "stv": 0.0311,
+        "fate": 0.6165,
+        "kl": 0.0141
+      },
+      "arms": [
+        {
+          "arm": "self",
+          "games": 384,
+          "rows": 49568,
+          "teacher_wr": 0.5117,
+          "wins": 194,
+          "draws": 5,
+          "losses": 185,
+          "mean_plies": 137.1,
+          "max_plies": 269,
+          "advisor_top1_rate": null,
+          "seconds": 1018.1
+        },
+        {
+          "arm": "d4",
+          "games": 41,
+          "rows": 3201,
+          "teacher_wr": 0.4268,
+          "wins": 17,
+          "draws": 1,
+          "losses": 23,
+          "mean_plies": 160.0,
+          "max_plies": 420,
+          "advisor_top1_rate": null,
+          "seconds": 182.5
+        },
+        {
+          "arm": "d4v2",
+          "games": 36,
+          "rows": 2854,
+          "teacher_wr": 0.5278,
+          "wins": 19,
+          "draws": 0,
+          "losses": 17,
+          "mean_plies": 166.9,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 255.7
+        },
+        {
+          "arm": "league_t15",
+          "games": 51,
+          "rows": 3988,
+          "teacher_wr": 0.3431,
+          "wins": 17,
+          "draws": 1,
+          "losses": 33,
+          "mean_plies": 157.1,
+          "max_plies": 259,
+          "advisor_top1_rate": null,
+          "seconds": 178.7
+        }
+      ],
+      "gate": null,
+      "probe_summary": null,
+      "seconds": 1770.1
+    },
+    {
+      "gen": 7,
+      "new_games": 512,
+      "total_games": 4096,
+      "gen_rows": 59430,
+      "gen_pi_ent": 1.7583,
+      "lr": 6e-05,
+      "losses": {
+        "pol": 2.1024,
+        "soft": 3.1282,
+        "opp": 2.5996,
+        "wdl": 0.3493,
+        "score": 0.148,
+        "stv": 0.0321,
+        "fate": 0.6175,
+        "kl": 0.0123
+      },
+      "arms": [
+        {
+          "arm": "self",
+          "games": 384,
+          "rows": 48982,
+          "teacher_wr": 0.4831,
+          "wins": 184,
+          "draws": 3,
+          "losses": 197,
+          "mean_plies": 136.9,
+          "max_plies": 293,
+          "advisor_top1_rate": null,
+          "seconds": 1018.3
+        },
+        {
+          "arm": "d4",
+          "games": 41,
+          "rows": 3337,
+          "teacher_wr": 0.5854,
+          "wins": 24,
+          "draws": 0,
+          "losses": 17,
+          "mean_plies": 176.9,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 199.7
+        },
+        {
+          "arm": "d4v2",
+          "games": 36,
+          "rows": 2861,
+          "teacher_wr": 0.4722,
+          "wins": 17,
+          "draws": 0,
+          "losses": 19,
+          "mean_plies": 164.1,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 201.7
+        },
+        {
+          "arm": "league_pfsp",
+          "games": 51,
+          "rows": 4250,
+          "teacher_wr": 0.5588,
+          "wins": 28,
+          "draws": 1,
+          "losses": 22,
+          "mean_plies": 173.2,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 213.5
+        }
+      ],
+      "gate": {
+        "vs_track15": {
+          "score": 0.6445,
+          "ci95": [
+            0.5742,
+            0.7148
+          ],
+          "margin": 5.48,
+          "blow50": 5,
+          "losses": 42,
+          "mean_plies": 304.8
+        },
+        "vs_d4": {
+          "score": 0.6719,
+          "ci95": [
+            0.5977,
+            0.7422
+          ],
+          "margin": 4.92,
+          "blow50": 7,
+          "losses": 40,
+          "mean_plies": 247.7
+        }
+      },
+      "probe_summary": {
+        "esc_d4": 0.9098,
+        "esc_d5": 0.4853,
+        "shoot_d4": 0.9744,
+        "shoot_d5": 0.9881,
+        "flip_risk": 0.3028
+      },
+      "seconds": 3175.5
+    },
+    {
+      "gen": 8,
+      "new_games": 512,
+      "total_games": 4608,
+      "gen_rows": 60404,
+      "gen_pi_ent": 1.8203,
+      "lr": 4.8e-05,
+      "losses": {
+        "pol": 2.0961,
+        "soft": 3.1202,
+        "opp": 2.5865,
+        "wdl": 0.3577,
+        "score": 0.1581,
+        "stv": 0.0337,
+        "fate": 0.6219,
+        "kl": 0.0106
+      },
+      "arms": [
+        {
+          "arm": "self",
+          "games": 436,
+          "rows": 54738,
+          "teacher_wr": 0.5126,
+          "wins": 220,
+          "draws": 7,
+          "losses": 209,
+          "mean_plies": 133.6,
+          "max_plies": 304,
+          "advisor_top1_rate": null,
+          "seconds": 1120.8
+        },
+        {
+          "arm": "d4",
+          "games": 15,
+          "rows": 1086,
+          "teacher_wr": 0.4667,
+          "wins": 7,
+          "draws": 0,
+          "losses": 8,
+          "mean_plies": 146.2,
+          "max_plies": 304,
+          "advisor_top1_rate": null,
+          "seconds": 115.8
+        },
+        {
+          "arm": "d4v2",
+          "games": 10,
+          "rows": 802,
+          "teacher_wr": 0.7,
+          "wins": 7,
+          "draws": 0,
+          "losses": 3,
+          "mean_plies": 167.7,
+          "max_plies": 356,
+          "advisor_top1_rate": null,
+          "seconds": 111.9
+        },
+        {
+          "arm": "league_past",
+          "games": 51,
+          "rows": 3778,
+          "teacher_wr": 0.3333,
+          "wins": 17,
+          "draws": 0,
+          "losses": 34,
+          "mean_plies": 148.8,
+          "max_plies": 277,
+          "advisor_top1_rate": null,
+          "seconds": 211.4
+        }
+      ],
+      "gate": null,
+      "probe_summary": null,
+      "seconds": 1695.1
+    },
+    {
+      "gen": 9,
+      "new_games": 512,
+      "total_games": 5120,
+      "gen_rows": 61050,
+      "gen_pi_ent": 1.8518,
+      "lr": 3.8e-05,
+      "losses": {
+        "pol": 2.0913,
+        "soft": 3.1147,
+        "opp": 2.5916,
+        "wdl": 0.3575,
+        "score": 0.1644,
+        "stv": 0.0326,
+        "fate": 0.6222,
+        "kl": 0.0089
+      },
+      "arms": [
+        {
+          "arm": "self",
+          "games": 436,
+          "rows": 54779,
+          "teacher_wr": 0.4736,
+          "wins": 203,
+          "draws": 7,
+          "losses": 226,
+          "mean_plies": 131.6,
+          "max_plies": 314,
+          "advisor_top1_rate": null,
+          "seconds": 1144.6
+        },
+        {
+          "arm": "d4",
+          "games": 15,
+          "rows": 1219,
+          "teacher_wr": 0.5333,
+          "wins": 8,
+          "draws": 0,
+          "losses": 7,
+          "mean_plies": 176.1,
+          "max_plies": 411,
+          "advisor_top1_rate": null,
+          "seconds": 134.2
+        },
+        {
+          "arm": "d4v2",
+          "games": 10,
+          "rows": 807,
+          "teacher_wr": 0.65,
+          "wins": 6,
+          "draws": 1,
+          "losses": 3,
+          "mean_plies": 172.7,
+          "max_plies": 395,
+          "advisor_top1_rate": null,
+          "seconds": 124.9
+        },
+        {
+          "arm": "league_t15",
+          "games": 51,
+          "rows": 4245,
+          "teacher_wr": 0.2059,
+          "wins": 10,
+          "draws": 1,
+          "losses": 40,
+          "mean_plies": 170.6,
+          "max_plies": 450,
+          "advisor_top1_rate": null,
+          "seconds": 226.1
+        }
+      ],
+      "gate": {
+        "vs_track15": {
+          "score": 0.5234,
+          "ci95": [
+            0.4531,
+            0.5938
+          ],
+          "margin": 1.97,
+          "blow50": 4,
+          "losses": 57,
+          "mean_plies": 279.0
+        },
+        "vs_d4": {
+          "score": 0.6758,
+          "ci95": [
+            0.6094,
+            0.7422
+          ],
+          "margin": 3.09,
+          "blow50": 5,
+          "losses": 39,
+          "mean_plies": 246.2
+        }
+      },
+      "probe_summary": {
+        "esc_d4": 0.9358,
+        "esc_d5": 0.5771,
+        "shoot_d4": 0.9867,
+        "shoot_d5": 0.9904,
+        "flip_risk": 0.3425
+      },
+      "seconds": 3148.5
+    },
+    {
+      "gen": 10,
+      "new_games": 512,
+      "total_games": 5632,
+      "gen_rows": 61564,
+      "gen_pi_ent": 1.8338,
+      "lr": 3.2e-05,
+      "losses": {
+        "pol": 2.0888,
+        "soft": 3.1081,
+        "opp": 2.5942,
+        "wdl": 0.3648,
+        "score": 0.1734,
+        "stv": 0.0339,
+        "fate": 0.6225,
+        "kl": 0.0074
+      },
+      "arms": [
+        {
+          "arm": "self",
+          "games": 436,
+          "rows": 55415,
+          "teacher_wr": 0.4943,
+          "wins": 213,
+          "draws": 5,
+          "losses": 218,
+          "mean_plies": 133.8,
+          "max_plies": 241,
+          "advisor_top1_rate": null,
+          "seconds": 1122.4
+        },
+        {
+          "arm": "d4",
+          "games": 15,
+          "rows": 1235,
+          "teacher_wr": 0.6,
+          "wins": 9,
+          "draws": 0,
+          "losses": 6,
+          "mean_plies": 165.3,
+          "max_plies": 288,
+          "advisor_top1_rate": null,
+          "seconds": 119.3
+        },
+        {
+          "arm": "d4v2",
+          "games": 10,
+          "rows": 817,
+          "teacher_wr": 0.7,
+          "wins": 7,
+          "draws": 0,
+          "losses": 3,
+          "mean_plies": 177.8,
+          "max_plies": 404,
+          "advisor_top1_rate": null,
+          "seconds": 133.9
+        },
+        {
+          "arm": "league_pfsp",
+          "games": 51,
+          "rows": 4097,
+          "teacher_wr": 0.3922,
+          "wins": 20,
+          "draws": 0,
+          "losses": 31,
+          "mean_plies": 161.5,
+          "max_plies": 265,
+          "advisor_top1_rate": null,
+          "seconds": 163.0
+        }
+      ],
+      "gate": null,
+      "probe_summary": null,
+      "seconds": 1674.0
+    },
+    {
+      "gen": 11,
+      "new_games": 512,
+      "total_games": 6144,
+      "gen_rows": 61175,
+      "gen_pi_ent": 1.7797,
+      "lr": 3e-05,
+      "losses": {
+        "pol": 2.0856,
+        "soft": 3.1031,
+        "opp": 2.597,
+        "wdl": 0.3644,
+        "score": 0.1815,
+        "stv": 0.0348,
+        "fate": 0.6226,
+        "kl": 0.0063
+      },
+      "arms": [
+        {
+          "arm": "self",
+          "games": 436,
+          "rows": 55037,
+          "teacher_wr": 0.5229,
+          "wins": 226,
+          "draws": 4,
+          "losses": 206,
+          "mean_plies": 133.6,
+          "max_plies": 280,
+          "advisor_top1_rate": null,
+          "seconds": 1140.0
+        },
+        {
+          "arm": "d4",
+          "games": 15,
+          "rows": 1244,
+          "teacher_wr": 0.4667,
+          "wins": 7,
+          "draws": 0,
+          "losses": 8,
+          "mean_plies": 172.5,
+          "max_plies": 397,
+          "advisor_top1_rate": null,
+          "seconds": 149.1
+        },
+        {
+          "arm": "d4v2",
+          "games": 10,
+          "rows": 826,
+          "teacher_wr": 0.5,
+          "wins": 5,
+          "draws": 0,
+          "losses": 5,
+          "mean_plies": 180.7,
+          "max_plies": 447,
+          "advisor_top1_rate": null,
+          "seconds": 162.1
+        },
+        {
+          "arm": "league_past",
+          "games": 51,
+          "rows": 4068,
+          "teacher_wr": 0.3824,
+          "wins": 19,
+          "draws": 1,
+          "losses": 31,
+          "mean_plies": 163.4,
+          "max_plies": 429,
+          "advisor_top1_rate": null,
+          "seconds": 270.2
+        }
+      ],
+      "gate": {
+        "vs_track15": {
+          "score": 0.5938,
+          "ci95": [
+            0.5195,
+            0.668
+          ],
+          "margin": 5.09,
+          "blow50": 3,
+          "losses": 50,
+          "mean_plies": 281.6
+        },
+        "vs_d4": {
+          "score": 0.6445,
+          "ci95": [
+            0.5664,
+            0.7266
+          ],
+          "margin": 2.23,
+          "blow50": 12,
+          "losses": 44,
+          "mean_plies": 272.7
+        }
+      },
+      "probe_summary": {
+        "esc_d4": 0.9219,
+        "esc_d5": 0.5675,
+        "shoot_d4": 0.9914,
+        "shoot_d5": 0.9925,
+        "flip_risk": 0.3428
+      },
+      "seconds": 3388.7
+    }
+  ],
+  "total_seconds": 30283.6
+}
