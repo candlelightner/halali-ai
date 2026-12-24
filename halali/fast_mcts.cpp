@@ -266,6 +266,8 @@ struct MCTSTree {
 };
 
 static inline double terminal_value_for_player(const HalaliState& s, int player, float score_weight) {
+    // True draws (including 100-ply no-progress draws with unequal scores) have strictly 0.0 utility.
+    if (s.winner == 0) return 0.0;
     const double v_win = (player == PLAYER_BLUE) ? static_cast<double>(s.winner)
                                                  : static_cast<double>(-s.winner);
     if (score_weight <= 0.0f) return v_win;

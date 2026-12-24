@@ -148,7 +148,14 @@ def _finalize_game_rows(
 
     keep_indices = [t for t, r in enumerate(traj) if r["record"]]
     if len(keep_indices) > max_rows_per_game:
-        keep_indices = sorted(rng.choice(keep_indices, size=max_rows_per_game, replace=False).tolist())
+        crit = [t for t in keep_indices if traj[t].get("critical", False)]
+        rest = [t for t in keep_indices if not traj[t].get("critical", False)]
+        if len(crit) >= max_rows_per_game:
+            keep_indices = sorted(crit[-max_rows_per_game:])
+        else:
+            need = max_rows_per_game - len(crit)
+            picked_rest = rng.choice(rest, size=min(need, len(rest)), replace=False).tolist()
+            keep_indices = sorted(crit + picked_rest)
 
     rows = []
     for t in keep_indices:
@@ -290,6 +297,7 @@ def collect_arm(
                 root_v=rv,
                 cur_diff=cur_diff,
                 record=rec,
+                critical=(env.face_down_count <= 3 or env.blue_own_count <= 1 or env.brown_own_count <= 1),
             )
             if rec and pol is not None:
                 nz = np.flatnonzero(pol > 1e-4)
